@@ -1,2 +1,32 @@
 # LLM-Code-Analysis-System
 LLM Code Analysis System Graduation Project
+
+## 目录
+
+- [`code-review-mvp/`](code-review-mvp/)：审查核心（Semgrep → 证据 → DeepSeek → 四道接地校验）
+- [`LLM-Analysis-server/`](LLM-Analysis-server/)：后端服务框架（FastAPI + SQLite/SQLModel，封装审查核心）
+- [`LLM-Analysis-web/`](LLM-Analysis-web/)：前端框架（Vue 3 + Vite + TypeScript + Element Plus + Monaco）
+- [`doc/`](doc/)：需求规格说明书与答辩材料
+
+## 本地启动
+
+后端：
+
+```powershell
+cd LLM-Analysis-server
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+前端：
+
+```powershell
+cd LLM-Analysis-web
+npm install
+npm run dev
+```
+
+分别查看 [`LLM-Analysis-server/README.md`](LLM-Analysis-server/README.md) 和
+[`LLM-Analysis-web/README.md`](LLM-Analysis-web/README.md) 了解接口、目录结构与扩展点。

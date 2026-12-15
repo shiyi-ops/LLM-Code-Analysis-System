@@ -1,0 +1,18 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+sqlmodel>=0.0.22,<1.0
+pydantic>=2.7,<3.0
+pydantic-settings>=2.3,<3.0
+python-multipart>=0.0.9
+loguru>=0.7,<1.0
+
+# Runtime dependencies of the wrapped code-review-mvp core
+instructor>=1.0,<2.0
+openai>=1.0,<3.0
+Jinja2>=3.1,<4.0
+python-dotenv>=1.0,<2.0
+pandas>=2.2,<4.0
+httpx>=0.27,<1.0
+
+# Development / tests
+pytest>=8.0,<10.0
