@@ -3,3 +3,8 @@ node_modules/
 
 # ---- Local vendored binaries -----------------------------------------------
 tmpbin/
+
+# ---- Large local benchmark checkout -----------------------------------------
+# OWASP Benchmark is ~239 MB.  It is reproducible from the upstream commit;
+# only the sampling script and sample manifest are committed.
+owasp-bench/

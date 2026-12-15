@@ -1,6 +1,6 @@
 # vendor/semgrep-rules — 规则集离线副本
 
-本目录是 [semgrep/semgrep-rules](https://github.com/semgrep/semgrep-rules) 的**稀疏浅克隆**，只保留 `java/` 子目录，用于满足：
+本目录是 [semgrep/semgrep-rules](https://github.com/semgrep/semgrep-rules) 的**稀疏浅克隆副本**，只保留 `java/` 子目录。内嵌 `.git` 已移除，规则文件以普通文件随主仓库提交，用于满足：
 
 - NFR-03：规则集 vendored 并记录 commit，保证不同时间跑出的指标可比；
 - A1 / A6：断网或 registry 不可用时仍能完成扫描，且证据与规则 ID 可复现。
@@ -15,12 +15,7 @@
 | 稀疏范围 | `java/`（125 个规则文件，加载 134 条规则，实际执行 117 条） |
 | 克隆方式 | `git clone --depth 1 --filter=blob:none --sparse` + `git sparse-checkout set java` |
 
-核对命令：
-
-```bash
-git -C vendor/semgrep-rules rev-parse HEAD     # 应为 42b26ef...
-git -C vendor/semgrep-rules sparse-checkout list  # 应为 java
-```
+本目录不再保留 `.git`，上游 commit 以上表记录为准；需要核对时，可在临时目录按相同方式稀疏克隆到该 commit，再与 `java/` 目录比对。
 
 ## 用法
 
@@ -46,11 +41,6 @@ vendor.semgrep-rules.java.lang.security.audit.formatted-sql-string
 
 ## 更新规则集
 
-```bash
-cd vendor/semgrep-rules
-git fetch --depth 1 origin main
-git reset --hard origin/main
-git rev-parse HEAD        # 把新 commit 写回本文件与报告元数据
-```
+在仓库外的临时目录稀疏克隆上游，检出目标 commit，把新的 `java/` 覆盖到本目录（不要带回临时目录的 `.git`），再把新 commit 与日期写回本文件与报告元数据。
 
 更新后必须重跑基准样本与指标脚本，并更新 `doc/选题一-需求规格说明书与MVP方案.docx` §4.4 的实测说明。

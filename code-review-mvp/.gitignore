@@ -5,18 +5,21 @@ __pycache__/
 .venv/
 .venv-semgrep/
 .pytest_cache/
+.pytest_tmp/
 .mypy_cache/
 .ruff_cache/
 
 # ---- Secrets / local config ------------------------------------------------
 .env
 .env.*
+!.env.example
 
 # ---- Runtime data ----------------------------------------------------------
 data/*.db
 data/*.db-wal
 data/*.db-shm
 data/cache/
+data/runs/
 
 # ---- Scanner artifacts -----------------------------------------------------
 *.sarif
@@ -31,7 +34,5 @@ desktop.ini
 .DS_Store
 
 # ---- Vendored rule set -----------------------------------------------------
-# vendor/semgrep-rules keeps its own .git so the commit hash stays verifiable.
-# Git will treat it as an embedded repo and skip it anyway; if you ever run
-# `git add -A`, run `rm -rf vendor/semgrep-rules/.git` first and commit the
-# plain files instead, then record the commit hash in vendor/README.md only.
+# vendor/semgrep-rules is committed as plain files so the checkout works
+# offline.  The upstream commit hash is recorded in vendor/README.md.
