@@ -80,7 +80,7 @@ cd static && npm pack monaco-editor@0.52.2 && tar -xzf monaco-editor-0.52.2.tgz 
 |---|---|---|---|
 | `DEEPSEEK_API_KEY` | 是 | — | 主模型密钥，勿入库 |
 | `DEEPSEEK_BASE_URL` | 否 | `https://api.deepseek.com` | 指向 Ollama 时改为 `http://localhost:11434/v1` |
-| `DEEPSEEK_MODEL` | 否 | `deepseek-chat` | 降级时改为 `qwen2.5-coder:7b` |
+| `DEEPSEEK_MODEL` | 否 | `deepseek-flash` | 本机 `.env` 请显式填 `deepseek-flash`；降级时改为 `qwen2.5-coder:7b` |
 | `SEMGREP_BIN` | 是 | — | 扫描器 venv 里的 `semgrep.exe` 绝对路径 |
 | `PYTHONUTF8` | 是 | `1` | 规则 YAML 或输出含非 ASCII 时防止 GBK 解码失败 |
 
@@ -109,6 +109,32 @@ F:/gp-sg/venv/Scripts/semgrep.exe \
 ```
 
 > 第 2 条若报 `ca_certs_iter_on_anchors: CertOpenSystemStore returned NULL`，说明进程读不到 Windows 证书存储（多出现在权限受限的沙箱/计划任务里）。在普通用户终端下运行即可，不是小版本兼容问题。
+
+---
+
+## M2 最小闭环（已实现）
+
+当前 M2 闭环：`scan → evidence → prompt → LLM → validate → 最多一次语义重试 → 写产物`，入口在 `app/review.py`。尚未包含 FastAPI、数据库、Tier B 与前端。
+
+```bash
+# 全量离线单测（不联网，使用 fake/stub）
+.venv/Scripts/python.exe -m pytest -q
+
+# 真实调用：评审基准样本（显式指定模型，避免读到 .env 中的旧值）
+.venv/Scripts/python.exe -m app.review samples/BuggyService.java --model deepseek-flash
+```
+
+每次运行在 `data/runs/<run-id>/` 写出：
+
+- `evidence.json`：本次证据池；
+- `prompt.txt` / `prompt_retry.txt`：初次提示词与语义重试提示词（后者仅在触发重试时存在）；
+- `llm_response.json`：每次模型调用及其每次尝试（含 schema 重试与传输重试记录）；
+- `meta.json`：模型名、`response_model`、快照日期、证据 ID 等元信息；
+- `result.json`：最终 `ReviewResult`、`validation_report`、重试记录；发生重试时另含 `initial_validation_report`。
+
+**真实调用验收（2026-12-15）**：`samples/BuggyService.java`，requested/response model 均为 `deepseek-flash`，6 条证据得到 6 条 verdict（全部 confirmed）、6 条 findings，`complete: true`，`semantic_retry: 0`，产物位于 `data/runs/20261215-115321/`。
+
+> `.env` 中仍可能是旧的 `DEEPSEEK_MODEL`；可用上面的 `--model deepseek-flash`，或把本机 `.env` 同步改为 `deepseek-flash`。
 
 ---
 
