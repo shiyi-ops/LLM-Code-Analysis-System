@@ -1,0 +1,39 @@
+# Graduation project MVP - application environment
+# Python 3.11.9 on Windows 11.  Install: python -m pip install -r requirements.txt
+# NOTE: this file must stay ASCII-only. pip falls back to the GBK locale on
+# Chinese Windows and fails to decode UTF-8 comments.
+#
+# semgrep is NOT listed here on purpose: semgrep 1.150 pins rich~=13.5.2 and
+# click~=8.1.8, while every instructor release needs rich>=13.7.0. They cannot
+# share one venv. Install the scanner in its own environment with
+# requirements-semgrep.txt; scanner.py calls it as a subprocess.
+
+# ---- static analysis helpers ----
+javalang~=0.13.0
+
+# ---- model calls ----
+# openai must stay <3: instructor 1.16.x requires openai>=2,<3.
+openai~=2.0
+instructor~=1.16.0
+tenacity~=9.2.1
+# used by app/config.py to load .env; pinned explicitly because it currently
+# only arrives as a transitive dependency of instructor.
+python-dotenv~=1.0
+
+# ---- web service ----
+fastapi~=0.168.0
+uvicorn[standard]~=0.56.0
+jinja2~=3.1.6
+python-multipart~=0.0.34
+pydantic~=2.14.4
+pydantic-settings~=2.16.4
+
+# ---- data / config ----
+sqlmodel~=0.0.50
+pandas~=3.1.2
+matplotlib~=3.11.2
+
+# ---- engineering ----
+loguru~=0.8.0
+pytest~=9.2.0
+httpx>=0.27,<1

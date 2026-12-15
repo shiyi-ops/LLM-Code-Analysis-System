@@ -1,0 +1,25 @@
+# Graduation project MVP - static analysis scanner environment
+# Keep this OUT of requirements.txt: semgrep pins click~=8.1.8 / rich~=13.5.2 while
+# instructor needs rich>=13.7.0 and click>=8.3.3, so the two cannot share a venv.
+# Tested with Python 3.11.9 on Windows 11 (py -3.11 -m venv F:\gp-sg\venv).
+#
+# semgrep is pinned to an exact version on purpose. Verified on this machine:
+#   1.112 -> "Unix.setitimer not implemented" while parsing -> 0 findings, unusable
+#   1.150 -> works (parses Java, emits --json)
+#   1.189 -> works; the version the MVP scan is verified with (semgrep-core 1.189.0)
+#
+# Baseline check (vendored java rules + 4 custom rules; D5 is intentionally uncovered):
+#   semgrep --config vendor/semgrep-rules/java --config rules/demo.yaml \
+#           --json samples/BuggyService.java
+#   -> exit 0, results[] has 6 entries: D1(7) D2(12..13) D3(18) D4(22) D6(31) D7(38)
+# With the online registry ruleset (--config p/java, 60 rules) the same 6 findings are
+# produced; the vendored copy (commit 42b26ef, 117 rules run) is what the MVP ships.
+# NOTE: path-based configs prefix check_id with the path (vendor.semgrep-rules.java....);
+# strip that prefix in app/scanner.py so Evidence.rule_id matches the registry form.
+# NOTE: `semgrep` alone returns 0 even when it finds issues; use --error if you want
+# an exit code of 1, or just parse results[] in the JSON.
+#
+# NOTE: emoji / CJK inside rule files abort the scan on Windows with
+# "'gbk' codec can't decode byte ..." because rule files are read with the ANSI
+# code page. Keep rules/*.yaml pure ASCII (or set PYTHONUTF8=1).
+semgrep==1.189.0

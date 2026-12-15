@@ -1,0 +1,55 @@
+# MVP custom rules (on top of the official p/java ruleset)
+#
+# Usage: semgrep --config p/java --config rules/demo.yaml --json samples/BuggyService.java
+#
+# Why this file exists: the official p/java ruleset (60 rules) reports only 2 of the
+# 7 planted defects in samples/BuggyService.java (D3 SQL injection, D4 MD5). D1 / D2 /
+# D6 / D7 are therefore covered by the 4 rules below, giving 6/7 in total. D5 (integer
+# division without zero check) is intentionally NOT covered by any rule: it exists to
+# prove the Tier B compensation path (model reports what the ruleset misses).
+#
+# Every rule lines up with the (line, CWE, severity) triples in
+# samples/ground_truth/BuggyService.json. Keep messages ASCII-only: semgrep reads rule
+# files with the ANSI code page on Windows and a non-ASCII byte aborts the whole scan
+# with "'gbk' codec can't decode byte ...".
+
+rules:
+  - id: java-hardcoded-secret
+    message: Hard-coded password or secret; move it to an environment variable or a secret manager
+    severity: ERROR
+    languages: [java]
+    pattern-regex: (?i)\b\w*(?:pass|pwd|secret|token|apikey|api_key)\w*\s*=\s*"[^"]*"
+    metadata:
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      confidence: HIGH
+      defect: D1
+
+  - id: java-empty-catch
+    message: Empty catch block swallows the exception; at least log it or rethrow
+    severity: WARNING
+    languages: [java]
+    pattern-regex: catch\s*\([^)]*\)\s*\{\s*\}
+    metadata:
+      cwe: ["CWE-390: Detection of Error Condition Without Action"]
+      confidence: HIGH
+      defect: D2
+
+  - id: java-system-out
+    message: Direct System.out usage; use a logging framework instead
+    severity: WARNING
+    languages: [java]
+    pattern: System.out.$METHOD(...)
+    metadata:
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      confidence: HIGH
+      defect: D6
+
+  - id: java-print-stack-trace
+    message: printStackTrace leaks the call stack; log it to a controlled sink instead
+    severity: WARNING
+    languages: [java]
+    pattern: $E.printStackTrace()
+    metadata:
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      confidence: HIGH
+      defect: D7

@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "sample": "samples/BuggyService.java",
+  "sample_sha256": "3d134388b0845bae7b1f87d6f401c953ccab0f1856b4fabfb7b1f548ea468cb3",
+  "sample_lines": 41,
+  "generated_at": "2026-12-14T14:47:49+08:00",
+  "toolchain": {
+    "semgrep": "1.189.0",
+    "rules_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+    "rulesets": [
+      "vendor/semgrep-rules/java",
+      "rules/demo.yaml"
+    ]
+  },
+  "matching_policy": {
+    "triple": [
+      "line",
+      "cwe",
+      "severity"
+    ],
+    "line_tolerance": 2,
+    "note": "与 OWASP 样本共用三元组匹配口径；行号容差 +2 对应 C3 的「行号漂移」容错。"
+  },
+  "defects": [
+    {
+      "id": "D1",
+      "line": 7,
+      "line_end": 7,
+      "cwe": "CWE-798",
+      "severity": "high",
+      "title": "硬编码数据库口令",
+      "evidence_required": true,
+      "should_detect": true,
+      "note": "规则证据 + 严重级别映射的验证点",
+      "expected_rule_id": "rules.java-hardcoded-secret"
+    },
+    {
+      "id": "D2",
+      "line": 13,
+      "line_end": 13,
+      "cwe": "CWE-390",
+      "severity": "medium",
+      "title": "空 catch 块吞掉异常",
+      "evidence_required": true,
+      "should_detect": true,
+      "note": "有证据但模型需要解释才会报的典型场景",
+      "expected_rule_id": "rules.java-empty-catch"
+    },
+    {
+      "id": "D3",
+      "line": 17,
+      "line_end": 18,
+      "cwe": "CWE-89",
+      "severity": "critical",
+      "title": "SQL 字符串拼接（注入）",
+      "evidence_required": true,
+      "should_detect": true,
+      "note": "核心场景，贯穿全链路演示；规则通常报在 executeQuery 行（18）",
+      "expected_rule_id": "vendor.semgrep-rules.java.lang.security.audit.formatted-sql-string"
+    },
+    {
+      "id": "D4",
+      "line": 22,
+      "line_end": 22,
+      "cwe": "CWE-327",
+      "severity": "high",
+      "title": "使用 MD5 弱哈希算法",
+      "evidence_required": true,
+      "should_detect": true,
+      "note": "规则 ID 到修复建议的映射验证点",
+      "expected_rule_id": "vendor.semgrep-rules.java.lang.security.audit.crypto.use-of-md5"
+    },
+    {
+      "id": "D5",
+      "line": 27,
+      "line_end": 27,
+      "cwe": "CWE-369",
+      "severity": "medium",
+      "title": "整数除法未校验除数为零",
+      "evidence_required": false,
+      "should_detect": true,
+      "note": "故意不写规则：验证 Tier B 在没有静态证据时能否报出；「规则未覆盖」不等于「不可发现」",
+      "expected_rule_id": null
+    },
+    {
+      "id": "D6",
+      "line": 31,
+      "line_end": 31,
+      "cwe": "CWE-489",
+      "severity": "low",
+      "title": "使用 System.out 输出",
+      "evidence_required": true,
+      "should_detect": true,
+      "note": "自定义规则加载的验证点；严重级别低，不应占据报告头部",
+      "expected_rule_id": "rules.java-system-out"
+    },
+    {
+      "id": "D7",
+      "line": 38,
+      "line_end": 38,
+      "cwe": "CWE-209",
+      "severity": "low",
+      "title": "printStackTrace 泄露调用栈",
+      "evidence_required": true,
+      "should_detect": true,
+      "note": "同文件多缺陷聚合与排序的验证点",
+      "expected_rule_id": "rules.java-print-stack-trace"
+    }
+  ],
+  "observed": [
+    {
+      "rule_id": "rules.java-hardcoded-secret",
+      "path": "BuggyService.java",
+      "start_line": 7,
+      "end_line": 7,
+      "message": "Hard-coded password or secret; move it to an environment variable or a secret manager"
+    },
+    {
+      "rule_id": "rules.java-empty-catch",
+      "path": "BuggyService.java",
+      "start_line": 12,
+      "end_line": 13,
+      "message": "Empty catch block swallows the exception; at least log it or rethrow"
+    },
+    {
+      "rule_id": "vendor.semgrep-rules.java.lang.security.audit.formatted-sql-string",
+      "path": "BuggyService.java",
+      "start_line": 18,
+      "end_line": 18,
+      "message": "Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared st"
+    },
+    {
+      "rule_id": "vendor.semgrep-rules.java.lang.security.audit.crypto.use-of-md5",
+      "path": "BuggyService.java",
+      "start_line": 22,
+      "end_line": 22,
+      "message": "Detected MD5 hash algorithm which is considered insecure. MD5 is not collision resistant and is therefore not suitable as a cryptographic signature. Use HMAC in"
+    },
+    {
+      "rule_id": "rules.java-system-out",
+      "path": "BuggyService.java",
+      "start_line": 31,
+      "end_line": 31,
+      "message": "Direct System.out usage; use a logging framework instead"
+    },
+    {
+      "rule_id": "rules.java-print-stack-trace",
+      "path": "BuggyService.java",
+      "start_line": 38,
+      "end_line": 38,
+      "message": "printStackTrace leaks the call stack; log it to a controlled sink instead"
+    }
+  ],
+  "unexpected_findings": [],
+  "summary": {
+    "defects_total": 7,
+    "detected_by_static": 6,
+    "require_evidence": 6,
+    "uncovered_by_rules": [
+      "D5"
+    ]
+  }
+}
