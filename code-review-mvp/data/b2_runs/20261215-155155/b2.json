@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155155",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00169.java",
+  "summary": "该 Servlet 从请求头 BenchmarkTest00169 读取参数并做 URL 解码，随后把该值直接写入名为 SomeCookie 的 Cookie 并返回给客户端，且显式调用 cookie.setSecure(false)，导致 Cookie 在明文 HTTP 连接上也会被发送，存在敏感信息泄露风险（CWE-614/CWE-1004）。此外，Cookie 值未做任何过滤或编码即被写入响应头，攻击者可控的输入（含分号、逗号、换行等字符）可能造成 Cookie 属性注入或响应头注入（CWE-113）。代码中 bar 变量虽被赋值但未使用，属于死代码，不影响安全结论。整体判定为存在中高风险的安全缺陷。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 80,
+      "quote": "cookie.setSecure(false);",
+      "title": "Cookie 未设置 Secure 标志，敏感 Cookie 可经明文传输",
+      "reason": "第 80 行显式将 Cookie 的 Secure 属性设为 false，第 90 行还在响应中回显 \"secure flag set to: false\"。该 Cookie 的值来源于请求头 param（第 44-49 行），属于用户可控数据；在未启用 Secure 标志的情况下，浏览器会通过明文 HTTP 发送该 Cookie，可被网络中间人窃听，造成会话或敏感数据泄露。",
+      "suggestion": "移除 cookie.setSecure(false)，改为 cookie.setSecure(true)，确保 Cookie 仅在 HTTPS 通道传输；同时建议在应用层强制 HTTPS（如配置 transport-guarantee 或 HSTS）。",
+      "cwe": "CWE-614"
+    },
+    {
+      "severity": "medium",
+      "line": 78,
+      "quote": "javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie(\"SomeCookie\", str);",
+      "title": "用户可控输入未经校验直接写入 Cookie 值，存在 Cookie/响应头注入风险",
+      "reason": "str 来源于请求头 param（第 44-49 行经 URLDecoder 解码），第 78 行将其原样作为 Cookie 值构造 Cookie 对象，第 84 行通过 response.addCookie 写入响应头。代码未对分号、逗号、引号、CR/LF 等字符做任何过滤或编码，攻击者可通过构造请求头注入额外的 Cookie 属性或污染响应头（Set-Cookie），影响客户端 Cookie 语义。",
+      "suggestion": "在写入 Cookie 前对值进行白名单校验或严格编码（例如仅允许字母数字及有限安全字符，拒绝包含 ; , \" \\r \\n 的输入），或使用 ESAPI 的编码器对 Cookie 值进行规范化处理后再设置。",
+      "cwe": "CWE-113"
+    },
+    {
+      "severity": "low",
+      "line": 60,
+      "quote": "bar = valuesList.get(1); // get the last 'safe' value",
+      "title": "存在未使用的变量赋值（死代码），易造成安全审查误判",
+      "reason": "第 51-61 行构造了 bar 变量并赋值为 valuesList.get(1)，但后续第 63-90 行的 Cookie 构造与输出均使用 param/str，bar 从未被使用。这类死代码会干扰数据流分析，使审查者误以为存在净化逻辑，实际并未对进入 Cookie 的数据做任何处理。",
+      "suggestion": "删除未使用的 bar 变量及其相关列表构造逻辑，或将其真正用于对 Cookie 值的净化处理，保持数据流清晰可审计。",
+      "cwe": "CWE-1164"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3410,
+  "generated_at": "2026-12-15T07:51:59.244270+00:00"
+}

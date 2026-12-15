@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.security.httpservlet-path-traversal",
+    "severity": "ERROR",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00060.java",
+    "start_line": 75,
+    "end_line": 77,
+    "snippet": "        java.io.File fileTarget =\n                new java.io.File(\n                        new java.io.File(org.owasp.benchmark.helpers.Utils.TESTFILES_DIR), bar);",
+    "message": "Detected a potential path traversal. A malicious actor could control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are sanitized. You may also consider using a utility method such as org.apache.commons.io.FilenameUtils.getName(...) to only retrieve the file name from the path.",
+    "fingerprint": "d5ad6ca24fed73b2",
+    "cwe": "CWE-22"
+  }
+]

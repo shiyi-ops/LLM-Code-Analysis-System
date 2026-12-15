@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3561,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "2edd3e5d-0dc7-403b-8516-ce781bf300cd",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_CYAyXuj7sjpoMk42qb8z5211",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从 queryString 中手工解析出参数 BenchmarkTest00849，经 URLDecoder 解码后放入 List 再取出作为 bar，随后直接字符串拼接进 SQL 语句并通过 Statement.execute 执行，构成典型的 SQL 注入（CWE-89）。此外，参数解析逻辑存在边界处理缺陷（indexOf(\\\"&\\\", paramLoc) 从参数名起始位置开始查找，若参数名本身不含 & 则结果正确，但若 queryString 中参数名出现在值中会误截断），且异常处理分支在 hideSQLErrors 为 false 时抛出 ServletException 可能泄露数据库错误细节。核心风险为 SQL 注入，建议使用 PreparedStatement 参数化查询。\", \"findings\": [{\"severity\": \"critical\", \"line\": 82, \"quote\": \"String sql = \\\"SELECT * from USERS where USERNAME='foo' and PASSWORD='\\\" + bar + \\\"'\\\";\", \"title\": \"SQL 注入：用户可控参数直接拼接进 SQL 语句\", \"reason\": \"bar 来源于 request.getQueryString() 中提取的 BenchmarkTest00849 参数值（第 43-68 行），仅经过 URLDecoder.decode 解码和 List 存取，未做任何白名单校验或转义，随后在第 82 行被直接字符串拼接进 SQL 语句的 PASSWORD 字段。攻击者可通过构造如 ' OR '1'='1 之类的参数值改变查询语义，绕过认证或读取任意数据。\", \"suggestion\": \"改用 java.sql.PreparedStatement，将 SQL 写成 \\\"SELECT * from USERS where USERNAME=? and PASSWORD=?\\\"，通过 setString 绑定参数；若必须使用 Statement，则应对输入做严格白名单校验（如仅允许字母数字）或使用数据库特定的转义工具。\", \"cwe\": \"CWE-89\"}, {\"severity\": \"high\", \"line\": 87, \"quote\": \"statement.execute(sql, new int[] {1, 2});\", \"title\": \"使用 Statement.execute 执行拼接 SQL，未参数化\", \"reason\": \"第 85-87 行通过 DatabaseHelper.getSqlStatement() 获取普通 Statement 并执行拼接后的 SQL，未使用参数化查询接口，使第 82 行的注入点可被实际触发。\", \"suggestion\": \"使用 Connection.prepareStatement 创建 PreparedStatement，并通过占位符绑定 bar 的值，避免任何形式的 SQL 字符串拼接。\", \"cwe\": \"CWE-89\"}, {\"severity\": \"medium\", \"line\": 68, \"quote\": \"param = java.net.URLDecoder.decode(param, \\\"UTF-8\\\");\", \"title\": \"参数解析依赖手工字符串截取，缺少输入校验\", \"reason\": \"第 43-68 行通过 indexOf/substring 手工解析 queryString 提取参数值，仅做 URL 解码，未对参数内容做任何合法性校验或长度限制，导致任意恶意字符（引号、注释符等）可直达后续 SQL 拼接点。\", \"suggestion\": \"使用 request.getParameter(\\\"BenchmarkTest00849\\\") 获取参数，并在使用前进行严格的白名单校验（如正则 ^[A-Za-z0-9_]+$）与长度限制。\", \"cwe\": \"CWE-20\"}, {\"severity\": \"low\", \"line\": 92, \"quote\": \"} else throw new ServletException(e);\", \"title\": \"异常信息可能泄露数据库细节\", \"reason\": \"当 DatabaseHelper.hideSQLErrors 为 false 时，SQLException 被包装为 ServletException 抛出，可能将数据库错误信息（表名、语法细节）暴露给客户端，辅助攻击者构造注入载荷。\", \"suggestion\": \"统一捕获 SQLException 并返回通用错误提示，将详细异常记录到服务端日志而非返回给客户端。\", \"cwe\": \"CWE-209\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321300,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 891,
+          "prompt_tokens": 2131,
+          "total_tokens": 3022,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1619
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2131,
+        "completion_tokens": 891,
+        "total_tokens": 3022
+      },
+      "elapsed_ms": 3561
+    }
+  ],
+  "generated_at": "2026-12-15T07:55:04.909110+00:00"
+}

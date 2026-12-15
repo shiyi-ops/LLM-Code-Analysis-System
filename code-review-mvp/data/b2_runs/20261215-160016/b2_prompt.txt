@@ -1,0 +1,126 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02243.java（共 88 行）
+
+```java
+ 1 | /**
+ 2 |  * OWASP Benchmark Project v1.2
+ 3 |  *
+ 4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+ 5 |  * details, please see <a
+ 6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+ 7 |  *
+ 8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+ 9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+10 |  *
+11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+13 |  * PURPOSE. See the GNU General Public License for more details.
+14 |  *
+15 |  * @author Nick Sanidas
+16 |  * @created 2015
+17 |  */
+18 | package org.owasp.benchmark.testcode;
+19 | 
+20 | import java.io.IOException;
+21 | import javax.servlet.ServletException;
+22 | import javax.servlet.annotation.WebServlet;
+23 | import javax.servlet.http.HttpServlet;
+24 | import javax.servlet.http.HttpServletRequest;
+25 | import javax.servlet.http.HttpServletResponse;
+26 | 
+27 | @WebServlet(value = "/cmdi-02/BenchmarkTest02243")
+28 | public class BenchmarkTest02243 extends HttpServlet {
+29 | 
+30 |     private static final long serialVersionUID = 1L;
+31 | 
+32 |     @Override
+33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+34 |             throws ServletException, IOException {
+35 |         doPost(request, response);
+36 |     }
+37 | 
+38 |     @Override
+39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+40 |             throws ServletException, IOException {
+41 |         response.setContentType("text/html;charset=UTF-8");
+42 | 
+43 |         java.util.Map<String, String[]> map = request.getParameterMap();
+44 |         String param = "";
+45 |         if (!map.isEmpty()) {
+46 |             String[] values = map.get("BenchmarkTest02243");
+47 |             if (values != null) param = values[0];
+48 |         }
+49 | 
+50 |         String bar = doSomething(request, param);
+51 | 
+52 |         java.util.List<String> argList = new java.util.ArrayList<String>();
+53 | 
+54 |         String osName = System.getProperty("os.name");
+55 |         if (osName.indexOf("Windows") != -1) {
+56 |             argList.add("cmd.exe");
+57 |             argList.add("/c");
+58 |         } else {
+59 |             argList.add("sh");
+60 |             argList.add("-c");
+61 |         }
+62 |         argList.add("echo " + bar);
+63 | 
+64 |         ProcessBuilder pb = new ProcessBuilder(argList);
+65 | 
+66 |         try {
+67 |             Process p = pb.start();
+68 |             org.owasp.benchmark.helpers.Utils.printOSCommandResults(p, response);
+69 |         } catch (IOException e) {
+70 |             System.out.println(
+71 |                     "Problem executing cmdi - java.lang.ProcessBuilder(java.util.List) Test Case");
+72 |             throw new ServletException(e);
+73 |         }
+74 |     } // end doPost
+75 | 
+76 |     private static String doSomething(HttpServletRequest request, String param)
+77 |             throws ServletException, IOException {
+78 | 
+79 |         String bar = "safe!";
+80 |         java.util.HashMap<String, Object> map19941 = new java.util.HashMap<String, Object>();
+81 |         map19941.put("keyA-19941", "a-Value"); // put some stuff in the collection
+82 |         map19941.put("keyB-19941", param); // put it in a collection
+83 |         map19941.put("keyC", "another-Value"); // put some stuff in the collection
+84 |         bar = (String) map19941.get("keyB-19941"); // get it back out
+85 | 
+86 |         return bar;
+87 |     }
+88 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

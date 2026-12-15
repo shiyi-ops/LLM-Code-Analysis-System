@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3692,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "096f1ec2-e613-4cdc-b86a-6e63628edf1b",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_kJAkg6FWDu6oRFGUfD4f2588",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet（映射路径 /xss-05/BenchmarkTest02587）从 queryString 中手工截取参数 BenchmarkTest02587，经 URLDecoder 解码后传入 doSomething()，在 doSomething 中经过 StringBuilder、HashMap、Base64 编解码、split 以及 ThingFactory 反射调用等一系列\\\"传播链\\\"变换后返回 bar，最终在第 74 行通过 response.getWriter().printf 直接拼入 HTML 响应体输出，全程没有任何 HTML 编码或转义，且第 72 行显式将 X-XSS-Protection 置为 0 关闭了浏览器端防护，构成典型的反射型跨站脚本（XSS）。此外，参数解析逻辑对 queryString 的边界处理不严谨（如 ampersandLoc 可能小于 paramLoc + paramval.length() 导致 substring 抛异常），属于健壮性问题。未发现 SQL 注入、命令注入、路径穿越、反序列化等其他可确认的漏洞。\", \"findings\": [{\"severity\": \"high\", \"line\": 74, \"quote\": \"        response.getWriter().printf(java.util.Locale.US, \\\"Formatted like: %1$s and %2$s.\\\", obj);\", \"title\": \"未编码的用户输入直接写入 HTML 响应导致反射型 XSS\", \"reason\": \"第 43-68 行从 request.getQueryString() 中截取参数 BenchmarkTest02587 并做 URLDecoder 解码，得到完全受攻击者控制的 param；第 70 行经 doSomething() 的 StringBuilder 追加/替换、HashMap 存取、Base64 编解码、split 与 ThingFactory 反射调用等变换后返回 bar（第 100-102 行），这些变换只是数据形态转换，并未做任何 HTML 编码或白名单过滤，bar 仍等价于原始用户输入。第 73-74 行把 bar 作为 %2$s 参数直接 printf 到 text/html 响应体中，浏览器会将其中的 <script> 等标签解析执行，形成反射型 XSS。第 72 行还主动设置 X-XSS-Protection: 0，进一步关闭了浏览器的 XSS 过滤器。\", \"suggestion\": \"在输出前对不可信数据做上下文相关的编码，例如使用 OWASP Java Encoder 的 Encode.forHtml(bar)（或 forHtmlContent/forHtmlAttribute，视输出位置而定）后再写入响应；同时移除第 72 行将 X-XSS-Protection 置 0 的语句，并考虑为响应添加 Content-Security-Policy 头。\", \"cwe\": \"CWE-79\"}, {\"severity\": \"low\", \"line\": 66, \"quote\": \"            param = queryString.substring(paramLoc + paramval.length(), ampersandLoc);\", \"title\": \"查询串参数截取的边界校验不充分\", \"reason\": \"第 64 行用 queryString.indexOf(\\\"&\\\", paramLoc) 查找分隔符，但未校验 ampersandLoc 是否大于 paramLoc + paramval.length()。当查询串形如 \\\"BenchmarkTest02587&x=1\\\"（参数名后紧跟 & 且无 '=' 值）时，ampersandLoc 会小于起始下标，substring 将抛出 StringIndexOutOfBoundsException，导致请求以 500 错误结束；同时第 56-60 行先按“参数在末尾”假设截取整段，再在中间情形下覆盖，逻辑脆弱且易被畸形输入触发异常。\", \"suggestion\": \"改用容器提供的参数解析 API（如 request.getParameter(\\\"BenchmarkTest02587\\\")）获取参数值；若必须手工解析，应在调用 substring 前校验 ampersandLoc > paramLoc + paramval.length()，并对异常输入返回明确的 400 响应而不是抛出未捕获异常。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321702,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 894,
+          "prompt_tokens": 2420,
+          "total_tokens": 3314,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1908
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2420,
+        "completion_tokens": 894,
+        "total_tokens": 3314
+      },
+      "elapsed_ms": 3692
+    }
+  ],
+  "generated_at": "2026-12-15T08:01:47.261808+00:00"
+}

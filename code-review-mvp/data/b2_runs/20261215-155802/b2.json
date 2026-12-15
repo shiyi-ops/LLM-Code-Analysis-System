@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-155802",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01696.java",
+  "summary": "本次审查针对 BenchmarkTest01696.java（weakrand-03 用例）。核心随机数生成使用 java.security.SecureRandom.getInstance(\"SHA1PRNG\").nextDouble()，属于密码学安全随机源，未发现弱随机数问题；rememberMe Cookie 已设置 Secure 与 HttpOnly，且值来自 SecureRandom，未发现会话固定或明文泄露问题。但源码中存在若干可确认的缺陷：第 68 行对 URLDecoder.decode 的受检异常（UnsupportedEncodingException）未做处理，与 doPost 声明的 throws 列表不匹配，属于编译期错误；第 93-94 行将 Cookie 值与 session 属性直接 equals 比较，若 session 中尚未写入该属性（如首次请求或会话过期）会触发 NullPointerException；第 102、113-120 行将 Cookie 值直接拼接到 HTML 响应中，缺少输出编码，存在反射型 XSS 风险；第 43-68 行手工解析 queryString 并直接回显解析失败信息，健壮性较差。整体未发现 SQL 注入、命令注入、路径穿越等严重漏洞。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 68,
+      "quote": "param = java.net.URLDecoder.decode(param, \"UTF-8\");",
+      "title": "URLDecoder.decode 受检异常未处理，方法签名不匹配",
+      "reason": "java.net.URLDecoder.decode(String, String) 声明抛出 UnsupportedEncodingException（受检异常），而 doPost 仅声明 throws ServletException, IOException，且此处未使用 try/catch 包裹。该代码无法通过编译，说明该文件可能未经实际编译验证，也意味着异常处理路径缺失。",
+      "suggestion": "改用不抛受检异常的 java.net.URLDecoder.decode(String, java.nio.charset.Charset) 重载（如 StandardCharsets.UTF_8），或在 try/catch 中捕获 UnsupportedEncodingException 并转换为 ServletException 抛出。",
+      "cwe": "CWE-755"
+    },
+    {
+      "severity": "medium",
+      "line": 93,
+      "quote": "if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "Cookie 值与 session 属性比较可能触发空指针",
+      "reason": "request.getSession().getAttribute(cookieName) 在会话中尚未写入该属性时返回 null（例如首次访问、会话过期或属性被清除），此时 cookie.getValue().equals(null) 虽返回 false 不会抛异常，但若 cookie.getValue() 为 null 则直接抛出 NullPointerException；同时该比较未使用常量时间比较，存在时序侧信道隐患。",
+      "suggestion": "先取出 session 属性并判空，再使用 java.security.MessageDigest.isEqual 等常量时间比较方法比较字节数组，避免 NPE 与时序差异。",
+      "cwe": "CWE-476"
+    },
+    {
+      "severity": "medium",
+      "line": 119,
+      "quote": "+ rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "Cookie 值直接拼接进 HTML 响应，缺少输出编码",
+      "reason": "第 102 行与第 113-120 行将 user、cookie 名称与 cookie 值直接拼接到 text/html 响应体中输出，未做 HTML 实体编码。虽然当前 cookie 值来源于 SecureRandom，但一旦该值来源变化或被外部影响，将形成反射型 XSS。",
+      "suggestion": "对写入 HTML 的所有动态内容使用 HTML 实体编码（如 OWASP Encoder 的 forHtml），或改用模板引擎的自动转义机制。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 48,
+      "quote": "response.getWriter()\n                    .println(\n                            \"getQueryString() couldn't find expected parameter '\"\n                                    + \"BenchmarkTest01696\"\n                                    + \"' in query string.\");",
+      "title": "手工解析 queryString 并回显解析结果，健壮性不足",
+      "reason": "第 43-68 行通过 indexOf/substring 手工解析查询串，未处理参数值中包含 '&' 编码、重复参数、参数名作为其他参数前缀等边界情况，且解析失败时直接向客户端回显内部解析细节，泄露实现信息。",
+      "suggestion": "改用 request.getParameter(\"BenchmarkTest01696\") 由容器完成解码与解析；失败时返回通用错误提示，不暴露内部解析逻辑。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4227,
+  "generated_at": "2026-12-15T07:58:07.677043+00:00"
+}

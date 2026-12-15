@@ -1,0 +1,140 @@
+你是一名严谨的 Java 代码安全审查员。你的唯一任务是：基于下面提供的静态分析证据逐条裁决，并据此生成代码审查发现。不得凭空引入静态分析证据之外的缺陷。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00091.java（共 86 行）
+
+```java
+ 1 | /**
+ 2 |  * OWASP Benchmark Project v1.2
+ 3 |  *
+ 4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+ 5 |  * details, please see <a
+ 6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+ 7 |  *
+ 8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+ 9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+10 |  *
+11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+13 |  * PURPOSE. See the GNU General Public License for more details.
+14 |  *
+15 |  * @author Nick Sanidas
+16 |  * @created 2015
+17 |  */
+18 | package org.owasp.benchmark.testcode;
+19 | 
+20 | import java.io.IOException;
+21 | import javax.servlet.ServletException;
+22 | import javax.servlet.annotation.WebServlet;
+23 | import javax.servlet.http.HttpServlet;
+24 | import javax.servlet.http.HttpServletRequest;
+25 | import javax.servlet.http.HttpServletResponse;
+26 | 
+27 | @WebServlet(value = "/cmdi-00/BenchmarkTest00091")
+28 | public class BenchmarkTest00091 extends HttpServlet {
+29 | 
+30 |     private static final long serialVersionUID = 1L;
+31 | 
+32 |     @Override
+33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+34 |             throws ServletException, IOException {
+35 |         response.setContentType("text/html;charset=UTF-8");
+36 |         javax.servlet.http.Cookie userCookie =
+37 |                 new javax.servlet.http.Cookie("BenchmarkTest00091", "FOO%3Decho+Injection");
+38 |         userCookie.setMaxAge(60 * 3); // Store cookie for 3 minutes
+39 |         userCookie.setSecure(true);
+40 |         userCookie.setHttpOnly(true);
+41 |         userCookie.setPath(request.getRequestURI());
+42 |         userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());
+43 |         response.addCookie(userCookie);
+44 |         javax.servlet.RequestDispatcher rd =
+45 |                 request.getRequestDispatcher("/cmdi-00/BenchmarkTest00091.html");
+46 |         rd.include(request, response);
+47 |     }
+48 | 
+49 |     @Override
+50 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+51 |             throws ServletException, IOException {
+52 |         response.setContentType("text/html;charset=UTF-8");
+53 | 
+54 |         javax.servlet.http.Cookie[] theCookies = request.getCookies();
+55 | 
+56 |         String param = "noCookieValueSupplied";
+57 |         if (theCookies != null) {
+58 |             for (javax.servlet.http.Cookie theCookie : theCookies) {
+59 |                 if (theCookie.getName().equals("BenchmarkTest00091")) {
+60 |                     param = java.net.URLDecoder.decode(theCookie.getValue(), "UTF-8");
+61 |                     break;
+62 |                 }
+63 |             }
+64 |         }
+65 | 
+66 |         String bar = param;
+67 | 
+68 |         String cmd =
+69 |                 org.owasp.benchmark.helpers.Utils.getInsecureOSCommandString(
+70 |                         this.getClass().getClassLoader());
+71 |         String[] args = {cmd};
+72 |         String[] argsEnv = {bar};
+73 | 
+74 |         Runtime r = Runtime.getRuntime();
+75 | 
+76 |         try {
+77 |             Process p = r.exec(args, argsEnv);
+78 |             org.owasp.benchmark.helpers.Utils.printOSCommandResults(p, response);
+79 |         } catch (IOException e) {
+80 |             System.out.println("Problem executing cmdi - TestCase");
+81 |             response.getWriter()
+82 |                     .println(org.owasp.esapi.ESAPI.encoder().encodeForHTML(e.getMessage()));
+83 |             return;
+84 |         }
+85 |     }
+86 | }
+```
+
+## 静态分析证据（共 2 条）
+### EV-0001
+- 规则：java.lang.security.audit.tainted-cmd-from-http-request
+- 严重级别：ERROR
+- 位置：F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00091.java:77-77
+- 消息：Detected input from a HTTPServletRequest going into a 'ProcessBuilder' or 'exec' command. This could lead to command injection if variables passed into the exec commands are not properly sanitized. Instead, avoid using these OS commands with user-supplied input, or, if you must use these commands, use a whitelist of specific values.
+- 源码片段（第 77 行起，至第 77 行）：
+```java
+            Process p = r.exec(args, argsEnv);
+```
+### EV-0002
+- 规则：java-system-out
+- 严重级别：WARNING
+- 位置：F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00091.java:80-80
+- 消息：Direct System.out usage; use a logging framework instead
+- 源码片段（第 80 行起，至第 80 行）：
+```java
+            System.out.println("Problem executing cmdi - TestCase");
+```
+
+## 输出契约（ReviewResult，字段名保持英文）
+1. `summary`：用中文总结本次审查结论。
+2. `verdicts`：必须覆盖上面每一条 evidence，不多不少、每条恰好一次。`evidence_id` 只能是给定 ID；`verdict` 只能是 `confirmed` 或 `dismissed`；`reason` 用中文说明判断依据。
+3. `findings`：只能引用 verdict 为 `confirmed` 的证据。每个 finding 至少引用 1 个 `evidence_ids`，且其中每条都必须为 confirmed；`severity` 只能是 `critical`、`high`、`medium`、`low`；`line` 是 1 起始的文件行号，必须在某条所引证据 `start_line` 的 ±2 行内（优先直接使用 `start_line`）；`quote` 必须从所引证据的源码片段中逐字摘录（允许跨行，校验时忽略全部空白）；`title`、`reason`、`suggestion` 用中文。
+4. `tier` 不由模型输出：不要输出 `tier` 字段（由校验器写入）。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组，但仍然必须为每条 evidence 给出 verdict。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "verdicts": [
+    {"evidence_id": "EV-0001", "verdict": "confirmed", "reason": "中文判断依据"}
+  ],
+  "findings": [
+    {
+      "evidence_ids": ["EV-0001"],
+      "severity": "high",
+      "line": 7,
+      "quote": "从证据片段中逐字摘录的代码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议"
+    }
+  ]
+}
+```

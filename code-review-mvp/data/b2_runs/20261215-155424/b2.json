@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155424",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00687.java",
+  "summary": "该 Servlet 从请求参数读取 BenchmarkTest00687 并赋值给 bar，随后用 AES/GCM 加密该输入，把密文以 Base64 追加写入固定路径的 passwordFile.txt，并把明文经 ESAPI encodeForHTML 后回显到响应。整体上加密算法与 IV 生成方式（SecureRandom.generateSeed(16)）是合理的，回显也做了 HTML 编码，未发现命令注入、SQL 注入、路径穿越等直接可利用的注入类缺陷。主要问题集中在：异常处理中把完整堆栈直接打印到 HTTP 响应（信息泄露），以及把敏感数据以明文形式写入固定文件并回显（敏感信息暴露/日志与文件写入不当）。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 120,
+      "quote": "            e.printStackTrace(response.getWriter());",
+      "title": "异常堆栈直接输出到 HTTP 响应导致信息泄露",
+      "reason": "catch 块中调用 e.printStackTrace(response.getWriter())，把完整的异常类型、消息与调用栈（含类名、方法名、内部实现细节）直接写入响应体返回给客户端。攻击者可借此获取服务端实现细节，为后续攻击提供信息。第 126、132、138、144、150 行存在同样的写法。",
+      "suggestion": "不要在响应中输出堆栈信息。改为使用日志框架（如 SLF4J/Log4j）在服务端记录异常，向客户端仅返回通用错误提示或统一的错误页面。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "medium",
+      "line": 101,
+      "quote": "            fw.write(\n                    \"secret_value=\"\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\n                            + \"\\n\");",
+      "title": "敏感数据以明文形式追加写入固定文件",
+      "reason": "程序把用户输入加密后的结果以 Base64 明文形式追加写入 Utils.TESTFILES_DIR 下的 passwordFile.txt（第 95-105 行），文件路径固定且无访问控制，且以追加模式持续累积。任何能读取该目录的进程或用户都可获得全部历史密文，属于敏感信息的不当存储与暴露。",
+      "suggestion": "避免将敏感数据写入可预测的固定文件；如确需持久化，应使用受控的存储位置与严格的访问权限，并对写入内容做完整性/机密性保护，同时限制文件大小与轮转策略。",
+      "cwe": "CWE-312"
+    },
+    {
+      "severity": "low",
+      "line": 113,
+      "quote": "                                            .encodeForHTML(new String(input))",
+      "title": "用户输入明文回显到响应",
+      "reason": "第 106-114 行把用户可控的输入（bar）经 encodeForHTML 后回显到响应页面。虽然已做 HTML 编码，降低了 XSS 风险，但把敏感输入原文回显给客户端仍会造成敏感信息暴露，且 new String(input) 使用平台默认字符集解码，可能产生乱码或编码不一致问题。",
+      "suggestion": "回显时避免输出原始敏感数据，可仅提示“已加密存储”；若必须回显，请显式指定字符集（如 new String(input, StandardCharsets.UTF_8)）并保持输出编码。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3670,
+  "generated_at": "2026-12-15T07:54:28.658915+00:00"
+}

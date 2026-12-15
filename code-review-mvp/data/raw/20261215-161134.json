@@ -1,0 +1,160 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.command-injection-process-builder",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00732.java",
+      "start": {
+        "line": 68,
+        "col": 29,
+        "offset": 2719
+      },
+      "end": {
+        "line": 68,
+        "col": 53,
+        "offset": 2743
+      },
+      "extra": {
+        "message": "A formatted or concatenated string was detected as input to a ProcessBuilder call. This is dangerous if a variable is controlled by user input and could result in a command injection. Ensure your variables are not controlled by users or sufficiently sanitized.",
+        "metadata": {
+          "cwe": [
+            "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+          ],
+          "owasp": [
+            "A01:2017 - Injection",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A03_2021-Injection"
+          ],
+          "cwe2022-top25": true,
+          "cwe2021-top25": true,
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "HIGH",
+          "confidence": "LOW"
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.java-system-out",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00732.java",
+      "start": {
+        "line": 74,
+        "col": 13,
+        "offset": 2930
+      },
+      "end": {
+        "line": 75,
+        "col": 103,
+        "offset": 3053
+      },
+      "extra": {
+        "message": "Direct System.out usage; use a logging framework instead",
+        "metadata": {
+          "cwe": [
+            "CWE-532: Insertion of Sensitive Information into Log File"
+          ],
+          "confidence": "HIGH",
+          "defect": "D6"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00732.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.2026052474975586,
+    "profiling_times": {
+      "config_time": 3.5932095050811768,
+      "core_time": 0.5657796859741211,
+      "ignores_time": 0.0,
+      "total_time": 4.180830955505371
+    },
+    "parsing_time": {
+      "total_time": 0.013997316360473633,
+      "per_file_time": {
+        "mean": 0.0008748322725296023,
+        "std_dev": 1.1479972575889615e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.038855791091918945,
+      "per_file_time": {
+        "mean": 0.019427895545959473,
+        "std_dev": 0.0003396427304238614
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.01586127281188965,
+      "per_file_and_rule_time": {
+        "mean": 0.000991329550743103,
+        "std_dev": 1.9711476715311704e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.003999948501586914,
+      "per_def_and_rule_time": {
+        "mean": 0.00012499839067459106,
+        "std_dev": 1.0937274280697906e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.13675213675213677,
+      "rules_matched_ratio": 0.13675213675213677
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 202612864
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155356",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00573.java",
+  "summary": "该 Servlet（/cmdi-00/BenchmarkTest00573）从请求参数名中提取用户可控字符串 param，经 bar 直接作为外部进程的环境变量参数传入 Runtime.exec(cmd, argsEnv)，构成典型的 OS 命令注入风险（CWE-78）。此外，异常信息虽经 ESAPI 编码后输出，但整体缺少对用户输入的校验与白名单约束。建议对进入 exec 的参数做严格白名单校验或改用不含 shell 解释的固定命令与参数列表。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 70,
+      "quote": "Process p = r.exec(cmd, argsEnv);",
+      "title": "用户可控参数传入 Runtime.exec 导致 OS 命令注入",
+      "reason": "第 45-58 行通过 request.getParameterNames()/getParameterValues() 遍历请求参数，当某个参数值等于 \"BenchmarkTest00573\" 时，把该参数名 name 赋给 param（第 53 行），随后第 60 行 bar = param，第 66 行 String[] argsEnv = {bar}，最终在第 70 行作为环境变量数组传给 Runtime.exec(cmd, argsEnv)。参数名完全由客户端控制，未经任何白名单或转义即进入进程执行路径，攻击者可通过构造恶意参数名影响被执行的命令/环境，形成 OS 命令注入。",
+      "suggestion": "不要将请求派生的字符串直接传入 Runtime.exec。若必须执行外部命令，应使用固定的命令与参数列表（ProcessBuilder 的 List 形式），并对 bar 做严格白名单校验（例如仅允许 [A-Za-z0-9_-]+ 且长度受限），或彻底移除该参数传递；同时避免通过环境变量注入影响子进程行为。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "medium",
+      "line": 52,
+      "quote": "if (value.equals(\"BenchmarkTest00573\")) {",
+      "title": "以请求参数值作为开关决定敏感数据流向，缺少输入校验",
+      "reason": "第 52 行仅凭参数值等于固定字符串就选中该参数名作为后续命令执行的输入，未对参数名做任何格式、长度或字符集校验，也未限制参数数量。这使得任意客户端都能通过构造参数名把任意内容送入第 70 行的进程执行路径，放大了命令注入的可利用性。",
+      "suggestion": "对选中的参数名进行严格校验（白名单字符集、长度上限），校验失败时直接拒绝请求并返回错误；同时避免用请求内容作为控制流开关来决定敏感操作的数据来源。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2690,
+  "generated_at": "2026-12-15T07:53:59.409520+00:00"
+}

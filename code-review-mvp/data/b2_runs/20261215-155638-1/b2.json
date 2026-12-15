@@ -1,0 +1,51 @@
+{
+  "run_id": "20261215-155638-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01390.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest01390 读取用户输入，经内部类 Test 与 ThingFactory 创建的 ThingInterface 实现类传递后，直接字符串拼接进 SQL 语句并交给 JDBCtemplate.queryForObject 执行，构成典型的 SQL 注入（CWE-89）。此外，异常分支把拼接后的 SQL 原文经 encodeForHTML 后回显给客户端，属于把内部查询语句暴露给用户的信息泄露问题（CWE-209）。建议改用参数化查询（占位符 + 参数绑定），并避免向响应输出 SQL 语句内容。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 52,
+      "quote": "String sql = \"SELECT userid from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造，存在 SQL 注入",
+      "reason": "bar 来源于第 43-47 行从 request.getParameterMap() 中取出的请求参数值，经第 50 行 new Test().doSomething(request, param) 与第 79 行 thing.doSomething(param) 传递后未做任何校验或转义，直接以字符串拼接方式嵌入 SQL 的 PASSWORD 字面量中。攻击者只需在参数中注入单引号即可闭合字面量并改写查询逻辑（例如 ' OR '1'='1），从而绕过认证条件或读取任意数据。第 56-58 行将该拼接后的 sql 直接交给 JDBCtemplate.queryForObject 执行，数据流完整可达，属于可确认的 SQL 注入。",
+      "suggestion": "改用参数化查询，例如使用 JDBCtemplate.queryForObject(\"SELECT userid from USERS where USERNAME=? and PASSWORD=?\", Long.class, \"foo\", bar) 或 PreparedStatement 占位符绑定参数，禁止把用户输入拼接进 SQL 文本；同时可对输入做长度与字符白名单校验作为纵深防御。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 64,
+      "quote": "\"No results returned for query: \"\n                                    + org.owasp.esapi.ESAPI.encoder().encodeForHTML(sql));",
+      "title": "异常分支向客户端回显完整 SQL 语句，泄露内部实现信息",
+      "reason": "在 EmptyResultDataAccessException 分支中，程序把包含用户输入的完整 sql 字符串经 encodeForHTML 编码后写入响应。encodeForHTML 只能防止 HTML 层面的注入，无法阻止 SQL 语句结构、表名 USERS、字段 userid/USERNAME/PASSWORD 等内部信息泄露给攻击者，可为后续注入攻击提供便利。",
+      "suggestion": "不要在响应中输出 SQL 语句原文，改为返回通用提示信息（如 \"No results found.\"），并将 SQL 与异常详情仅记录到服务端日志中。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": false,
+      "failures": [
+        "R1: 第 64 行附近找不到 quote"
+      ]
+    }
+  ],
+  "hallucination_failed": 1,
+  "raw_hallucination_rate": 0.5,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2656,
+  "generated_at": "2026-12-15T07:56:42.348807+00:00"
+}

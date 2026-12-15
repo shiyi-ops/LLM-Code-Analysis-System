@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2013,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "964d0eaa-2056-4572-9dc9-446d1ae5dbb2",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_NJzE84Vtel1Elaj8SeaU8344",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从请求参数 BenchmarkTest02263 读取用户可控字符串，经 doSomething 中的恒假三元表达式原样返回后，直接作为 HttpSession.setAttribute 的属性名写入会话，构成信任边界违规（Trust Boundary Violation）。攻击者可控制会话属性键名，覆盖或污染服务端会话状态，进而影响依赖会话属性的业务逻辑。输出到响应时已使用 Utils.encodeForHTML 编码，未发现 XSS 问题。建议对会话属性名使用白名单常量，禁止使用外部输入作为属性键。\", \"findings\": [{\"severity\": \"high\", \"line\": 53, \"quote\": \"request.getSession().setAttribute(bar, \\\"10340\\\");\", \"title\": \"用户可控输入直接作为会话属性名写入（信任边界违规）\", \"reason\": \"第 43-48 行从 request.getParameterMap() 中取出参数 BenchmarkTest02263 的值赋给 param，第 50 行经 doSomething 返回给 bar；doSomething 中第 70 行的三元条件 (7 * 42) - num > 200 恒为 false（294-106=188），因此 bar 始终等于外部传入的 param。第 53 行把该未校验的外部字符串直接用作 HttpSession.setAttribute 的属性名，使攻击者可以任意指定/覆盖会话属性键，污染服务端会话状态，属于典型的信任边界违规，可能影响后续依赖会话属性的授权或业务判断。\", \"suggestion\": \"不要使用外部输入作为会话属性名。改为使用固定的常量键（例如 setAttribute(\\\"userItem\\\", bar)），或对属性名做严格白名单校验（如仅允许预定义的枚举值）后再使用；同时可对属性值做长度与字符集限制。\", \"cwe\": \"CWE-501\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321619,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 434,
+          "prompt_tokens": 1848,
+          "total_tokens": 2282,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1336
+        }
+      },
+      "usage": {
+        "prompt_tokens": 1848,
+        "completion_tokens": 434,
+        "total_tokens": 2282
+      },
+      "elapsed_ms": 2013
+    }
+  ],
+  "generated_at": "2026-12-15T08:00:23.303358+00:00"
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155927",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01999.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-04/BenchmarkTest01999）。审查确认两处问题：其一，第 63-65 行使用 java.util.Random 生成 10 字节随机数并作为 rememberMe Cookie 的值（同时写入会话属性），属于可预测的伪随机数用于安全敏感场景（CWE-330/CWE-338）；其二，第 101-108 行把该 Cookie 值直接拼接到 HTTP 响应中回显，泄露了会话凭据类敏感数据（CWE-200）。此外，第 54 行将请求头名称作为参数来源，经 doSomething 原样返回后未参与任何敏感操作，未构成可利用的注入路径，故不单独列为缺陷。Cookie 已设置 Secure、HttpOnly，且会话校验逻辑本身未发现明显缺陷。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 64,
+      "quote": "        new java.util.Random().nextBytes(bytes);",
+      "title": "使用 java.util.Random 生成安全敏感的 Cookie 令牌（弱随机数）",
+      "reason": "第 63-65 行用 java.util.Random 生成 10 字节随机数，经 ESAPI 编码后作为 rememberMe Cookie 的值（第 93 行）并存入会话属性（第 99 行）。java.util.Random 是线性同余伪随机数生成器，其输出可被预测，攻击者通过观察若干输出即可推算后续令牌，从而伪造“记住我”凭据。该值用于身份识别（第 82 行 cookie 值与会话属性比对），属于安全敏感用途，不应使用非密码学随机源。",
+      "suggestion": "改用密码学安全随机源，例如 java.security.SecureRandom（或 SecureRandom.getInstanceStrong()）生成令牌字节，再使用 Base64 编码；同时可考虑将令牌长度提升到 16 字节以上。",
+      "cwe": "CWE-338"
+    },
+    {
+      "severity": "medium",
+      "line": 107,
+      "quote": "                                    + rememberMe.getValue()",
+      "title": "响应中回显 rememberMe Cookie 的敏感值",
+      "reason": "第 101-108 行将 rememberMe.getName() 与 rememberMe.getValue() 直接拼接到 HTTP 响应输出中。该值是用于身份识别的会话凭据（第 82 行用于比对会话属性），将其回显到页面会使其暴露给浏览器缓存、代理日志、肩窥以及任何能读取响应内容的第三方，属于敏感信息泄露。",
+      "suggestion": "不要在响应中输出 Cookie 的值，仅输出提示信息（如“已记住该用户”）；如需调试信息，应通过服务端日志以脱敏方式记录，且不得记录完整令牌。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2988,
+  "generated_at": "2026-12-15T07:59:31.626635+00:00"
+}

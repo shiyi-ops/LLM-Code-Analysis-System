@@ -1,0 +1,147 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00695.java（共 109 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Nick Sanidas
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/ldapi-00/BenchmarkTest00695")
+ 28 | public class BenchmarkTest00695 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         doPost(request, response);
+ 36 |     }
+ 37 | 
+ 38 |     @Override
+ 39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 40 |             throws ServletException, IOException {
+ 41 |         response.setContentType("text/html;charset=UTF-8");
+ 42 | 
+ 43 |         String[] values = request.getParameterValues("BenchmarkTest00695");
+ 44 |         String param;
+ 45 |         if (values != null && values.length > 0) param = values[0];
+ 46 |         else param = "";
+ 47 | 
+ 48 |         String bar = "safe!";
+ 49 |         java.util.HashMap<String, Object> map9400 = new java.util.HashMap<String, Object>();
+ 50 |         map9400.put("keyA-9400", "a-Value"); // put some stuff in the collection
+ 51 |         map9400.put("keyB-9400", param); // put it in a collection
+ 52 |         map9400.put("keyC", "another-Value"); // put some stuff in the collection
+ 53 |         bar = (String) map9400.get("keyB-9400"); // get it back out
+ 54 | 
+ 55 |         org.owasp.benchmark.helpers.LDAPManager ads = new org.owasp.benchmark.helpers.LDAPManager();
+ 56 |         try {
+ 57 |             response.setContentType("text/html;charset=UTF-8");
+ 58 |             javax.naming.directory.DirContext ctx = ads.getDirContext();
+ 59 |             String base = "ou=users,ou=system";
+ 60 |             javax.naming.directory.SearchControls sc = new javax.naming.directory.SearchControls();
+ 61 |             sc.setSearchScope(javax.naming.directory.SearchControls.SUBTREE_SCOPE);
+ 62 |             String filter = "(&(objectclass=person)(uid=" + bar + "))";
+ 63 |             boolean found = false;
+ 64 |             javax.naming.NamingEnumeration<javax.naming.directory.SearchResult> results =
+ 65 |                     ctx.search(base, filter, sc);
+ 66 |             while (results.hasMore()) {
+ 67 |                 javax.naming.directory.SearchResult sr =
+ 68 |                         (javax.naming.directory.SearchResult) results.next();
+ 69 |                 javax.naming.directory.Attributes attrs = sr.getAttributes();
+ 70 | 
+ 71 |                 javax.naming.directory.Attribute attr = attrs.get("uid");
+ 72 |                 javax.naming.directory.Attribute attr2 = attrs.get("street");
+ 73 |                 if (attr != null) {
+ 74 |                     response.getWriter()
+ 75 |                             .println(
+ 76 |                                     "LDAP query results:<br>"
+ 77 |                                             + "Record found with name "
+ 78 |                                             + org.owasp
+ 79 |                                                     .esapi
+ 80 |                                                     .ESAPI
+ 81 |                                                     .encoder()
+ 82 |                                                     .encodeForHTML(attr.get().toString())
+ 83 |                                             + "<br>Address: "
+ 84 |                                             + org.owasp
+ 85 |                                                     .esapi
+ 86 |                                                     .ESAPI
+ 87 |                                                     .encoder()
+ 88 |                                                     .encodeForHTML(attr2.get().toString())
+ 89 |                                             + "<br>");
+ 90 |                     found = true;
+ 91 |                 }
+ 92 |             }
+ 93 |             if (!found) {
+ 94 |                 response.getWriter()
+ 95 |                         .println(
+ 96 |                                 "LDAP query results: nothing found for query: "
+ 97 |                                         + org.owasp.esapi.ESAPI.encoder().encodeForHTML(filter));
+ 98 |             }
+ 99 |         } catch (javax.naming.NamingException e) {
+100 |             throw new ServletException(e);
+101 |         } finally {
+102 |             try {
+103 |                 ads.closeDirContext();
+104 |             } catch (Exception e) {
+105 |                 throw new ServletException(e);
+106 |             }
+107 |         }
+108 |     }
+109 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

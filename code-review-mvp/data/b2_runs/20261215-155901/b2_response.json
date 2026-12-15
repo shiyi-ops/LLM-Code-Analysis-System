@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 4170,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "baacf497-684c-47a4-b0de-3162e0ed99c4",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_3tSF0CgRokNINEkWrfkh2326",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的弱随机数测试用例（weakrand-04）。核心问题在于第 53-54 行使用 java.lang.Math.random() 生成“记住我”Cookie 的令牌值，Math.random() 基于可预测的伪随机数生成器（48 位种子），攻击者可预测或暴力枚举令牌，从而伪造 rememberMe Cookie 冒充用户。此外，第 71 行将 Cookie 值与 Session 属性做 equals 比较，存在时序侧信道风险；第 49 行对请求头做 URL 解码后得到的 param 经 doSomething 分支后实际未被使用（switchTarget 恒为 'B'，bar 恒为 \\\"bob\\\"），因此不存在注入类问题，但该解码逻辑属于无实际用途的冗余处理。第 86-87 行将 Cookie 的 Domain/Path 直接取自请求，虽为基准测试的常规写法，但会随请求变化，建议固定为受信值。\", \"findings\": [{\"severity\": \"high\", \"line\": 53, \"quote\": \"        double value = java.lang.Math.random();\\n        String rememberMeKey = Double.toString(value).substring(2); // Trim off the 0. at the front.\", \"title\": \"使用 Math.random() 生成“记住我”Cookie 令牌（弱随机数）\", \"reason\": \"第 53-54 行用 java.lang.Math.random() 生成 rememberMeKey，并在第 83 行作为 Cookie 值下发、第 89 行存入 Session 用于后续身份校验。Math.random() 使用 java.util.Random 的 48 位种子线性同余伪随机算法，输出可被预测；且 Double.toString(value).substring(2) 只截取 double 的十进制表示，实际熵远低于安全令牌要求。攻击者可通过观察若干输出推断内部状态，进而预测或枚举出合法令牌，伪造 rememberMe Cookie 冒充已认证用户。\", \"suggestion\": \"改用密码学安全随机数生成器，例如 java.security.SecureRandom（或 SecureRandom 生成 16 字节以上随机数后做 Base64/Hex 编码）来生成令牌，并保证令牌长度不少于 128 位熵；同时为令牌设置合理的过期时间并在服务端校验。\", \"cwe\": \"CWE-338\"}, {\"severity\": \"medium\", \"line\": 71, \"quote\": \"                    if (cookie.getValue().equals(request.getSession().getAttribute(cookieName))) {\", \"title\": \"Cookie 令牌比较使用非恒定时间 equals，存在时序侧信道\", \"reason\": \"第 71 行用 String.equals 将客户端可控的 Cookie 值与服务端 Session 中保存的令牌比较。String.equals 在首个不匹配字符处即返回，比较耗时与匹配前缀长度相关，理论上可被远程攻击者通过大量请求的响应时间差异逐字节推断令牌内容。虽然网络抖动会削弱该攻击，但对高价值会话令牌仍属应避免的实现方式。\", \"suggestion\": \"使用恒定时间比较，例如 java.security.MessageDigest.isEqual(cookieValue.getBytes(StandardCharsets.UTF_8), expected.getBytes(StandardCharsets.UTF_8))，或使用专门的恒定时间比较工具方法；同时注意对 getAttribute 返回值做 null 判断，避免空指针。\", \"cwe\": \"CWE-208\"}, {\"severity\": \"low\", \"line\": 86, \"quote\": \"            rememberMe.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\\n            rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet\", \"title\": \"Cookie 的 Domain/Path 直接取自请求，未做白名单校验\", \"reason\": \"第 86-87 行根据 request.getRequestURL() 与 request.getRequestURI() 动态设置 Cookie 的 Domain 与 Path。这些值来源于请求上下文（Host 头、请求 URI），若前置代理或容器对 Host 头校验不严，攻击者可通过构造请求影响 Cookie 的作用域，导致 Cookie 被发送到非预期域或路径，扩大泄露面。\", \"suggestion\": \"将 Cookie 的 Domain 与 Path 固定为应用配置中的受信常量（如从配置读取的站点域名与固定上下文路径），不要从请求中派生；若必须动态获取，应对 Host 做严格白名单校验。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321541,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 1017,
+          "prompt_tokens": 2494,
+          "total_tokens": 3511,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1982
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2494,
+        "completion_tokens": 1017,
+        "total_tokens": 3511
+      },
+      "elapsed_ms": 4169
+    }
+  ],
+  "generated_at": "2026-12-15T07:59:06.829165+00:00"
+}

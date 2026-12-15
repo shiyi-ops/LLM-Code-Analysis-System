@@ -1,0 +1,142 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02587.java（共 104 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Nick Sanidas
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/xss-05/BenchmarkTest02587")
+ 28 | public class BenchmarkTest02587 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         doPost(request, response);
+ 36 |     }
+ 37 | 
+ 38 |     @Override
+ 39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 40 |             throws ServletException, IOException {
+ 41 |         response.setContentType("text/html;charset=UTF-8");
+ 42 | 
+ 43 |         String queryString = request.getQueryString();
+ 44 |         String paramval = "BenchmarkTest02587" + "=";
+ 45 |         int paramLoc = -1;
+ 46 |         if (queryString != null) paramLoc = queryString.indexOf(paramval);
+ 47 |         if (paramLoc == -1) {
+ 48 |             response.getWriter()
+ 49 |                     .println(
+ 50 |                             "getQueryString() couldn't find expected parameter '"
+ 51 |                                     + "BenchmarkTest02587"
+ 52 |                                     + "' in query string.");
+ 53 |             return;
+ 54 |         }
+ 55 | 
+ 56 |         String param =
+ 57 |                 queryString.substring(
+ 58 |                         paramLoc
+ 59 |                                 + paramval
+ 60 |                                         .length()); // 1st assume "BenchmarkTest02587" param is last
+ 61 |         // parameter in query string.
+ 62 |         // And then check to see if its in the middle of the query string and if so, trim off what
+ 63 |         // comes after.
+ 64 |         int ampersandLoc = queryString.indexOf("&", paramLoc);
+ 65 |         if (ampersandLoc != -1) {
+ 66 |             param = queryString.substring(paramLoc + paramval.length(), ampersandLoc);
+ 67 |         }
+ 68 |         param = java.net.URLDecoder.decode(param, "UTF-8");
+ 69 | 
+ 70 |         String bar = doSomething(request, param);
+ 71 | 
+ 72 |         response.setHeader("X-XSS-Protection", "0");
+ 73 |         Object[] obj = {"a", bar};
+ 74 |         response.getWriter().printf(java.util.Locale.US, "Formatted like: %1$s and %2$s.", obj);
+ 75 |     } // end doPost
+ 76 | 
+ 77 |     private static String doSomething(HttpServletRequest request, String param)
+ 78 |             throws ServletException, IOException {
+ 79 | 
+ 80 |         // Chain a bunch of propagators in sequence
+ 81 |         String a93081 = param; // assign
+ 82 |         StringBuilder b93081 = new StringBuilder(a93081); // stick in stringbuilder
+ 83 |         b93081.append(" SafeStuff"); // append some safe content
+ 84 |         b93081.replace(
+ 85 |                 b93081.length() - "Chars".length(),
+ 86 |                 b93081.length(),
+ 87 |                 "Chars"); // replace some of the end content
+ 88 |         java.util.HashMap<String, Object> map93081 = new java.util.HashMap<String, Object>();
+ 89 |         map93081.put("key93081", b93081.toString()); // put in a collection
+ 90 |         String c93081 = (String) map93081.get("key93081"); // get it back out
+ 91 |         String d93081 = c93081.substring(0, c93081.length() - 1); // extract most of it
+ 92 |         String e93081 =
+ 93 |                 new String(
+ 94 |                         org.apache.commons.codec.binary.Base64.decodeBase64(
+ 95 |                                 org.apache.commons.codec.binary.Base64.encodeBase64(
+ 96 |                                         d93081.getBytes()))); // B64 encode and decode it
+ 97 |         String f93081 = e93081.split(" ")[0]; // split it on a space
+ 98 |         org.owasp.benchmark.helpers.ThingInterface thing =
+ 99 |                 org.owasp.benchmark.helpers.ThingFactory.createThing();
+100 |         String bar = thing.doSomething(f93081); // reflection
+101 | 
+102 |         return bar;
+103 |     }
+104 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2963,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "404e9600-e334-4e63-9800-e7238bf8f265",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_6hShktY6iFdlU4Fs52612314",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的 Trust Boundary 测试用例（/trustbound-01/BenchmarkTest01711）。doPost 从 request.getQueryString() 中手工截取参数值，经 URLDecoder 解码后通过内部类 Test.doSomething 原样返回，最终在第 73 行直接写入 HttpSession 属性 \\\"userid\\\"。整个链路中用户可控数据未经任何白名单校验或净化即进入会话属性，构成信任边界违规（CWE-501），攻击者可借此污染会话状态、影响后续依赖该属性的业务逻辑。此外，第 48-52 行将用户可控的查询串内容回显到响应中，虽未直接拼接原始参数值，但属于不必要的反射输出，建议一并收敛。未发现 SQL 注入、命令注入、路径穿越等其他可直接确认的问题。\", \"findings\": [{\"severity\": \"high\", \"line\": 73, \"quote\": \"request.getSession().setAttribute(\\\"userid\\\", bar);\", \"title\": \"用户可控数据未经校验直接写入 HttpSession 属性（信任边界违规）\", \"reason\": \"bar 来源于第 43 行 request.getQueryString() 中截取的参数值（第 56-68 行），经 URLDecoder 解码后由内部类 Test.doSomething 原样返回（第 91 行 bar = param），全程没有任何白名单校验、长度限制或字符过滤，就在第 73 行被写入会话属性 \\\"userid\\\"。会话属性属于服务端信任边界内的状态，攻击者可通过构造查询串任意控制该值，从而污染会话数据、影响后续依赖 userid 的授权或业务判断（例如越权、身份混淆）。\", \"suggestion\": \"在写入会话前对 bar 做严格校验：使用白名单正则（如仅允许字母数字与有限长度）或映射到服务端已知的合法用户标识集合；校验失败时拒绝写入并返回错误。不要将原始请求参数直接作为会话属性值，必要时改为存储服务端生成的不可猜测标识（如 UUID）并在服务端维护映射。\", \"cwe\": \"CWE-501\"}, {\"severity\": \"low\", \"line\": 48, \"quote\": \"response.getWriter()\\n                    .println(\\n                            \\\"getQueryString() couldn't find expected parameter '\\\"\\n                                    + \\\"BenchmarkTest01711\\\"\\n                                    + \\\"' in query string.\\\");\", \"title\": \"错误分支向响应输出与请求相关的诊断信息\", \"reason\": \"当查询串中未找到预期参数时，代码把解析结果直接打印到 HTTP 响应体，向客户端暴露了服务端参数解析逻辑与预期参数名（BenchmarkTest01711）。这类诊断信息属于不必要的内部实现细节泄露，可辅助攻击者探测接口行为。\", \"suggestion\": \"移除面向客户端的调试性输出，改为返回通用错误提示（如 400 状态码与固定文案），详细诊断信息仅记录到服务端日志中。\", \"cwe\": \"CWE-209\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321484,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 696,
+          "prompt_tokens": 2109,
+          "total_tokens": 2805,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1597
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2109,
+        "completion_tokens": 696,
+        "total_tokens": 2805
+      },
+      "elapsed_ms": 2962
+    }
+  ],
+  "generated_at": "2026-12-15T07:58:08.991841+00:00"
+}

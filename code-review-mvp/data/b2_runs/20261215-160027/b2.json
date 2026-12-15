@@ -1,0 +1,91 @@
+{
+  "run_id": "20261215-160027",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02296.java",
+  "summary": "该 Servlet 从请求参数名中提取可控字符串 bar，并将其作为明文输入送入加密流程。主要问题集中在密码学实现：使用 ECB 模式（默认值 AES/ECB/PKCS5Padding）导致确定性加密、泄露明文模式；密钥由 KeyGenerator 每次随机生成且未持久化，无法解密已存储数据；加密结果与明文被写入固定路径文件并回显。此外，异常处理将堆栈直接输出到响应，泄露内部实现细节。未发现 SQL 注入、命令注入或路径穿越等直接可利用问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 76,
+      "quote": "String algorithm = benchmarkprops.getProperty(\"cryptoAlg2\", \"AES/ECB/PKCS5Padding\");",
+      "title": "使用 ECB 模式进行加密（弱加密算法配置）",
+      "reason": "默认算法为 AES/ECB/PKCS5Padding，ECB 模式对相同明文块产生相同密文块，不隐藏数据模式，属于不安全的加密模式；且算法名来自外部 properties 文件，若该文件被篡改可进一步降级为 DES 等弱算法。",
+      "suggestion": "改用带随机 IV 的认证加密模式，例如 AES/GCM/NoPadding，并为每次加密生成新的随机 IV 与密文一同存储；算法名应硬编码为白名单值，不要从可外部修改的配置读取。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "medium",
+      "line": 80,
+      "quote": "javax.crypto.SecretKey key = javax.crypto.KeyGenerator.getInstance(\"AES\").generateKey();",
+      "title": "每次请求临时生成密钥且未持久化",
+      "reason": "密钥在每次请求中随机生成，既未保存也未与密文一起存储，导致写入 passwordFile.txt 的密文无法被解密，加密形同无效；同时密钥管理缺乏受控的密钥存储与轮换机制。",
+      "suggestion": "使用受保护的密钥库（如 KeyStore 或 KMS）加载固定密钥，或使用基于口令的密钥派生（PBKDF2/Argon2）并配合随机盐；确保密钥与密文可对应解密。",
+      "cwe": "CWE-320"
+    },
+    {
+      "severity": "medium",
+      "line": 106,
+      "quote": "fw.write(\n                    \"secret_value=\"\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\n                            + \"\\n\");",
+      "title": "敏感数据以明文形式追加写入固定文件",
+      "reason": "加密结果被追加写入固定路径 passwordFile.txt，文件未设置访问权限控制，且使用 FileWriter 追加模式，长期累积敏感数据；同时第 111-119 行将明文 input 回显到响应，扩大了敏感信息暴露面。",
+      "suggestion": "避免将敏感数据写入可预测的固定文件路径，如需落盘应使用受限目录与最小权限并考虑加密存储；不要在响应中回显敏感明文。",
+      "cwe": "CWE-312"
+    },
+    {
+      "severity": "medium",
+      "line": 129,
+      "quote": "e.printStackTrace(response.getWriter());",
+      "title": "异常堆栈直接输出到 HTTP 响应",
+      "reason": "捕获异常后将完整堆栈打印到响应输出流，向客户端泄露类名、方法名、库版本等内部实现细节，便于攻击者构造进一步攻击。",
+      "suggestion": "仅在服务端日志中记录异常堆栈，向客户端返回通用错误信息，不输出堆栈或内部异常细节。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 52,
+      "quote": "if (value.equals(\"BenchmarkTest02296\")) {\n                        param = name;",
+      "title": "以请求参数名作为加密输入（不可信输入直接进入加密流程）",
+      "reason": "param 取自 request.getParameterNames() 返回的参数名，属于完全由客户端控制的不可信输入，随后经 doSomething 原样返回并作为加密明文，缺乏长度与字符集校验。",
+      "suggestion": "对进入加密流程的输入进行长度与字符集白名单校验，并明确该输入的业务来源，避免直接使用请求参数名作为敏感数据。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 5,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 4,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4530,
+  "generated_at": "2026-12-15T08:00:32.373264+00:00"
+}

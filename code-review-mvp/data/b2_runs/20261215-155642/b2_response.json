@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2469,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "bc70a8fc-76d6-431b-a141-fd9add6189c0",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_03CJiICKlZdXtjWzxImX2665",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从请求参数中读取 BenchmarkTest01391 的值，经内部类 Test 的 HashMap 中转后直接拼接进 SQL 语句并执行，构成典型的 SQL 注入（CWE-89）。数据流为：request.getParameterMap() → param → Test.doSomething() 返回的 bar → 字符串拼接 sql → statement.executeQuery(sql)。HashMap 中转只是数据流混淆，不提供任何净化作用。此外，异常处理分支在 hideSQLErrors 为 false 时把 SQLException 包装为 ServletException 抛出，可能向客户端泄露数据库错误细节。建议使用 PreparedStatement 参数化查询，并对异常信息做统一处理。\", \"findings\": [{\"severity\": \"critical\", \"line\": 52, \"quote\": \"String sql = \\\"SELECT * from USERS where USERNAME='foo' and PASSWORD='\\\" + bar + \\\"'\\\";\", \"title\": \"SQL 注入：用户可控参数直接拼接进 SQL 语句\", \"reason\": \"bar 来源于第 43-48 行从 request.getParameterMap() 读取的请求参数 param，经第 50 行 Test.doSomething() 返回（第 71-78 行仅通过 HashMap 存取，未做任何校验或转义），随后在第 52 行被直接字符串拼接进 SQL 语句，并在第 57 行由 statement.executeQuery(sql) 执行。攻击者可通过 BenchmarkTest01391 参数注入单引号等字符改变查询语义（如绕过密码校验或读取任意数据），属于典型的 SQL 注入。\", \"suggestion\": \"改用 java.sql.PreparedStatement，将 SQL 写成 \\\"SELECT * from USERS where USERNAME='foo' and PASSWORD=?\\\"，通过 setString(1, bar) 绑定参数；不要用字符串拼接构造 SQL。若必须使用动态 SQL，应对输入做严格白名单校验。\", \"cwe\": \"CWE-89\"}, {\"severity\": \"medium\", \"line\": 62, \"quote\": \"} else throw new ServletException(e);\", \"title\": \"数据库异常信息可能泄露给客户端\", \"reason\": \"当 DatabaseHelper.hideSQLErrors 为 false 时，第 62 行将捕获的 java.sql.SQLException 直接包装为 ServletException 抛出，容器通常会把异常堆栈或错误信息返回给客户端，可能暴露 SQL 语句结构、表名、列名等内部信息，为后续注入攻击提供便利。\", \"suggestion\": \"统一在服务端记录异常日志，向客户端返回通用错误提示，避免将底层数据库异常细节直接抛出到响应中。\", \"cwe\": \"CWE-209\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321401,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 618,
+          "prompt_tokens": 2019,
+          "total_tokens": 2637,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1507
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2019,
+        "completion_tokens": 618,
+        "total_tokens": 2637
+      },
+      "elapsed_ms": 2468
+    }
+  ],
+  "generated_at": "2026-12-15T07:56:45.560762+00:00"
+}

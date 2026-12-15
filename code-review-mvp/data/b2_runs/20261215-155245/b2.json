@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-155245",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00269.java",
+  "summary": "该 Servlet 从请求头 BenchmarkTest00269 读取参数并做 URL 解码，随后在 if/else 分支中赋值给 bar。由于条件 (7*42)-num > 200 在 num=86 时恒为真（294-86=208>200），bar 恒为常量 \"This_should_always_happen\"，用户可控的 param 实际不会流入后续的 MessageDigest 计算与文件写入，因此未发现可确认的注入类漏洞。代码中仍存在若干健壮性与安全实践问题：使用 SHA1 弱哈希算法、文件写入未使用 try-with-resources 且未处理 IOException、URLDecoder.decode 未处理非法转义导致的异常、以及将哈希结果追加写入固定文件缺少访问控制与并发保护。整体风险较低。",
+  "findings": [
+    {
+      "severity": "low",
+      "line": 61,
+      "quote": "java.security.MessageDigest md = java.security.MessageDigest.getInstance(\"SHA1\", \"SUN\");",
+      "title": "使用已不安全的 SHA1 摘要算法",
+      "reason": "代码使用 SHA1 计算摘要并将结果写入文件。SHA1 已被证明存在碰撞攻击，不适合用于口令或敏感数据的完整性/存储保护；同时硬编码指定 \"SUN\" 提供者会降低可移植性。",
+      "suggestion": "改用 SHA-256 或更强的算法（如 MessageDigest.getInstance(\"SHA-256\")），并避免硬编码提供者名称；若用于口令存储，应使用带盐的 PBKDF2/bcrypt/Argon2 等专用口令哈希函数。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "low",
+      "line": 51,
+      "quote": "param = java.net.URLDecoder.decode(param, \"UTF-8\");",
+      "title": "URLDecoder.decode 未处理非法转义导致的异常",
+      "reason": "URLDecoder.decode 在遇到非法百分号转义（如 \"%\" 或 \"%zz\"）时会抛出 IllegalArgumentException，而该方法未在 try 块内也未捕获，会导致请求处理以未处理异常结束，可能造成错误信息泄露或拒绝服务。",
+      "suggestion": "将解码逻辑放入 try/catch 中捕获 IllegalArgumentException，对非法输入返回 400 或使用安全的默认值，避免异常直接冒泡到容器。",
+      "cwe": "CWE-20"
+    },
+    {
+      "severity": "low",
+      "line": 83,
+      "quote": "java.io.FileWriter fw =\n                    new java.io.FileWriter(fileTarget, true); // the true will append the new data",
+      "title": "文件写入未使用 try-with-resources，异常时资源泄漏",
+      "reason": "FileWriter 在 try 块内创建，但仅在正常路径调用 fw.close()。若 fw.write 抛出 IOException，文件句柄不会被关闭，造成资源泄漏；同时该方法签名未声明 IOException，异常会以未处理形式抛出。",
+      "suggestion": "使用 try-with-resources 语句创建 FileWriter（例如 try (java.io.FileWriter fw = new java.io.FileWriter(fileTarget, true)) { ... }），确保异常路径下也能正确关闭流。",
+      "cwe": "CWE-404"
+    },
+    {
+      "severity": "low",
+      "line": 79,
+      "quote": "java.io.File fileTarget =\n                    new java.io.File(\n                            new java.io.File(org.owasp.benchmark.helpers.Utils.TESTFILES_DIR),\n                            \"passwordFile.txt\");",
+      "title": "敏感哈希结果追加写入固定文件且缺少并发与访问控制",
+      "reason": "摘要结果被追加写入固定路径 passwordFile.txt，文件名与目录均为常量，未做任何访问控制或并发同步；多请求并发写入可能产生内容交错，且该文件若位于可被外部访问的目录会造成敏感信息暴露。",
+      "suggestion": "将敏感数据写入受控目录并设置严格的文件权限，必要时对写入操作加锁或使用原子追加方式；避免在 Web 可访问目录下保存哈希结果，并考虑对写入内容做完整性保护。",
+      "cwe": "CWE-732"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3643,
+  "generated_at": "2026-12-15T07:52:49.664951+00:00"
+}

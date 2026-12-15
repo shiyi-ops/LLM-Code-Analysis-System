@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155813",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01736.java",
+  "summary": "该 Servlet 从 queryString 中手工解析出参数 BenchmarkTest01736，经 URLDecoder 解码后通过内部类 Test.doSomething 传递（仅做了一次 List 增删的“混淆”处理，未做任何净化），最终在第 86 行被直接拼接进 XPath 表达式并交给 XPath.evaluate 执行，构成典型的 XPath 注入（CWE-643）。攻击者可通过在参数中注入单引号闭合 @emplid='...' 谓词并追加任意 XPath 谓词/函数，读取 employees.xml 中本不应返回的节点，甚至借助 XPath 函数进行盲注探测。此外，第 89 行将 XPath 求值结果未经 HTML 编码直接写入响应，存在反射型 XSS 风险（CWE-116/CWE-79）。代码中已对 DocumentBuilderFactory 设置了 disallow-doctype-decl 以防范 XXE，这一点是正确的；异常分支也使用了 ESAPI 的 encodeForHTML，但正常分支未做同等处理。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 86,
+      "quote": "String expression = \"/Employees/Employee[@emplid='\" + bar + \"']\";",
+      "title": "XPath 表达式拼接导致 XPath 注入",
+      "reason": "bar 来源于第 43-68 行从 request.getQueryString() 手工截取并 URLDecoder 解码的用户可控参数，经第 70 行 Test.doSomething 传递后未做任何白名单校验或转义（第 108-120 行仅把参数放入 ArrayList 再取出，属于无效的混淆处理）。第 86 行将其直接拼接到 XPath 谓词 @emplid='...' 中，第 87 行 xp.evaluate 执行。攻击者只需提交 BenchmarkTest01736=' or '1'='1 之类的值即可闭合引号并改写查询条件，返回 employees.xml 中全部 Employee 节点；也可使用 substring()/string-length() 等 XPath 函数进行盲注逐字符探测，读取文档中任意节点内容。",
+      "suggestion": "不要拼接 XPath 字符串。改用参数化的 XPath 求值：先编译 XPathExpression \"/Employees/Employee[@emplid=$id]\"，再通过 XPath.setXPathVariableResolver 注册变量解析器，用 xp.evaluate(expr, xmlDocument, XPathConstants.NODESET) 传入变量值；或对输入做严格白名单校验（例如仅允许 [A-Za-z0-9_-]{1,20}），拒绝包含引号、括号、斜杠、@ 等 XPath 元字符的输入。",
+      "cwe": "CWE-643"
+    },
+    {
+      "severity": "medium",
+      "line": 89,
+      "quote": "response.getWriter().println(\"Your query results are: \" + result + \"<br/>\");",
+      "title": "XPath 查询结果未经编码直接输出到 HTML 响应",
+      "reason": "result 是 employees.xml 中节点文本的求值结果，其内容受 XML 文档控制；一旦文档内容包含 HTML 元字符（如 <script>），第 89 行会将其原样写入 text/html 响应，导致反射型/存储型 XSS。值得注意的是，第 97 行的异常分支已经使用了 ESAPI.encoder().encodeForHTML(bar)，而正常输出分支却没有任何编码，处理不一致。",
+      "suggestion": "对输出内容统一做 HTML 编码，例如 response.getWriter().println(\"Your query results are: \" + org.owasp.esapi.ESAPI.encoder().encodeForHTML(result) + \"<br/>\")；同时建议为响应设置 Content-Security-Policy 等安全响应头。",
+      "cwe": "CWE-116"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3673,
+  "generated_at": "2026-12-15T07:58:18.680176+00:00"
+}

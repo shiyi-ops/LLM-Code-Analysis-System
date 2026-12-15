@@ -190,3 +190,18 @@ def test_run_raw_does_not_retry_real_errors(monkeypatch):
     with pytest.raises(ScanError, match="no JSON"):
         scanner.run_raw("samples/BuggyService.java", attempts=3)
     assert len(calls) == 1
+
+
+def test_scan_filters_disabled_rules_but_keeps_raw_payload(monkeypatch):
+    from app import scanner
+
+    monkeypatch.delenv("DISABLED_RULE_IDS", raising=False)
+    monkeypatch.setattr(scanner, "run_raw", lambda *a, **kw: PAYLOAD)
+    findings, payload = scanner.scan_with_raw(
+        "samples/BuggyService.java",
+        disabled_rule_ids=["java-hardcoded-secret", "rules.java-empty-catch"],
+    )
+    assert [f.rule_id for f in findings] == [
+        "java.lang.security.audit.formatted-sql-string"
+    ]
+    assert len(payload["results"]) == 3

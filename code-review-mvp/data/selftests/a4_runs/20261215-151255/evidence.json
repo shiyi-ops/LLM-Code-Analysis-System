@@ -1,0 +1,26 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.correctness.hardcoded-conditional",
+    "severity": "ERROR",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00164.java",
+    "start_line": 55,
+    "end_line": 56,
+    "snippet": "        if ((7 * 42) - num > 200) bar = \"This_should_always_happen\";\n        else bar = param;",
+    "message": "This if statement will always have the same behavior and is therefore unnecessary.",
+    "fingerprint": "45b039a8070f07bd",
+    "cwe": null
+  },
+  {
+    "id": "EV-0002",
+    "rule_id": "java.lang.security.audit.crypto.weak-random",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00164.java",
+    "start_line": 58,
+    "end_line": 58,
+    "snippet": "        int r = new java.util.Random().nextInt();",
+    "message": "Detected use of the functions `Math.random()` or `java.util.Random()`. These are both not cryptographically strong random number generators (RNGs). If you are using these RNGs to create passwords or secret tokens, use `java.security.SecureRandom` instead.",
+    "fingerprint": "b28c6cdc5aec0f24",
+    "cwe": "CWE-330"
+  }
+]

@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-160147-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02590.java",
+  "summary": "本次审查针对 BenchmarkTest02590.java（XSS 测试用例）。源码从 queryString 中手工解析参数并 URL 解码后，经 doSomething 方法放入 HashMap 再取出，最终在第 74 行被直接作为 printf 的格式字符串使用，同时第 72 行显式关闭了浏览器 XSS 过滤器。虽然 doSomething 中第 86 行用 map 中的安全值覆盖了 bar，使当前数据流实际返回常量 \"a_Value\"，但第 74 行将外部可控字符串当作格式串的写法本身属于危险模式（格式字符串注入 / 反射型 XSS 风险），且第 72 行主动禁用 X-XSS-Protection 削弱了浏览器侧防护。此外，第 56-67 行的手工查询串解析存在边界处理缺陷（如参数值位于中间且无 & 时的截断逻辑、indexOf 定位到参数名子串而非参数边界），可能导致参数解析结果与预期不一致。建议改为使用 request.getParameter 获取参数、对输出进行 HTML 编码，并移除禁用 XSS 过滤器的响应头。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 74,
+      "quote": "response.getWriter().printf(java.util.Locale.US, bar, obj);",
+      "title": "外部可控字符串被直接用作 printf 格式字符串（格式字符串注入 / 反射型 XSS）",
+      "reason": "bar 来源于第 43-68 行从 request.getQueryString() 手工解析并 URLDecoder 解码得到的用户输入（经 doSomething 中的 HashMap 中转，第 85 行确实把 param 放入了 map 的 keyB-35520）。第 74 行把 bar 直接作为 printf 的格式串参数，而不是作为数据参数。若 bar 中含有 %s、%n 等格式说明符，会引发格式字符串解析异常（IllegalFormatException）或输出被 obj 数组内容替换，造成输出内容被攻击者控制；同时该输出未经任何 HTML 编码直接写入 text/html 响应体，构成反射型 XSS 风险。",
+      "suggestion": "不要将用户输入作为格式字符串。改为固定格式串，例如 response.getWriter().printf(java.util.Locale.US, \"%s\", bar)；并对输出做 HTML 实体编码（如使用 OWASP Java Encoder 的 Encode.forHtml(bar)）后再写入响应。",
+      "cwe": "CWE-134"
+    },
+    {
+      "severity": "medium",
+      "line": 72,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "响应头显式禁用浏览器 XSS 过滤器",
+      "reason": "第 72 行将 X-XSS-Protection 设置为 0，主动关闭了浏览器内置的反射型 XSS 过滤保护，削弱了客户端侧的最后一道防线，使第 74 行未经编码的输出更容易被利用。",
+      "suggestion": "移除该响应头设置；如需显式声明，应设置为 \"1; mode=block\"，并配合服务端输出编码（HTML 编码）与内容安全策略（CSP）响应头。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 56,
+      "quote": "String param =\n                queryString.substring(\n                        paramLoc\n                                + paramval\n                                        .length()); // 1st assume \"BenchmarkTest02590\" param is last",
+      "title": "手工解析查询串存在边界处理缺陷",
+      "reason": "第 46 行使用 queryString.indexOf(paramval) 定位参数，未校验参数名边界，可能匹配到其他参数名中的子串；第 56-67 行先按“参数在末尾”假设截取到字符串结尾，再在存在 & 时重新截取，逻辑依赖假设且未处理参数值位于中间但后续无 & 之外的其他边界情况（如参数名重复、值中含编码后的 & 等），可能导致解析出的参数值与实际请求语义不一致，进而影响后续安全判断。",
+      "suggestion": "改用容器提供的 request.getParameter(\"BenchmarkTest02590\") 获取参数值，避免手工解析查询串；若必须手工解析，应校验参数名边界（前一个字符为 ? 或 &，后一个字符为 =）并正确处理重复参数与编码字符。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4282,
+  "generated_at": "2026-12-15T08:01:52.777361+00:00"
+}

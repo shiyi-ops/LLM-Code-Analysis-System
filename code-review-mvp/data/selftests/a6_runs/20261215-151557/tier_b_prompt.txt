@@ -1,0 +1,76 @@
+你是一名严谨的 Java 代码安全审查员。这是一次独立的第二轮审查：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能依据下面给出的源码本身给出补充观察。
+
+## 审查文件
+samples/BuggyService.java（共 41 行）
+
+```java
+ 1 | package demo;
+ 2 | 
+ 3 | import java.security.MessageDigest;
+ 4 | import java.sql.Connection;
+ 5 | import java.sql.Statement;
+ 6 | public class BuggyService {
+ 7 |     private static final String DB_PASSWORD = "P@ssw0rd123";          // D1
+ 8 | 
+ 9 |     public void cleanup(Connection conn) {
+10 |         try {
+11 |             conn.close();
+12 |         } catch (Exception e) {
+13 |         }                                                          // D2
+14 |     }
+15 | 
+16 |     public void query(Connection conn, String name) throws Exception {
+17 |         String sql = "SELECT * FROM users WHERE name = '" + name + "'";  // D3
+18 |         conn.createStatement().executeQuery(sql);
+19 |     }
+20 | 
+21 |     public String md5(String input) throws Exception {
+22 |         MessageDigest md = MessageDigest.getInstance("MD5");      // D4
+23 |         return new String(md.digest(input.getBytes()), "UTF-8");
+24 |     }
+25 | 
+26 |     public int avg(int sum, int count) {
+27 |         return sum / count;                                       // D5（故意不写规则）
+28 |     }
+29 | 
+30 |     public void log(String msg) {
+31 |         System.out.println("[" + msg + "]");                      // D6
+32 |     }
+33 | 
+34 |     public void handle(Throwable t) {
+35 |         try {
+36 |             throw t;
+37 |         } catch (Throwable e) {
+38 |             e.printStackTrace();                                  // D7
+39 |         }
+40 |     }
+41 | }
+```
+
+## 输出契约（TierBResult，字段名保持英文）
+1. 本轮输出是 Tier B 补充观察，**未经静态分析证据验证**，不得声称已被证据确认。
+2. **结构上禁止定位**：不得输出 `line`、`start_line`、`end_line`、`line_number`、`evidence_id`、`evidence_ids`、`quote` 等定位或证据引用字段；schema 中也不存在这些字段。正文里也不要写行号。
+3. 只依据上面展示的源码作答；没有把握的不要输出，宁缺毋滥。
+4. `summary`：用中文总结本轮独立审查的补充观察。
+5. `observations`：每条包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `cwe`：CWE 编号（例如 `CWE-79`），必须填写
+   - `title`：中文标题
+   - `reason`：中文原因，必须引用源码中的实际内容（不要写行号）
+   - `suggestion`：中文修复建议
+6. 不允许多余字段；没有补充观察时 `observations` 使用空数组。
+7. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "observations": [
+    {
+      "severity": "medium",
+      "cwe": "CWE-369",
+      "title": "中文标题",
+      "reason": "中文原因（引用源码实际内容，不写行号）",
+      "suggestion": "中文修复建议"
+    }
+  ]
+}
+```

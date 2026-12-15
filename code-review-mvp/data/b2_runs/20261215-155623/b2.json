@@ -1,0 +1,91 @@
+{
+  "run_id": "20261215-155623",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01246.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest01246 读取用户输入，经内部类 Test 的 switch 分支（guess=\"ABC\" 使 switchTarget='C'，因此 bar 直接等于 param）原样返回，随后被当作待哈希的敏感值处理：其内容被 SHA1 摘要后追加写入固定路径 passwordFile.txt，并通过 response.getWriter() 回显。整体上未发现 SQL 注入、命令注入、路径穿越等典型注入点（文件路径为常量、输出经 ESAPI 编码），但存在若干安全弱点：使用已不安全的 SHA1 摘要算法、将用户可控内容写入服务器文件且未做长度/内容校验、异常信息与内部细节直接暴露、以及明文回显用户输入。此外，代码中未对输入做任何白名单校验，属于典型的不可信数据直接进入敏感处理流程。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 49,
+      "quote": "java.security.MessageDigest md = java.security.MessageDigest.getInstance(\"SHA1\", \"SUN\");",
+      "title": "使用已不安全的 SHA1 摘要算法处理敏感值",
+      "reason": "第 49 行使用 SHA1 对用户提供的敏感值（bar）计算摘要，SHA1 已被证明存在碰撞攻击，不适合用于口令或敏感数据的完整性/存储保护；同时指定 \"SUN\" 提供者属于实现细节依赖，可移植性差。",
+      "suggestion": "改用 SHA-256 或更强的算法（如 MessageDigest.getInstance(\"SHA-256\")），对敏感口令应使用带盐的慢哈希（PBKDF2/bcrypt/scrypt/Argon2），并去掉对具体提供者名称的硬编码依赖。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "medium",
+      "line": 73,
+      "quote": "fw.write(\n                    \"hash_value=\"\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\n                            + \"\\n\");",
+      "title": "将用户可控数据写入服务器文件且缺少并发与资源管理",
+      "reason": "第 67-77 行把由请求参数派生的数据写入固定文件 passwordFile.txt，写入内容未做长度限制或内容校验，攻击者可反复提交超长参数造成文件无限增长（磁盘耗尽）；FileWriter 未使用 try-with-resources，若 write 抛出异常则 fw.close() 不会执行，导致文件句柄泄漏。",
+      "suggestion": "限制输入长度并对写入内容做校验；使用 try-with-resources 或 finally 保证流关闭；考虑对写入操作加锁或使用日志框架，避免并发写入互相干扰。",
+      "cwe": "CWE-400"
+    },
+    {
+      "severity": "medium",
+      "line": 85,
+      "quote": ".encodeForHTML(new String(input))",
+      "title": "将用户输入原样回显到响应页面",
+      "reason": "第 78-86 行把用户提交的原始输入（input 由 bar 转换而来）拼接到 HTML 响应中输出。虽然使用了 ESAPI 的 encodeForHTML 进行编码，降低了 XSS 风险，但把敏感值明文回显给客户端本身属于不必要的信息暴露，且依赖单一编码函数作为唯一防线。",
+      "suggestion": "不要在响应中回显敏感输入内容，仅返回处理结果状态；若必须回显，应使用上下文相关的输出编码并配合 CSP 等纵深防御措施。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 89,
+      "quote": "System.out.println(\n                    \"Problem executing hash - TestCase java.security.MessageDigest.getInstance(java.lang.String,java.lang.String)\");",
+      "title": "异常处理中向标准输出打印内部实现细节",
+      "reason": "第 88-96 行捕获 NoSuchAlgorithmException / NoSuchProviderException 后，将包含具体 API 调用与算法/提供者信息的字符串打印到 System.out，并把原始异常包装为 ServletException 抛出，可能向日志或错误页面泄露内部实现细节。",
+      "suggestion": "使用统一的日志框架记录异常，避免向标准输出打印实现细节；向客户端返回通用错误信息，不暴露堆栈与内部 API 名称。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 43,
+      "quote": "String param = request.getParameter(\"BenchmarkTest01246\");",
+      "title": "请求参数未做任何校验即进入敏感处理流程",
+      "reason": "第 43-46 行直接读取请求参数并传入内部类 Test，Test 中 switch 的 'C' 分支（guess=\"ABC\" 使 switchTarget='C'）会把 param 原样赋给 bar，随后 bar 被用于哈希与文件写入。整个链路缺少长度、字符集或白名单校验，属于不可信数据直接进入敏感操作。",
+      "suggestion": "对输入参数实施白名单校验（长度、字符集、格式），校验失败时拒绝请求；避免使用基于常量字符串的 switch 分支来“混淆”数据流，保持数据流清晰可审计。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 5,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 4,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4937,
+  "generated_at": "2026-12-15T07:56:28.830332+00:00"
+}

@@ -1,0 +1,182 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.sqli.tainted-sql-from-http-request",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01096.java",
+      "start": {
+        "line": 56,
+        "col": 13,
+        "offset": 2156
+      },
+      "end": {
+        "line": 58,
+        "col": 54,
+        "offset": 2324
+      },
+      "extra": {
+        "message": "Detected input from a HTTPServletRequest going into a SQL sink or statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use parameterized SQL queries or properly sanitize user input instead.",
+        "metadata": {
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "security",
+          "cwe": [
+            "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A01:2017 - Injection",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+            "https://owasp.org/www-community/attacks/SQL_Injection"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "sql",
+            "java",
+            "servlets",
+            "spring"
+          ]
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.sqli.jdbc-sqli",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01096.java",
+      "start": {
+        "line": 58,
+        "col": 25,
+        "offset": 2295
+      },
+      "end": {
+        "line": 58,
+        "col": 53,
+        "offset": 2323
+      },
+      "extra": {
+        "message": "Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements (java.sql.PreparedStatement) instead. You can obtain a PreparedStatement using 'connection.prepareStatement'.",
+        "metadata": {
+          "cwe": [
+            "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+          ],
+          "category": "security",
+          "technology": [
+            "jdbc"
+          ],
+          "owasp": [
+            "A01:2017 - Injection",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A03_2021-Injection"
+          ],
+          "cwe2022-top25": true,
+          "cwe2021-top25": true,
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "HIGH",
+          "confidence": "LOW"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01096.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.17067432403564453,
+    "profiling_times": {
+      "config_time": 3.726573944091797,
+      "core_time": 0.6008150577545166,
+      "ignores_time": 0.0010004043579101562,
+      "total_time": 4.3509521484375
+    },
+    "parsing_time": {
+      "total_time": 0.014877080917358398,
+      "per_file_time": {
+        "mean": 0.0009298175573348999,
+        "std_dev": 1.2968410348923595e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.04744768142700195,
+      "per_file_time": {
+        "mean": 0.023723840713500977,
+        "std_dev": 0.0005628206181995665
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.02210235595703125,
+      "per_file_and_rule_time": {
+        "mean": 0.001381397247314453,
+        "std_dev": 3.7885088701727905e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.003998756408691406,
+      "per_def_and_rule_time": {
+        "mean": 7.405104460539642e-05,
+        "std_dev": 6.854497668014986e-08
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.13675213675213677,
+      "rules_matched_ratio": 0.13675213675213677
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 205294592
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

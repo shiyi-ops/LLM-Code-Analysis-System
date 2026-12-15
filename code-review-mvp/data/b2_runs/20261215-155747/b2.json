@@ -1,0 +1,51 @@
+{
+  "run_id": "20261215-155747",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01610.java",
+  "summary": "该 Servlet（/cmdi-01/BenchmarkTest01610）从请求参数 BenchmarkTest01610 读取用户输入，经内部类 Test 的 Base64 编码再解码（该变换不改变内容，仅做编码往返，不构成任何净化）后拼接到命令字符串，最终传入 Runtime.exec 执行，构成典型的 OS 命令注入。此外，命令字符串仅在 os.name 包含 \"Windows\" 时才被赋值，非 Windows 环境下 cmd 为空串，属于逻辑缺陷；异常信息虽经 ESAPI 编码输出，但命令注入本身未被阻断。建议对用户输入做严格白名单校验或使用参数化/非 shell 的进程调用方式。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 61,
+      "quote": "Process p =\n                    r.exec(cmd + bar, argsEnv, new java.io.File(System.getProperty(\"user.dir\")));",
+      "title": "OS 命令注入：用户输入直接拼接进 Runtime.exec 命令",
+      "reason": "第 43-46 行从 request.getParameterValues(\"BenchmarkTest01610\") 取得外部可控输入 param，第 48 行经 Test.doSomething 处理后得到 bar；第 78-83 行仅对 param 做 Base64 编码再解码的往返变换，结果与原始输入等价，未做任何白名单、转义或字符过滤。第 61 行将 cmd + bar 直接交给 Runtime.exec 执行，攻击者可通过在参数中注入命令分隔符（如 &、|、;）执行任意系统命令，属于典型的命令注入。",
+      "suggestion": "不要将用户输入拼接进命令行。改为使用 ProcessBuilder 以参数数组形式传参（避免 shell 解析），并对输入做严格白名单校验（例如仅允许字母数字与固定枚举值）；若必须调用外部程序，应使用固定命令加受控参数，禁止用户控制命令名与分隔符。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "medium",
+      "line": 52,
+      "quote": "if (osName.indexOf(\"Windows\") != -1) {\n            cmd = org.owasp.benchmark.helpers.Utils.getOSCommandString(\"echo\");\n        }",
+      "title": "命令字符串仅在 Windows 下初始化，非 Windows 环境 cmd 为空",
+      "reason": "cmd 初始化为空串（第 50 行），仅当 os.name 包含 \"Windows\" 时才被赋值为 echo 命令。在非 Windows 环境下第 61 行实际执行的是 cmd + bar，即把用户输入当作可执行程序名直接交给 Runtime.exec，攻击面更大（用户可指定任意可执行文件路径），同时也使程序行为在不同平台上不一致。",
+      "suggestion": "为所有平台显式指定固定的可执行程序（例如使用 ProcessBuilder 指定绝对路径的可执行文件），不要依赖 os.name 判断后留空命令；并对传入的参数做白名单校验。",
+      "cwe": "CWE-78"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": false,
+      "failures": [
+        "R1: 第 61 行附近找不到 quote"
+      ]
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 1,
+  "raw_hallucination_rate": 0.5,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3175,
+  "generated_at": "2026-12-15T07:57:52.185855+00:00"
+}

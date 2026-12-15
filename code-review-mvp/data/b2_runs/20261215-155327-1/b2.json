@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155327-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00403.java",
+  "summary": "该 Servlet 属于 OWASP Benchmark 的 securecookie 用例。审查发现：第 70 行显式将 Cookie 的 Secure 标志设为 false，导致会话/敏感 Cookie 可能通过明文 HTTP 传输而被窃听（CWE-614）；第 72 行把 Cookie 的 Path 直接设置为 request.getRequestURI()，该值来自客户端可控的请求行，未经校验即写入响应头，存在响应头/属性注入与作用域被恶意扩大的风险（CWE-113）。此外，第 51 行的三元表达式恒为真，使 bar 恒为常量，param 实际未被使用，属于死代码/逻辑缺陷，但不构成可利用漏洞。第 79 行输出前已使用 ESAPI 的 encodeForHTML 编码，未发现 XSS 问题。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 70,
+      "quote": "cookie.setSecure(false);",
+      "title": "Cookie 未启用 Secure 标志，可经明文 HTTP 传输",
+      "reason": "第 68 行创建了名为 SomeCookie 的 Cookie，第 70 行显式调用 setSecure(false)，使该 Cookie 在 HTTPS 场景下也会随明文 HTTP 请求发送。攻击者可通过网络嗅探或中间人攻击获取 Cookie 值，造成会话或敏感数据泄露。虽然第 71 行设置了 HttpOnly，但 HttpOnly 只阻止脚本读取，无法防止传输层窃听。",
+      "suggestion": "将 Secure 标志设为 true（cookie.setSecure(true)），或根据 request.isSecure() 动态设置；同时建议为 Cookie 设置合理的 maxAge 与 SameSite 属性，避免长期有效的明文传输。",
+      "cwe": "CWE-614"
+    },
+    {
+      "severity": "medium",
+      "line": 72,
+      "quote": "cookie.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet",
+      "title": "Cookie 的 Path 直接取自客户端可控的请求 URI",
+      "reason": "request.getRequestURI() 来源于客户端发送的请求行，属于不可信输入。将其未经任何校验或规范化直接写入 Set-Cookie 响应头的 Path 属性，攻击者可构造包含分号、逗号或换行等特殊字符的 URI，从而注入额外的 Cookie 属性（如 Domain、Path 扩大作用域），或使 Cookie 被发送到非预期的路径，扩大 Cookie 的暴露面。",
+      "suggestion": "不要使用原始请求 URI 作为 Cookie 路径。改为使用固定的、硬编码的上下文路径（如 request.getContextPath() 或常量字符串），并对写入 Cookie 属性的值做白名单校验，拒绝包含分号、逗号、CR/LF 等字符的输入。",
+      "cwe": "CWE-113"
+    },
+    {
+      "severity": "low",
+      "line": 51,
+      "quote": "bar = (7 * 18) + num > 200 ? \"This_should_always_happen\" : param;",
+      "title": "三元条件恒为真，导致参数分支成为死代码",
+      "reason": "num 为常量 106，(7 * 18) + num 恒等于 232，大于 200 恒成立，因此 bar 永远被赋值为常量字符串，param 分支永远不会执行。这属于逻辑缺陷/死代码，会掩盖真实的数据流，使安全审查与测试覆盖产生误导（本例中恰好阻断了不可信数据流入 Cookie，但该保护是偶然的而非设计意图）。",
+      "suggestion": "移除恒真条件，明确表达意图：若确实需要常量值，直接赋值并删除 param 分支；若需要处理用户输入，则应对 param 做严格的白名单校验后再使用。",
+      "cwe": "CWE-561"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3358,
+  "generated_at": "2026-12-15T07:53:31.904176+00:00"
+}

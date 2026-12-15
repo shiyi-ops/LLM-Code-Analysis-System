@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155439",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00732.java",
+  "summary": "该 Servlet 从请求参数读取用户输入（第 43-46 行），经 HashMap 中转后在第 53 行被赋给 bar，但第 54 行立即用常量 \"a_Value\" 覆盖，因此最终进入 ProcessBuilder 的 bar 是硬编码安全值，第 66 行拼接的 \"echo \" + bar 不含任何用户可控数据，命令注入路径实际不可达。审查未发现可直接确认的高危漏洞；仅存在少量健壮性与信息泄露方面的低风险问题（异常信息回显、未校验的强制类型转换、依赖 os.name 分支构造命令）。",
+  "findings": [
+    {
+      "severity": "low",
+      "line": 76,
+      "quote": "throw new ServletException(e);",
+      "title": "异常对象直接包装抛出，可能向客户端泄露内部实现细节",
+      "reason": "第 73-77 行捕获 IOException 后，将原始异常 e 直接包装为 ServletException 抛出。容器默认错误页或上层处理可能把异常消息/堆栈（含命令执行路径、操作系统命令构造方式）回显给客户端，属于不必要的内部信息暴露，也便于攻击者探测运行环境。",
+      "suggestion": "记录日志时保留异常堆栈，但对外返回通用错误信息；可改为抛出不含底层细节的 ServletException(\"Command execution failed\")，或直接向 response 写入固定的错误提示并设置合适的 HTTP 状态码。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 53,
+      "quote": "bar = (String) map99333.get(\"keyB-99333\"); // get it back out",
+      "title": "对 HashMap 取值结果进行未校验的强制类型转换",
+      "reason": "第 49-54 行使用 HashMap<String, Object> 存放并取出数据，第 53、54 行直接 (String) 强转。若集合内容被后续修改为非 String 类型（例如放入数组或集合对象），将抛出 ClassCastException 导致请求处理异常中断；此处虽因第 54 行覆盖而未影响命令构造，但写法本身缺乏类型安全保证。",
+      "suggestion": "改用 Map<String, String> 或使用 String.valueOf(...) / instanceof 判断后再转换，避免依赖不安全的强制类型转换。",
+      "cwe": "CWE-704"
+    },
+    {
+      "severity": "low",
+      "line": 58,
+      "quote": "String osName = System.getProperty(\"os.name\");",
+      "title": "依据系统属性动态选择命令解释器，缺少白名单校验",
+      "reason": "第 58-66 行通过 System.getProperty(\"os.name\") 判断平台并选择 cmd.exe 或 sh 作为可执行程序。该属性受 JVM 启动参数（-Dos.name=...）影响，若被外部控制可改变实际执行的程序；同时该分支逻辑使命令构造行为依赖运行环境，可预测性差。当前 bar 为常量，故不构成可利用的命令注入。",
+      "suggestion": "将解释器路径固定为受控的绝对路径或使用白名单校验，避免依赖可被外部覆盖的系统属性；若必须跨平台，应在部署配置中显式指定而非运行时推断。",
+      "cwe": "CWE-78"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3575,
+  "generated_at": "2026-12-15T07:54:44.108659+00:00"
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155743",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01597.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest01597 读取用户输入，经内部类 Test.doSomething 仅追加固定后缀 \"_SafeStuff\" 后原样返回，随后在第 50 行显式关闭浏览器 XSS 过滤器（X-XSS-Protection: 0），并在第 54 行将未做任何 HTML 编码/转义的字符串直接写入 text/html 响应体。用户可控数据未经输出编码即进入 HTML 上下文，构成反射型跨站脚本（XSS）漏洞；同时主动禁用 X-XSS-Protection 进一步削弱了客户端防护。建议对输出进行 HTML 实体编码，并移除禁用 XSS 过滤器的响应头。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 54,
+      "quote": "response.getWriter().write(bar.toCharArray(), 0, length);",
+      "title": "未编码的用户输入直接写入 HTML 响应导致反射型 XSS",
+      "reason": "第 43-46 行从 request.getParameterValues(\"BenchmarkTest01597\") 取得用户可控参数，第 48 行经内部类 Test.doSomething 处理后（第 63-64 行仅追加固定字符串 \"_SafeStuff\"，未做任何过滤或编码）得到 bar，第 54 行将 bar 的字符数组直接写入响应输出流。第 41 行已将响应类型设为 text/html，因此攻击者提交的 <script> 等标签会被浏览器当作 HTML/JS 解析执行，形成反射型 XSS。",
+      "suggestion": "在输出前对用户数据进行上下文相关的输出编码，例如使用 OWASP Java Encoder 的 Encode.forHtml(bar) 或 Apache Commons Text 的 StringEscapeUtils.escapeHtml4(bar)，再写入响应；或改用模板引擎的自动转义机制。切勿将原始请求参数直接拼入 HTML 响应。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 50,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式禁用浏览器 XSS 过滤器",
+      "reason": "第 50 行将 X-XSS-Protection 响应头设置为 0，主动关闭了浏览器内置的反射型 XSS 过滤保护，使第 54 行未编码输出带来的 XSS 风险更容易被利用，属于削弱安全防护的配置缺陷。",
+      "suggestion": "删除该响应头设置；如需保留，应设置为 \"1; mode=block\"，并配合 Content-Security-Policy 等响应头，同时从根本上对输出进行 HTML 编码。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2638,
+  "generated_at": "2026-12-15T07:57:47.355793+00:00"
+}

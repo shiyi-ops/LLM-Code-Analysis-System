@@ -1,0 +1,25 @@
+{
+  "config": {
+    "mode": "B1",
+    "sample_ids_hash": "bdd665c6d9d2040d",
+    "sample_count": 1,
+    "source_root": "",
+    "model": "",
+    "line_tolerance": 2,
+    "prompt_version": ""
+  },
+  "started_at": "2026-12-15T06:51:31.189150+00:00",
+  "updated_at": "2026-12-15T06:51:45.020485+00:00",
+  "ground_truth_count": 1,
+  "completed_count": 1,
+  "failed_count": 0,
+  "metadata": {
+    "rule_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+    "semgrep_version": "1.189.0",
+    "model": "",
+    "prompt_version": "",
+    "tier_b_model": "",
+    "timestamp": "2026-12-15T06:51:45.019483+00:00"
+  },
+  "csv": "data\\eval_runs\\buggy-b1-smoke\\metrics.csv"
+}

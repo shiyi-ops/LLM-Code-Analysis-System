@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2925,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "19c09ab0-5b7a-452d-bc27-9e7ecddfde3d",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_UBWBVeif8TEWySoLBasG9907",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从请求参数 BenchmarkTest00668 取值后，仅用 ESAPI 的 encodeForHTML 做 HTML 编码，随后把该值作为 HttpSession 的属性名（putValue 的第一个参数）写入会话，属于典型的 Trust Boundary Violation（信任边界违规）：不可信的用户输入被直接当作会话状态键使用，攻击者可通过构造参数名污染/覆盖会话属性，影响后续依赖会话属性的业务逻辑。此外，第 51 行使用的 HttpSession.putValue 是 Servlet 2.x 已废弃 API，且第 56 行对已编码值再次做 HTML 编码，属于重复编码。整体判定为存在一处高危问题。\", \"findings\": [{\"severity\": \"high\", \"line\": 51, \"quote\": \"request.getSession().putValue(bar, \\\"10340\\\");\", \"title\": \"不可信请求参数直接作为会话属性名写入（信任边界违规）\", \"reason\": \"第 45 行从请求中读取参数 param，第 48 行仅对其做 ESAPI encodeForHTML 编码，第 51 行即把结果 bar 作为 HttpSession 的属性名（putValue 的 key）写入会话。HTML 编码只针对 HTML 上下文做转义，并不能消除该值作为会话状态标识的不可信性：攻击者可以控制写入会话的属性名，从而污染会话状态、覆盖或伪造后续业务逻辑所依赖的会话属性（例如权限、角色、流程状态等），构成信任边界违规。\", \"suggestion\": \"不要把用户可控数据用作会话属性名。应使用固定的、代码中硬编码的常量作为会话键（如 session.setAttribute(\\\"ITEM\\\", value)），把用户输入仅作为属性值保存；若必须区分不同条目，应使用服务端生成的标识（如 UUID）或对输入做白名单校验后再映射到固定键集合。同时建议改用 setAttribute 替代已废弃的 putValue。\", \"cwe\": \"CWE-501\"}, {\"severity\": \"low\", \"line\": 56, \"quote\": \"                                + org.owasp.benchmark.helpers.Utils.encodeForHTML(bar)\", \"title\": \"对已编码数据重复进行 HTML 编码\", \"reason\": \"第 48 行已通过 ESAPI.encoder().encodeForHTML(param) 对 param 做过 HTML 编码，第 56 行输出时又调用 Utils.encodeForHTML(bar) 再次编码，导致输出内容被双重转义（如 & 变成 &amp;amp;），属于编码逻辑缺陷，可能造成显示错误并掩盖真实的数据流语义。\", \"suggestion\": \"明确编码边界：只在最终输出到 HTML 上下文时编码一次。建议保留原始值用于会话存储，仅在 println 输出处调用一次 encodeForHTML，避免对已编码字符串再次编码。\", \"cwe\": \"CWE-116\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321260,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 663,
+          "prompt_tokens": 1749,
+          "total_tokens": 2412,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1237
+        }
+      },
+      "usage": {
+        "prompt_tokens": 1749,
+        "completion_tokens": 663,
+        "total_tokens": 2412
+      },
+      "elapsed_ms": 2925
+    }
+  ],
+  "generated_at": "2026-12-15T07:54:24.359913+00:00"
+}

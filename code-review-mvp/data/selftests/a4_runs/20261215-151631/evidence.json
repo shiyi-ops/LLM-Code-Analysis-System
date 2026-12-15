@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.security.audit.sqli.tainted-sql-from-http-request",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00037.java",
+    "start_line": 66,
+    "end_line": 71,
+    "snippet": "            java.sql.PreparedStatement statement =\n                    connection.prepareStatement(\n                            sql,\n                            java.sql.ResultSet.TYPE_FORWARD_ONLY,\n                            java.sql.ResultSet.CONCUR_READ_ONLY,\n                            java.sql.ResultSet.CLOSE_CURSORS_AT_COMMIT);",
+    "message": "Detected input from a HTTPServletRequest going into a SQL sink or statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use parameterized SQL queries or properly sanitize user input instead.",
+    "fingerprint": "d7e1b2142786f6ee",
+    "cwe": "CWE-89"
+  }
+]

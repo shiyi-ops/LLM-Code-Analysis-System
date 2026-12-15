@@ -1,0 +1,2519 @@
+{
+  "schema_version": "1.0",
+  "seed": 20261215,
+  "size": 300,
+  "source_csv": "F:\\desktop\\Graduation Project\\owasp-bench\\expectedresults-1.2.csv",
+  "source_csv_sha256": "f0311c850dea7f15125113f7cfdbd7ad612d7f5951c7331584f6981b6ae2d630",
+  "source_root": "F:\\desktop\\Graduation Project\\owasp-bench",
+  "method": "proportional stratified sampling by (category, is_vulnerable), largest remainder",
+  "generated_at": "2026-12-15T07:08:52.015475+00:00",
+  "strata": {
+    "cmdi:false": {
+      "available": 125,
+      "selected": 13
+    },
+    "cmdi:true": {
+      "available": 126,
+      "selected": 13
+    },
+    "crypto:false": {
+      "available": 116,
+      "selected": 12
+    },
+    "crypto:true": {
+      "available": 130,
+      "selected": 14
+    },
+    "hash:false": {
+      "available": 107,
+      "selected": 11
+    },
+    "hash:true": {
+      "available": 129,
+      "selected": 14
+    },
+    "ldapi:false": {
+      "available": 32,
+      "selected": 3
+    },
+    "ldapi:true": {
+      "available": 27,
+      "selected": 15
+    },
+    "pathtraver:false": {
+      "available": 135,
+      "selected": 14
+    },
+    "pathtraver:true": {
+      "available": 133,
+      "selected": 14
+    },
+    "securecookie:false": {
+      "available": 31,
+      "selected": 3
+    },
+    "securecookie:true": {
+      "available": 36,
+      "selected": 3
+    },
+    "sqli:false": {
+      "available": 232,
+      "selected": 25
+    },
+    "sqli:true": {
+      "available": 272,
+      "selected": 29
+    },
+    "trustbound:false": {
+      "available": 43,
+      "selected": 4
+    },
+    "trustbound:true": {
+      "available": 83,
+      "selected": 9
+    },
+    "weakrand:false": {
+      "available": 275,
+      "selected": 30
+    },
+    "weakrand:true": {
+      "available": 218,
+      "selected": 23
+    },
+    "xpathi:false": {
+      "available": 20,
+      "selected": 2
+    },
+    "xpathi:true": {
+      "available": 15,
+      "selected": 1
+    },
+    "xss:false": {
+      "available": 209,
+      "selected": 22
+    },
+    "xss:true": {
+      "available": 246,
+      "selected": 26
+    }
+  },
+  "category_counts": {
+    "cmdi": 26,
+    "crypto": 26,
+    "hash": 25,
+    "ldapi": 18,
+    "pathtraver": 28,
+    "securecookie": 6,
+    "sqli": 54,
+    "trustbound": 13,
+    "weakrand": 53,
+    "xpathi": 3,
+    "xss": 48
+  },
+  "vulnerable_counts": {
+    "true": 161,
+    "false": 139
+  },
+  "samples": [
+    {
+      "sample_id": "BenchmarkTest00016",
+      "category": "securecookie",
+      "is_vulnerable": false,
+      "cwe": "CWE-614",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00016.java",
+      "stratum": "securecookie:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00021",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00021.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00032",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00032.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00037",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00037.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00043",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00043.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00044",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00044.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00047",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00047.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00052",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00052.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00060",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00060.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00064",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00064.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00089",
+      "category": "securecookie",
+      "is_vulnerable": false,
+      "cwe": "CWE-614",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00089.java",
+      "stratum": "securecookie:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00091",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00091.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00118",
+      "category": "xpathi",
+      "is_vulnerable": false,
+      "cwe": "CWE-643",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00118.java",
+      "stratum": "xpathi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00143",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00143.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00164",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00164.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00167",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00167.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00169",
+      "category": "securecookie",
+      "is_vulnerable": true,
+      "cwe": "CWE-614",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00169.java",
+      "stratum": "securecookie:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00172",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00172.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00176",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00176.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00179",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00179.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00200",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00200.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00210",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00210.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00228",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00228.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00229",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00229.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00232",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00232.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00247",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00247.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00248",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00248.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00252",
+      "category": "trustbound",
+      "is_vulnerable": false,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00252.java",
+      "stratum": "trustbound:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00253",
+      "category": "trustbound",
+      "is_vulnerable": false,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00253.java",
+      "stratum": "trustbound:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00254",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00254.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00263",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00263.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00268",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00268.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00269",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00269.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00294",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00294.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00296",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00296.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00314",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00314.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00330",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00330.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00332",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00332.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00337",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00337.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00341",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00341.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00347",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00347.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00349",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00349.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00350",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00350.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00356",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00356.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00363",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00363.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00369",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00369.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00373",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00373.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00374",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00374.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00375",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00375.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00386",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00386.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00387",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00387.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00389",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00389.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00390",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00390.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00391",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00391.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00403",
+      "category": "securecookie",
+      "is_vulnerable": true,
+      "cwe": "CWE-614",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00403.java",
+      "stratum": "securecookie:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00410",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00410.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00412",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00412.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00419",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00419.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00435",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00435.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00456",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00456.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00475",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00475.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00477",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00477.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00512",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00512.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00513",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00513.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00539",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00539.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00541",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00541.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00542",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00542.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00545",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00545.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00546",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00546.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00549",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00549.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00573",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00573.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00575",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00575.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00578",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00578.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00582",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00582.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00600",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00600.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00628",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00628.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00634",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00634.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00642",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00642.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00644",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00644.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00649",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00649.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00660",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00660.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00666",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00666.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00667",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00667.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00668",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00668.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00684",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00684.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00687",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00687.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00694",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00694.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00695",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00695.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00696",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00696.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00697",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00697.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00721",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00721.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00730",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00730.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00732",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00732.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00740",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00740.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00743",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00743.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00750",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00750.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00755",
+      "category": "trustbound",
+      "is_vulnerable": false,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00755.java",
+      "stratum": "trustbound:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00758",
+      "category": "trustbound",
+      "is_vulnerable": false,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00758.java",
+      "stratum": "trustbound:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00778",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00778.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00804",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00804.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00820",
+      "category": "securecookie",
+      "is_vulnerable": true,
+      "cwe": "CWE-614",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00820.java",
+      "stratum": "securecookie:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00829",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00829.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00842",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00842.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00849",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00849.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00851",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00851.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00856",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00856.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00859",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00859.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00885",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00885.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00906",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00906.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00909",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00909.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00915",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00915.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00931",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00931.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00934",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00934.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest00947",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00947.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest00965",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00965.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01005",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01005.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01006",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01006.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01014",
+      "category": "xpathi",
+      "is_vulnerable": false,
+      "cwe": "CWE-643",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01014.java",
+      "stratum": "xpathi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01020",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01020.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01022",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01022.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01025",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01025.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01026",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01026.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01030",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01030.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01070",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01070.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01082",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01082.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01096",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01096.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01105",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01105.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01115",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01115.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01129",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01129.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01133",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01133.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01136",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01136.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01137",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01137.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01147",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01147.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01150",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01150.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01159",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01159.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01163",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01163.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01168",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01168.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01215",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01215.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01226",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01226.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01231",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01231.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01235",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01235.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01241",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01241.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01243",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01243.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01245",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01245.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01246",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01246.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01277",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01277.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01284",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01284.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01315",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01315.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01335",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01335.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01356",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01356.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01364",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01364.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01375",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01375.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01388",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01388.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01390",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01390.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01391",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01391.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01400",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01400.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01402",
+      "category": "ldapi",
+      "is_vulnerable": false,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01402.java",
+      "stratum": "ldapi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01404",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01404.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01413",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01413.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01415",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01415.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01433",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01433.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01443",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01443.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01445",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01445.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01457",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01457.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01458",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01458.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01463",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01463.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01476",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01476.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01477",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01477.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01487",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01487.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01501",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01501.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01505",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01505.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01516",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01516.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01541",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01541.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01550",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01550.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01553",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01553.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01555",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01555.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01560",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01560.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01563",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01563.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01578",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01578.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01580",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01580.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01588",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01588.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01597",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01597.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01601",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01601.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01610",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01610.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01611",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01611.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01627",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01627.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01669",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01669.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01684",
+      "category": "securecookie",
+      "is_vulnerable": false,
+      "cwe": "CWE-614",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01684.java",
+      "stratum": "securecookie:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01687",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01687.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01696",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01696.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01711",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01711.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01714",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01714.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01721",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01721.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01732",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01732.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01736",
+      "category": "xpathi",
+      "is_vulnerable": true,
+      "cwe": "CWE-643",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01736.java",
+      "stratum": "xpathi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01754",
+      "category": "ldapi",
+      "is_vulnerable": false,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01754.java",
+      "stratum": "ldapi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01761",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01761.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01767",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01767.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01787",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01787.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01790",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01790.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01806",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01806.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01811",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01811.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01812",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01812.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01829",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01829.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01831",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01831.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01835",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01835.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01839",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01839.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01859",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01859.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01860",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01860.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01870",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01870.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01872",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01872.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01883",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01883.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01905",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01905.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01910",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01910.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01915",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01915.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01919",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01919.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01925",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01925.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01936",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01936.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01939",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01939.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01949",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01949.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest01970",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01970.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01978",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01978.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01987",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01987.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest01999",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01999.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02004",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02004.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02008",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02008.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02021",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02021.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02023",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02023.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02036",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02036.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02037",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02037.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02041",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02041.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02045",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02045.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02050",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02050.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02081",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02081.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02090",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02090.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02099",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02099.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02107",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02107.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02109",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02109.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02110",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02110.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02119",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02119.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02146",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02146.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02180",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02180.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02191",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02191.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02215",
+      "category": "hash",
+      "is_vulnerable": false,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02215.java",
+      "stratum": "hash:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02217",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02217.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02219",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02219.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02243",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02243.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02259",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02259.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02263",
+      "category": "trustbound",
+      "is_vulnerable": true,
+      "cwe": "CWE-501",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02263.java",
+      "stratum": "trustbound:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02290",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02290.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02295",
+      "category": "crypto",
+      "is_vulnerable": true,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02295.java",
+      "stratum": "crypto:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02296",
+      "category": "crypto",
+      "is_vulnerable": false,
+      "cwe": "CWE-327",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02296.java",
+      "stratum": "crypto:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02299",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02299.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02301",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02301.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02304",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02304.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02305",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02305.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02306",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02306.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02317",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02317.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02330",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02330.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02332",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02332.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02344",
+      "category": "cmdi",
+      "is_vulnerable": true,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02344.java",
+      "stratum": "cmdi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02356",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02356.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02369",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02369.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02384",
+      "category": "ldapi",
+      "is_vulnerable": false,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02384.java",
+      "stratum": "ldapi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02400",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02400.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02403",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02403.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02406",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02406.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02416",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02416.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02420",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02420.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02424",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02424.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02440",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02440.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02441",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02441.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02450",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02450.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02455",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02455.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02467",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02467.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02469",
+      "category": "pathtraver",
+      "is_vulnerable": true,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02469.java",
+      "stratum": "pathtraver:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02470",
+      "category": "pathtraver",
+      "is_vulnerable": false,
+      "cwe": "CWE-22",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02470.java",
+      "stratum": "pathtraver:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02472",
+      "category": "ldapi",
+      "is_vulnerable": true,
+      "cwe": "CWE-90",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02472.java",
+      "stratum": "ldapi:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02476",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02476.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02480",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02480.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02502",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02502.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02503",
+      "category": "weakrand",
+      "is_vulnerable": true,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02503.java",
+      "stratum": "weakrand:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02518",
+      "category": "cmdi",
+      "is_vulnerable": false,
+      "cwe": "CWE-78",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02518.java",
+      "stratum": "cmdi:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02519",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02519.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02540",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02540.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02587",
+      "category": "xss",
+      "is_vulnerable": true,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02587.java",
+      "stratum": "xss:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02589",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02589.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02590",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02590.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02617",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02617.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02637",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02637.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02642",
+      "category": "sqli",
+      "is_vulnerable": true,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02642.java",
+      "stratum": "sqli:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02648",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02648.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02671",
+      "category": "hash",
+      "is_vulnerable": true,
+      "cwe": "CWE-328",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02671.java",
+      "stratum": "hash:true"
+    },
+    {
+      "sample_id": "BenchmarkTest02682",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02682.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02689",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02689.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02692",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02692.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02712",
+      "category": "xss",
+      "is_vulnerable": false,
+      "cwe": "CWE-79",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02712.java",
+      "stratum": "xss:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02717",
+      "category": "weakrand",
+      "is_vulnerable": false,
+      "cwe": "CWE-330",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02717.java",
+      "stratum": "weakrand:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02730",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02730.java",
+      "stratum": "sqli:false"
+    },
+    {
+      "sample_id": "BenchmarkTest02736",
+      "category": "sqli",
+      "is_vulnerable": false,
+      "cwe": "CWE-89",
+      "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02736.java",
+      "stratum": "sqli:false"
+    }
+  ]
+}

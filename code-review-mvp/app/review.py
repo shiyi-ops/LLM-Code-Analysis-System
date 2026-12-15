@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,14 +30,40 @@ from .evidence import (
     build_evidence,
     to_json,
 )
-from .llm import LLMError, LLMReview, AttemptRecord, resolve_model
+from .llm import LLMError, LLMReview, LLMReviewNoVerdicts, AttemptRecord, resolve_model
 from .prompt import build_prompt
 from .scanner import Finding, ScanError, normalize_path, project_root
-from .scanner import scan as scan_file
-from .schemas import ReviewResult, ValidatedReviewResult, ValidationReport
+from .scanner import (
+    effective_disabled_rule_ids,
+    parse_disabled_rule_ids,
+    rules_commit,
+    scan as scan_file,
+    scan_with_raw,
+)
+from .schemas import (
+    ReviewResult,
+    ReviewResultNoVerdicts,
+    ValidatedReviewResult,
+    ValidationReport,
+)
+from .tier_b import token_usage_sum
 from .validator import validate_review
 
 PROMPT_VERSION = "m2-v1"
+PROMPT_VERSION_NO_VERDICTS = "m2-v1-noverdicts"
+ABLATION_NO_VERDICTS = "no_verdicts"
+ABLATION_NO_C3C4 = "no_c3c4"
+ABLATION_NO_RETRY = "no_retry"
+ABLATIONS = (ABLATION_NO_VERDICTS, ABLATION_NO_C3C4, ABLATION_NO_RETRY)
+
+
+def prompt_version_for(ablation: str | None) -> str:
+    """Prompt version recorded in artifacts/CSV for this ablation."""
+    return (
+        PROMPT_VERSION_NO_VERDICTS
+        if ablation == ABLATION_NO_VERDICTS
+        else PROMPT_VERSION
+    )
 
 
 class ReviewError(RuntimeError):
@@ -84,6 +111,7 @@ class RunResult:
     semantic_retry_count: int
     initial_feedback: str | None = None
     initial_report: ValidationReport | None = None
+    ablation: str | None = None
 
 
 def _attempt_dict(item: Any) -> dict[str, Any]:
@@ -108,14 +136,20 @@ def _write_json(path: Path, payload: Any) -> None:
     )
 
 
-def _new_run_id(runs_root: Path) -> str:
+def _new_run_dir(runs_root: Path) -> tuple[str, Path]:
+    """Create a unique run directory atomically (safe under concurrency)."""
     base = datetime.now().strftime("%Y%m%d-%H%M%S")
-    candidate = base
-    suffix = 1
-    while (runs_root / candidate).exists():
-        suffix += 1
-        candidate = f"{base}-{suffix}"
-    return candidate
+    suffix = 0
+    while True:
+        candidate = base if suffix == 0 else f"{base}-{suffix}"
+        run_dir = runs_root / candidate
+        try:
+            run_dir.mkdir(parents=False, exist_ok=False)
+            return candidate, run_dir
+        except FileExistsError:
+            suffix += 1
+        except FileNotFoundError:
+            runs_root.mkdir(parents=True, exist_ok=True)
 
 
 def _response_models(calls: list[LLMCallRecord]) -> list[str]:
@@ -139,6 +173,8 @@ def review_file(
     snapshot_date: str | None = None,
     runs_root: str | Path | None = None,
     scan_fn: Callable[[Path], list[Finding]] | None = None,
+    disabled_rule_ids: Iterable[str] | str | None = None,
+    ablation: str | None = None,
 ) -> RunResult:
     """Scan, review and validate one file, writing all run artifacts.
 
@@ -146,6 +182,14 @@ def review_file(
     passes neither and uses semgrep + the DeepSeek adapter.
     """
     root = project_root()
+    if ablation is not None:
+        ablation = ablation.strip().lower()
+        if ablation not in ABLATIONS:
+            raise ReviewError(
+                f"unknown ablation: {ablation} (expected one of {', '.join(ABLATIONS)})")
+    verdicts_enabled = ablation != ABLATION_NO_VERDICTS
+    c3c4_enabled = ablation != ABLATION_NO_C3C4
+    semantic_retry_enabled = ablation != ABLATION_NO_RETRY
     target_path = Path(target)
     if not target_path.is_absolute():
         target_path = root / target_path
@@ -162,7 +206,18 @@ def review_file(
     source_lines = file_code.splitlines()
 
     scan_call = scan_fn if scan_fn is not None else scan_file
-    findings = scan_call(target_path)
+    effective_disabled = effective_disabled_rule_ids(disabled_rule_ids)
+    raw_payload: dict | None = None
+    if scan_fn is not None:
+        findings = scan_call(target_path)
+        if effective_disabled:
+            findings = [
+                item for item in findings
+                if item.rule_id not in effective_disabled
+            ]
+    else:
+        findings, raw_payload = scan_with_raw(
+            target_path, disabled_rule_ids=disabled_rule_ids)
     evidences = build_evidence(
         findings, root=root, sources={file_name: source_lines})
     context = build_context(file_name, file_code, evidences)
@@ -171,15 +226,22 @@ def review_file(
         Path(runs_root) if runs_root is not None else root / "data" / "runs"
     )
     runs_base.mkdir(parents=True, exist_ok=True)
-    run_id = _new_run_id(runs_base)
-    run_dir = runs_base / run_id
-    run_dir.mkdir(parents=True, exist_ok=False)
+    run_id, run_dir = _new_run_dir(runs_base)
 
     # Artifacts that exist before/while the model is called: even a failed
     # call leaves behind the evidence, prompt and any received attempts.
+    raw_dir: Path | None = None
+    raw_path: Path | None = None
+    if raw_payload is not None:
+        raw_text = json.dumps(raw_payload, ensure_ascii=False, indent=2)
+        (run_dir / "semgrep_raw.json").write_text(raw_text, encoding="utf-8")
+        raw_dir = runs_base.parent / "raw"
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        raw_path = raw_dir / f"{run_id}.json"
+        raw_path.write_text(raw_text, encoding="utf-8")
     (run_dir / "evidence.json").write_text(to_json(evidences), encoding="utf-8")
     (run_dir / "prompt.txt").write_text(
-        build_prompt(context), encoding="utf-8")
+        build_prompt(context, verdicts_enabled=verdicts_enabled), encoding="utf-8")
 
     llm_calls: list[LLMCallRecord] = []
 
@@ -194,9 +256,39 @@ def review_file(
         *,
         feedback: str | None = None,
         previous: ReviewResult | None = None,
-    ) -> LLMReview:
+    ) -> tuple[LLMReview | LLMReviewNoVerdicts, ReviewResult]:
         try:
-            if llm is not None:
+            if not verdicts_enabled:
+                if llm is not None:
+                    method = getattr(llm, "review_no_verdicts_with_attempts", None)
+                    if method is None:
+                        raise ReviewError(
+                            "injected LLM does not support the no_verdicts ablation")
+                    response = method(
+                        context,
+                        feedback=feedback,
+                        previous=previous,
+                        stage=stage,
+                    )
+                    requested = response.requested_model
+                else:
+                    requested = resolve_model(model)
+                    response = llm_module.review_no_verdicts_with_attempts(
+                        context,
+                        feedback=feedback,
+                        previous=previous,
+                        model=model,
+                        client=client,
+                        snapshot_date=snapshot_date,
+                        stage=stage,
+                    )
+                raw_result = response.result
+                call_result = ReviewResult(
+                    summary=raw_result.summary,
+                    verdicts=[],
+                    findings=list(raw_result.findings),
+                )
+            elif llm is not None:
                 response = llm.review_with_attempts(
                     context,
                     feedback=feedback,
@@ -204,6 +296,7 @@ def review_file(
                     stage=stage,
                 )
                 requested = response.requested_model
+                call_result = response.result
             else:
                 requested = resolve_model(model)
                 response = llm_module.review_with_attempts(
@@ -215,6 +308,7 @@ def review_file(
                     snapshot_date=snapshot_date,
                     stage=stage,
                 )
+                call_result = response.result
         except LLMError as exc:
             requested_on_error = (
                 resolve_model(model) if llm is None else (model or "")
@@ -235,15 +329,17 @@ def review_file(
             requested_model=response.requested_model,
             status="ok",
             attempts=list(response.attempts),
-            result=response.result,
+            result=call_result,
         ))
         write_llm_calls()
-        return response
+        return response, call_result
 
-    initial_response = invoke("initial")
-    first_result = initial_response.result
+    initial_response, first_result = invoke("initial")
     initial_validated, initial_report = validate_review(
-        first_result, evidences, context.total_lines)
+        first_result, evidences, context.total_lines,
+        require_verdicts=verdicts_enabled,
+        c3c4_enabled=c3c4_enabled,
+    )
 
     final_validated = initial_validated
     final_report = initial_report
@@ -251,17 +347,18 @@ def review_file(
     semantic_retry_count = 0
     initial_feedback: str | None = None
 
-    if initial_report.needs_retry:
+    if initial_report.needs_retry and semantic_retry_enabled:
         initial_feedback = initial_report.retry_feedback
         (run_dir / "prompt_retry.txt").write_text(
             build_prompt(
                 context,
                 feedback=initial_report.retry_feedback,
                 previous=first_result,
+                verdicts_enabled=verdicts_enabled,
             ),
             encoding="utf-8",
         )
-        retry_response = invoke(
+        retry_response, retry_result = invoke(
             "semantic_retry",
             feedback=initial_report.retry_feedback,
             previous=first_result,
@@ -269,7 +366,10 @@ def review_file(
         semantic_retry_count = 1
         final_response = retry_response
         final_validated, final_report = validate_review(
-            retry_response.result, evidences, context.total_lines)
+            retry_result, evidences, context.total_lines,
+            require_verdicts=verdicts_enabled,
+            c3c4_enabled=c3c4_enabled,
+        )
 
     requested_model = final_response.requested_model
     response_models = _response_models(llm_calls)
@@ -283,17 +383,46 @@ def review_file(
         "total_lines": context.total_lines,
         "evidence_count": len(evidences),
         "evidence_ids": [ev.id for ev in evidences],
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": prompt_version_for(ablation),
+        "ablation": ablation,
+        "verdicts_enabled": verdicts_enabled,
+        "c3c4_enabled": c3c4_enabled,
+        "semantic_retry_enabled": semantic_retry_enabled,
         "requested_model": requested_model,
         "response_models": response_models,
         "snapshot_date": snapshot,
         "generated_at": generated_at,
+        "semgrep_version": (
+            str(raw_payload.get("version"))
+            if isinstance(raw_payload, dict) and raw_payload.get("version")
+            else None
+        ),
+        "rule_commit": rules_commit(),
+        "raw_output_path": str(raw_path) if raw_path is not None else None,
+        "disabled_rule_ids": sorted(effective_disabled),
+        "prompt_source": {
+            "windowed": bool(context.prompt_windows),
+            "kept_lines": (
+                sum(len(lines) for _, lines in context.prompt_windows)
+                if context.prompt_windows else context.total_lines
+            ),
+            "omitted_lines": (
+                context.total_lines - sum(
+                    len(lines) for _, lines in context.prompt_windows)
+                if context.prompt_windows else 0
+            ),
+        },
+        "token_usage": token_usage_sum(
+            [attempt for call in llm_calls for attempt in call.attempts]
+        ),
     }
     _write_json(run_dir / "meta.json", meta)
 
     result_payload = {
         "run_id": run_id,
         "file": file_name,
+        "prompt_version": prompt_version_for(ablation),
+        "ablation": ablation,
         "review_result": final_validated.model_dump(),
         "validation_report": final_report.model_dump(),
         "initial_validation_report": (
@@ -326,6 +455,7 @@ def review_file(
         semantic_retry_count=semantic_retry_count,
         initial_feedback=initial_feedback,
         initial_report=initial_report if semantic_retry_count else None,
+        ablation=ablation,
     )
 
 
@@ -345,6 +475,22 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="directory for run artifacts (default: data/runs)",
     )
+    parser.add_argument(
+        "--tier-b",
+        action="store_true",
+        help="also run the independent, evidence-free Tier B call",
+    )
+    parser.add_argument(
+        "--disabled-rules",
+        default=None,
+        help="comma-separated rule ids to disable (adds to DISABLED_RULE_IDS)",
+    )
+    parser.add_argument(
+        "--ablation",
+        choices=ABLATIONS,
+        default=None,
+        help="ablation variant: no_verdicts / no_c3c4 / no_retry",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -352,6 +498,11 @@ def main(argv: list[str] | None = None) -> int:
             args.target,
             model=args.model,
             runs_root=args.runs_root,
+            disabled_rule_ids=(
+                parse_disabled_rule_ids(args.disabled_rules)
+                if args.disabled_rules else None
+            ),
+            ablation=args.ablation,
         )
     except (ReviewError, ScanError, EvidenceError, LLMError) as exc:
         print(f"review failed: {exc}", file=sys.stderr)
@@ -368,15 +519,31 @@ def main(argv: list[str] | None = None) -> int:
     print(f"complete: {run.report.complete}  "
           f"semantic_retry: {run.semantic_retry_count}")
     print(f"result: {run.run_dir / 'result.json'}")
+    if args.tier_b:
+        from .tier_b import TierBError, run_tier_b
+
+        try:
+            tier_b = run_tier_b(run.run_dir)
+        except TierBError as exc:
+            print(f"tier B failed: {exc}", file=sys.stderr)
+            return 1
+        print(f"tier B observations: {len(tier_b.result.observations)}")
+        print(f"tier B result: {tier_b.run_dir / 'tier_b.json'}")
     return 0
 
 
 __all__ = [
+    "ABLATIONS",
+    "ABLATION_NO_C3C4",
+    "ABLATION_NO_RETRY",
+    "ABLATION_NO_VERDICTS",
     "LLMCallRecord",
     "PROMPT_VERSION",
+    "PROMPT_VERSION_NO_VERDICTS",
     "ReviewError",
     "RunResult",
     "main",
+    "prompt_version_for",
     "review_file",
 ]
 

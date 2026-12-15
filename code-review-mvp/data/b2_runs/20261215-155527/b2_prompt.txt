@@ -1,0 +1,141 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01006.java（共 103 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Dave Wichers
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/sqli-02/BenchmarkTest01006")
+ 28 | public class BenchmarkTest01006 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         response.setContentType("text/html;charset=UTF-8");
+ 36 |         javax.servlet.http.Cookie userCookie =
+ 37 |                 new javax.servlet.http.Cookie("BenchmarkTest01006", "bar");
+ 38 |         userCookie.setMaxAge(60 * 3); // Store cookie for 3 minutes
+ 39 |         userCookie.setSecure(true);
+ 40 |         userCookie.setHttpOnly(true);
+ 41 |         userCookie.setPath(request.getRequestURI());
+ 42 |         userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());
+ 43 |         response.addCookie(userCookie);
+ 44 |         javax.servlet.RequestDispatcher rd =
+ 45 |                 request.getRequestDispatcher("/sqli-02/BenchmarkTest01006.html");
+ 46 |         rd.include(request, response);
+ 47 |     }
+ 48 | 
+ 49 |     @Override
+ 50 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 51 |             throws ServletException, IOException {
+ 52 |         response.setContentType("text/html;charset=UTF-8");
+ 53 | 
+ 54 |         javax.servlet.http.Cookie[] theCookies = request.getCookies();
+ 55 | 
+ 56 |         String param = "noCookieValueSupplied";
+ 57 |         if (theCookies != null) {
+ 58 |             for (javax.servlet.http.Cookie theCookie : theCookies) {
+ 59 |                 if (theCookie.getName().equals("BenchmarkTest01006")) {
+ 60 |                     param = java.net.URLDecoder.decode(theCookie.getValue(), "UTF-8");
+ 61 |                     break;
+ 62 |                 }
+ 63 |             }
+ 64 |         }
+ 65 | 
+ 66 |         String bar = new Test().doSomething(request, param);
+ 67 | 
+ 68 |         String sql = "SELECT userid from USERS where USERNAME='foo' and PASSWORD='" + bar + "'";
+ 69 |         try {
+ 70 |             // Long results =
+ 71 |             // org.owasp.benchmark.helpers.DatabaseHelper.JDBCtemplate.queryForLong(sql);
+ 72 |             Long results =
+ 73 |                     org.owasp.benchmark.helpers.DatabaseHelper.JDBCtemplate.queryForObject(
+ 74 |                             sql, Long.class);
+ 75 |             response.getWriter().println("Your results are: " + String.valueOf(results));
+ 76 |         } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+ 77 |             response.getWriter()
+ 78 |                     .println(
+ 79 |                             "No results returned for query: "
+ 80 |                                     + org.owasp.esapi.ESAPI.encoder().encodeForHTML(sql));
+ 81 |         } catch (org.springframework.dao.DataAccessException e) {
+ 82 |             if (org.owasp.benchmark.helpers.DatabaseHelper.hideSQLErrors) {
+ 83 |                 response.getWriter().println("Error processing request.");
+ 84 |             } else throw new ServletException(e);
+ 85 |         }
+ 86 |     } // end doPost
+ 87 | 
+ 88 |     private class Test {
+ 89 | 
+ 90 |         public String doSomething(HttpServletRequest request, String param)
+ 91 |                 throws ServletException, IOException {
+ 92 | 
+ 93 |             String bar = "safe!";
+ 94 |             java.util.HashMap<String, Object> map36088 = new java.util.HashMap<String, Object>();
+ 95 |             map36088.put("keyA-36088", "a-Value"); // put some stuff in the collection
+ 96 |             map36088.put("keyB-36088", param); // put it in a collection
+ 97 |             map36088.put("keyC", "another-Value"); // put some stuff in the collection
+ 98 |             bar = (String) map36088.get("keyB-36088"); // get it back out
+ 99 | 
+100 |             return bar;
+101 |         }
+102 |     } // end innerclass Test
+103 | } // end DataflowThruInnerClass
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

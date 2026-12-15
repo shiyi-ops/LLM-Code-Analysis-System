@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-155937",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02023.java",
+  "summary": "该 Servlet 从请求头读取参数并 URL 解码后，直接作为明文送入加密流程，随后把加密结果写入服务器文件并回显。主要问题集中在密码学实现：使用 DES 密钥配合 DESede/ECB/PKCS5Padding 的弱算法与 ECB 模式（CWE-327），密钥由 KeyGenerator 每次随机生成且未持久化，导致加密结果无法解密、密钥管理缺失（CWE-321/CWE-320 类问题）；此外异常处理中把堆栈直接输出到响应（CWE-209），以及 Properties 资源流未关闭（CWE-459）。未发现 SQL 注入、命令注入、路径穿越等可直接确认的问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 59,
+      "quote": "String algorithm = benchmarkprops.getProperty(\"cryptoAlg1\", \"DESede/ECB/PKCS5Padding\");",
+      "title": "使用弱加密算法与 ECB 模式",
+      "reason": "加密算法取自配置文件，默认值为 DESede/ECB/PKCS5Padding。ECB 模式对相同明文块产生相同密文块，会泄露明文结构；DESede（3DES）密钥有效强度不足且已被认为不安全。该算法选择直接决定后续 Cipher 的行为，属于不安全的密码学实现。",
+      "suggestion": "改用 AES/GCM/NoPadding 等带认证的现代算法，使用随机 IV 并与密文一同存储；移除对 DES/DESede 与 ECB 模式的默认配置。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "high",
+      "line": 63,
+      "quote": "javax.crypto.SecretKey key = javax.crypto.KeyGenerator.getInstance(\"DES\").generateKey();",
+      "title": "使用 DES 生成密钥且密钥未持久化管理",
+      "reason": "使用 KeyGenerator.getInstance(\"DES\") 生成 56 位有效强度的 DES 密钥，强度过低；同时密钥在每次请求时临时生成且未保存，导致写入文件的密文无法被任何后续流程解密，属于硬编码/临时密钥的密钥管理缺陷。",
+      "suggestion": "使用 KeyGenerator.getInstance(\"AES\") 生成 128/256 位密钥，并通过 KeyStore 或专用密钥管理服务持久化与轮换密钥，避免每次请求重新生成。",
+      "cwe": "CWE-321"
+    },
+    {
+      "severity": "medium",
+      "line": 112,
+      "quote": "e.printStackTrace(response.getWriter());",
+      "title": "异常堆栈直接输出到 HTTP 响应",
+      "reason": "捕获密码学异常后把完整堆栈打印到 response 的 Writer，会向客户端泄露类名、方法名、内部路径等实现细节，便于攻击者进行信息收集。",
+      "suggestion": "仅在服务端日志中记录异常堆栈，向客户端返回通用错误信息，不输出堆栈内容。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 57,
+      "quote": "benchmarkprops.load(\n                    this.getClass().getClassLoader().getResourceAsStream(\"benchmark.properties\"));",
+      "title": "资源输入流未关闭",
+      "reason": "getResourceAsStream 返回的 InputStream 未保存引用也未关闭，且未对返回 null 的情况做判断，可能造成文件句柄泄漏或在资源缺失时抛出空指针异常。",
+      "suggestion": "使用 try-with-resources 打开并关闭输入流，并在 load 前判断流是否为 null。",
+      "cwe": "CWE-459"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3348,
+  "generated_at": "2026-12-15T07:59:42.359366+00:00"
+}

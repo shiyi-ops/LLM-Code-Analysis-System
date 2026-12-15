@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155352-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00546.java",
+  "summary": "该 Servlet 从请求参数名中提取用户可控数据（param），经 ArrayList 中转后赋值给 bar，并在第 73 行直接通过 response.getWriter().print(bar) 写入 HTML 响应体，未做任何 HTML 编码或转义，构成反射型跨站脚本（XSS）。此外第 72 行显式将 X-XSS-Protection 响应头设为 0，主动关闭了浏览器的 XSS 过滤器，进一步放大了风险。第 60-70 行的 ArrayList 操作只是取值逻辑，并未提供任何净化作用（remove(0) 后 get(1) 取到的正是 param）。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 73,
+      "quote": "response.getWriter().print(bar);",
+      "title": "未编码的用户输入直接写入 HTML 响应导致反射型 XSS",
+      "reason": "bar 的值来源于第 53 行的 param = name，而 name 来自 request.getParameterNames() 返回的请求参数名，属于完全用户可控的输入。第 62-69 行的 ArrayList 操作（add 三个元素后 remove(0)，再 get(1)）只是取值，并未做任何过滤或编码，最终 bar 仍等于 param。第 73 行将该值原样 print 到 text/html 响应体中，攻击者可通过构造参数名注入 <script> 等标签，在受害者浏览器中执行脚本。",
+      "suggestion": "在输出前对用户数据进行上下文相关的 HTML 编码，例如使用 OWASP Java Encoder 的 Encode.forHtml(bar)，或改用模板引擎的自动转义；同时避免把请求参数名直接作为展示内容。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 72,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤器",
+      "reason": "该行将 X-XSS-Protection 响应头设置为 0，明确指示浏览器禁用内置的反射型 XSS 过滤机制，削弱了客户端侧的纵深防御，使第 73 行的未编码输出更容易被利用。",
+      "suggestion": "移除该响应头设置，或改为 X-XSS-Protection: 1; mode=block；更根本的做法是修复输出编码问题，并配合 Content-Security-Policy 等响应头进行防护。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2375,
+  "generated_at": "2026-12-15T07:53:55.641994+00:00"
+}

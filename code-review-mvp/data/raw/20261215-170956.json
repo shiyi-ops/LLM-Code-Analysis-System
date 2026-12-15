@@ -1,0 +1,219 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.crypto.desede-is-deprecated",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01020.java",
+      "start": {
+        "line": 61,
+        "col": 42,
+        "offset": 2535
+      },
+      "end": {
+        "line": 61,
+        "col": 86,
+        "offset": 2579
+      },
+      "extra": {
+        "message": "Triple DES (3DES or DESede) is considered deprecated. AES is the recommended cipher. Upgrade to use AES.",
+        "metadata": {
+          "functional-categories": [
+            "crypto::search::symmetric-algorithm::javax.crypto"
+          ],
+          "cwe": [
+            "CWE-326: Inadequate Encryption Strength"
+          ],
+          "owasp": [
+            "A03:2017 - Sensitive Data Exposure",
+            "A02:2021 - Cryptographic Failures",
+            "A04:2025 - Cryptographic Failures"
+          ],
+          "source-rule-url": "https://find-sec-bugs.github.io/bugs.htm#TDES_USAGE",
+          "references": [
+            "https://csrc.nist.gov/News/2017/Update-to-Current-Use-and-Deprecation-of-TDEA"
+          ],
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "likelihood": "MEDIUM",
+          "impact": "MEDIUM",
+          "confidence": "HIGH"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.crypto.des-is-deprecated",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01020.java",
+      "start": {
+        "line": 61,
+        "col": 80,
+        "offset": 2573
+      },
+      "end": {
+        "line": 61,
+        "col": 85,
+        "offset": 2578
+      },
+      "extra": {
+        "message": "DES is considered deprecated. AES is the recommended cipher. Upgrade to use AES. See https://www.nist.gov/news-events/news/2005/06/nist-withdraws-outdated-data-encryption-standard for more information.",
+        "fix": "\"AES/GCM/NoPadding\"",
+        "metadata": {
+          "functional-categories": [
+            "crypto::search::symmetric-algorithm::javax.crypto"
+          ],
+          "cwe": [
+            "CWE-326: Inadequate Encryption Strength"
+          ],
+          "owasp": [
+            "A03:2017 - Sensitive Data Exposure",
+            "A02:2021 - Cryptographic Failures",
+            "A04:2025 - Cryptographic Failures"
+          ],
+          "source-rule-url": "https://find-sec-bugs.github.io/bugs.htm#DES_USAGE",
+          "asvs": {
+            "control_id": "6.2.5 Insecure Algorithm",
+            "control_url": "https://github.com/OWASP/ASVS/blob/master/4.0/en/0x14-V6-Cryptography.md#v62-algorithms",
+            "section": "V6 Stored Cryptography Verification Requirements",
+            "version": "4"
+          },
+          "references": [
+            "https://www.nist.gov/news-events/news/2005/06/nist-withdraws-outdated-data-encryption-standard",
+            "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html#algorithms"
+          ],
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "likelihood": "MEDIUM",
+          "impact": "MEDIUM",
+          "confidence": "HIGH"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.java-hardcoded-secret",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01020.java",
+      "start": {
+        "line": 88,
+        "col": 22,
+        "offset": 3886
+      },
+      "end": {
+        "line": 90,
+        "col": 32,
+        "offset": 4026
+      },
+      "extra": {
+        "message": "Hard-coded password or secret; move it to an environment variable or a secret manager",
+        "metadata": {
+          "cwe": [
+            "CWE-798: Use of Hard-coded Credentials"
+          ],
+          "confidence": "HIGH",
+          "defect": "D1"
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01020.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.22306442260742188,
+    "profiling_times": {
+      "config_time": 3.3239071369171143,
+      "core_time": 0.603907585144043,
+      "ignores_time": 0.0009992122650146484,
+      "total_time": 3.9489905834198
+    },
+    "parsing_time": {
+      "total_time": 0.021005630493164062,
+      "per_file_time": {
+        "mean": 0.000700187683105469,
+        "std_dev": 1.4217620955605523e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.0650022029876709,
+      "per_file_time": {
+        "mean": 0.03250110149383545,
+        "std_dev": 0.0010563215983125929
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.02999734878540039,
+      "per_file_and_rule_time": {
+        "mean": 0.000999911626180013,
+        "std_dev": 2.199602537429099e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.008956670761108398,
+      "per_def_and_rule_time": {
+        "mean": 0.00016586427335385924,
+        "std_dev": 1.3758753493691207e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.2564102564102564,
+      "rules_matched_ratio": 0.2564102564102564
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 221261120
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

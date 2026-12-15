@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-155407",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00634.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest00634 取值（经 SeparateClassRequest 与 List 中转后赋给 bar），随后用 SHA1 对输入做哈希，并把哈希结果追加写入固定文件 passwordFile.txt，同时把原始输入经 encodeForHTML 编码后回显到响应。整体上：文件路径为常量、无用户可控路径拼接，输出回显已做 HTML 编码，未发现 SQL 注入、命令注入、路径穿越等可直接确认的漏洞。主要问题在于：使用已被证明不安全的 SHA1 且未加盐做口令类敏感数据哈希（CWE-328/CWE-916）；使用弱/固定算法提供者 \"SUN\" 且未指定字符集调用 getBytes()，存在跨平台编码不一致问题；异常处理中把异常信息打印到标准输出并直接抛出 ServletException，缺少日志与资源关闭保障（FileWriter 未使用 try-with-resources，异常时可能泄漏文件句柄）。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 61,
+      "quote": "java.security.MessageDigest md = java.security.MessageDigest.getInstance(\"SHA1\", \"SUN\");",
+      "title": "使用弱哈希算法 SHA1 处理敏感数据",
+      "reason": "代码对来自请求参数的敏感值（变量 bar）使用 SHA1 计算摘要，并将结果写入 passwordFile.txt。SHA1 已被证明存在碰撞攻击，且此处为单次无盐哈希，抗暴力破解能力弱，不适合用于口令等敏感数据的保护。",
+      "suggestion": "改用 PBKDF2、bcrypt、scrypt 或 Argon2 等带盐的慢哈希算法（如 PBKDF2WithHmacSHA256 配合随机盐与足够迭代次数），并避免使用固定提供者名称 \"SUN\"。",
+      "cwe": "CWE-328"
+    },
+    {
+      "severity": "low",
+      "line": 64,
+      "quote": "if (inputParam instanceof String) input = ((String) inputParam).getBytes();",
+      "title": "未指定字符集调用 getBytes() 导致编码依赖平台默认值",
+      "reason": "String.getBytes() 使用 JVM 默认字符集，在不同部署环境下对同一输入可能产生不同字节序列，从而使哈希结果不可复现，也可能造成敏感数据处理的非预期行为。",
+      "suggestion": "显式指定字符集，例如 ((String) inputParam).getBytes(java.nio.charset.StandardCharsets.UTF_8)。",
+      "cwe": "CWE-704"
+    },
+    {
+      "severity": "low",
+      "line": 83,
+      "quote": "java.io.FileWriter fw =\n                    new java.io.FileWriter(fileTarget, true); // the true will append the new data",
+      "title": "文件写入未使用 try-with-resources，异常时可能泄漏文件句柄",
+      "reason": "FileWriter 在 try 块内创建，仅在正常路径第 89 行调用 fw.close()。若 fw.write(...) 抛出 IOException，close() 不会被执行，文件句柄将泄漏；同时写入内容包含哈希值，属于敏感数据落盘，缺少对写入失败的显式处理。",
+      "suggestion": "使用 try-with-resources 语句创建 FileWriter（或改用 java.nio.file.Files 的写入 API），确保异常路径下资源被正确关闭，并对写入失败进行日志记录与错误处理。",
+      "cwe": "CWE-404"
+    },
+    {
+      "severity": "low",
+      "line": 101,
+      "quote": "System.out.println(\n                    \"Problem executing hash - TestCase java.security.MessageDigest.getInstance(java.lang.String,java.lang.String)\");",
+      "title": "异常信息仅输出到标准输出，缺少规范日志记录",
+      "reason": "捕获 NoSuchAlgorithmException 与 NoSuchProviderException 后仅使用 System.out.println 打印固定文本，未记录异常对象与上下文，不利于安全审计与故障排查；同时直接抛出 ServletException 会把内部实现细节暴露给容器错误页。",
+      "suggestion": "改用日志框架（如 SLF4J/Log4j）记录异常堆栈，并向客户端返回通用错误信息，避免泄露内部实现细节。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3948,
+  "generated_at": "2026-12-15T07:54:11.869782+00:00"
+}

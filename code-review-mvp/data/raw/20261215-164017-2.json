@@ -1,0 +1,161 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.httpservlet-path-traversal",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00263.java",
+      "start": {
+        "line": 79,
+        "col": 19,
+        "offset": 2881
+      },
+      "end": {
+        "line": 79,
+        "col": 74,
+        "offset": 2936
+      },
+      "extra": {
+        "message": "Detected a potential path traversal. A malicious actor could control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are sanitized. You may also consider using a utility method such as org.apache.commons.io.FilenameUtils.getName(...) to only retrieve the file name from the path.",
+        "metadata": {
+          "cwe": [
+            "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+          ],
+          "owasp": [
+            "A05:2017 - Broken Access Control",
+            "A01:2021 - Broken Access Control",
+            "A01:2025 - Broken Access Control"
+          ],
+          "source-rule-url": "https://find-sec-bugs.github.io/bugs.htm#PATH_TRAVERSAL_IN",
+          "references": [
+            "https://www.owasp.org/index.php/Path_Traversal"
+          ],
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "cwe2022-top25": true,
+          "cwe2021-top25": true,
+          "subcategory": [
+            "vuln"
+          ],
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM"
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.java-system-out",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00263.java",
+      "start": {
+        "line": 93,
+        "col": 13,
+        "offset": 3623
+      },
+      "end": {
+        "line": 93,
+        "col": 92,
+        "offset": 3702
+      },
+      "extra": {
+        "message": "Direct System.out usage; use a logging framework instead",
+        "metadata": {
+          "cwe": [
+            "CWE-532: Insertion of Sensitive Information into Log File"
+          ],
+          "confidence": "HIGH",
+          "defect": "D6"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00263.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.14304852485656738,
+    "profiling_times": {
+      "config_time": 7.147251129150391,
+      "core_time": 0.6359462738037109,
+      "ignores_time": 0.0,
+      "total_time": 7.807188987731934
+    },
+    "parsing_time": {
+      "total_time": 0.022337675094604492,
+      "per_file_time": {
+        "mean": 0.001595548221043178,
+        "std_dev": 3.309506363376265e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.05537557601928711,
+      "per_file_time": {
+        "mean": 0.027687788009643555,
+        "std_dev": 0.0007666136048669614
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.017020702362060547,
+      "per_file_and_rule_time": {
+        "mean": 0.0012157644544328963,
+        "std_dev": 1.6382137007486587e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.010002613067626953,
+      "per_def_and_rule_time": {
+        "mean": 0.0003125816583633423,
+        "std_dev": 4.0207210694198636e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.11965811965811966,
+      "rules_matched_ratio": 0.11965811965811966
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 195875968
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

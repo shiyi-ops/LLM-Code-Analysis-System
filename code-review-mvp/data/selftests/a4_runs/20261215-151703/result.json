@@ -1,0 +1,73 @@
+{
+  "run_id": "20261215-151703",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00047.java",
+  "review_result": {
+    "summary": "本次审查针对 BenchmarkTest00047.java 中唯一一条静态分析证据（EV-0001）进行裁决。该 Servlet 从 request.getQueryString() 中手工截取参数值，经 URLDecoder 解码后未做任何 HTML 转义，直接作为格式字符串传入 response.getWriter().format(...) 输出到响应体，同时第 71 行显式关闭了浏览器 XSS 过滤器（X-XSS-Protection: 0）。证据成立，构成反射型 XSS 风险，建议按高危处理。",
+    "verdicts": [
+      {
+        "evidence_id": "EV-0001",
+        "verdict": "confirmed",
+        "reason": "第 44-69 行从 request.getQueryString() 中截取参数值并做 URLDecoder 解码，得到完全受用户控制的字符串 param；第 73 行将该字符串直接作为 format 的格式串写入 response.getWriter()，全程没有任何 HTML 编码或模板转义，且第 71 行还主动设置 X-XSS-Protection: 0 关闭浏览器防护。用户输入直达响应输出流，符合 no-direct-response-writer 规则描述的 XSS 场景，证据成立。"
+      }
+    ],
+    "findings": [
+      {
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "severity": "high",
+        "line": 73,
+        "quote": "response.getWriter().format(param, obj);",
+        "title": "用户可控参数未经转义直接写入响应，存在反射型 XSS",
+        "reason": "param 来源于 request.getQueryString() 的截取结果（第 44-69 行），仅经过 URLDecoder.decode 解码，未做任何 HTML 实体编码；第 73 行将其作为 format 的格式字符串直接写入 response.getWriter()，攻击者可通过查询串注入 <script> 等标签在受害者浏览器中执行脚本。此外第 71 行设置 X-XSS-Protection: 0 进一步削弱了浏览器侧防护。",
+        "suggestion": "对输出内容进行 HTML 转义（如使用 OWASP Java Encoder 的 Encode.forHtml），或改用会自动转义的视图/模板技术输出；同时不要把用户输入当作 format 的格式字符串（应使用固定格式串并作为参数传入），并移除 X-XSS-Protection: 0 的设置。",
+        "tier": "A"
+      }
+    ]
+  },
+  "validation_report": {
+    "complete": true,
+    "needs_retry": false,
+    "retry_feedback": null,
+    "missing_verdict_ids": [],
+    "unknown_verdict_ids": [],
+    "duplicate_verdict_ids": [],
+    "finding_reports": [
+      {
+        "index": 0,
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "original_line": 73,
+        "final_line": 73,
+        "failures": [],
+        "action": "kept"
+      }
+    ],
+    "dropped_finding_indices": [],
+    "rewritten_finding_indices": [],
+    "unreviewed_evidence_ids": [],
+    "raw_hallucination": {
+      "finding_total": 1,
+      "finding_failed": 0,
+      "verdict_total": 1,
+      "verdict_failed": 0,
+      "total_conclusions": 2,
+      "failed_conclusions": 0,
+      "rate": 0.0
+    }
+  },
+  "initial_validation_report": null,
+  "retries": {
+    "semantic_retried": false,
+    "semantic_retry_count": 0,
+    "initial_needs_retry": false,
+    "initial_feedback": null,
+    "schema_attempts": 1
+  },
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.security.audit.tainted-cmd-from-http-request",
+    "severity": "ERROR",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00091.java",
+    "start_line": 77,
+    "end_line": 77,
+    "snippet": "            Process p = r.exec(args, argsEnv);",
+    "message": "Detected input from a HTTPServletRequest going into a 'ProcessBuilder' or 'exec' command. This could lead to command injection if variables passed into the exec commands are not properly sanitized. Instead, avoid using these OS commands with user-supplied input, or, if you must use these commands, use a whitelist of specific values.",
+    "fingerprint": "19d92ec9b3c10899",
+    "cwe": "CWE-78"
+  },
+  {
+    "id": "EV-0002",
+    "rule_id": "java-system-out",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00091.java",
+    "start_line": 80,
+    "end_line": 80,
+    "snippet": "            System.out.println(\"Problem executing cmdi - TestCase\");",
+    "message": "Direct System.out usage; use a logging framework instead",
+    "fingerprint": "ee64ea3f18de7550",
+    "cwe": "CWE-532"
+  }
+]

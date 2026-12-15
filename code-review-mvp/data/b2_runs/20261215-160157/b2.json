@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-160157",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02648.java",
+  "summary": "本次审查针对 BenchmarkTest02648.java。该 Servlet 从 request.getQueryString() 中手工截取参数并 URL 解码，随后经 doSomething() 放入 HashMap 再取出，最终在第 72 行以字符串拼接方式构造 SQL 语句并在第 77 行执行。虽然 doSomething() 中 bar 最终被赋值为 map 里的 \"keyA-91488\" 常量（\"a_Value\"），使当前数据流实际未把用户输入带入 SQL，但代码结构上仍存在明显的 SQL 拼接模式，且参数解析逻辑脆弱、异常处理存在信息泄露风险。主要结论：SQL 语句拼接（CWE-89，当前因常量覆盖而实际不可利用，但属高危模式）、查询字符串手工解析导致的越界/逻辑缺陷（CWE-20）、以及 SQL 异常处理分支可能泄露内部错误信息（CWE-209）。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 72,
+      "quote": "String sql = \"SELECT * from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造（SQL 注入模式）",
+      "reason": "第 72 行将变量 bar 直接拼接进 SQL 语句文本，随后在第 77 行由 statement.execute(sql, ...) 执行。bar 来源于第 70 行 doSomething(request, param) 的返回值，而 param 来自第 43 行 request.getQueryString() 的原始查询串（第 56-68 行截取并 URLDecoder 解码）。虽然当前 doSomething() 内部第 95 行把 bar 覆盖为 map 中的常量 \"a_Value\"，使本次数据流实际未携带用户输入，但该拼接写法本身即为典型的 SQL 注入模式：一旦 doSomething() 的取值逻辑被修改（例如去掉第 95 行的覆盖），用户可控的 param 将直接进入 SQL 文本，导致任意 SQL 注入。",
+      "suggestion": "改用参数化查询（PreparedStatement），例如：String sql = \"SELECT * from USERS where USERNAME=? and PASSWORD=?\"; PreparedStatement ps = conn.prepareStatement(sql); ps.setString(1, \"foo\"); ps.setString(2, bar); ps.executeQuery(); 禁止将任何变量以字符串拼接方式写入 SQL 文本。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 56,
+      "quote": "String param =\n                queryString.substring(\n                        paramLoc\n                                + paramval\n                                        .length()); // 1st assume \"BenchmarkTest02648\" param is last",
+      "title": "手工解析查询字符串，缺少边界与格式校验",
+      "reason": "第 43-68 行通过 indexOf/substring 手工解析 queryString：第 56-60 行先按参数名长度截取到字符串末尾，第 64-67 行再用 indexOf(\"&\", paramLoc) 截断。该逻辑未校验参数名是否以 '=' 结尾、未处理参数名作为其他参数前缀出现（如 BenchmarkTest02648x=...）的情况，也未处理 URL 编码后的参数名，且第 68 行对截取结果直接 URLDecoder.decode 而未捕获 IllegalArgumentException（非法 % 转义会抛出运行时异常）。这些缺陷会导致参数取值错误或请求处理异常，属于输入校验不当。",
+      "suggestion": "使用容器提供的标准 API 获取参数，例如 request.getParameter(\"BenchmarkTest02648\")，由 Servlet 容器完成解码与边界处理；若必须手工解析，应校验参数名边界（要求其后紧跟 '='）、对 decode 调用做异常捕获，并对结果做长度与字符白名单校验。",
+      "cwe": "CWE-20"
+    },
+    {
+      "severity": "low",
+      "line": 82,
+      "quote": "} else throw new ServletException(e);",
+      "title": "SQL 异常直接包装抛出，可能泄露内部实现信息",
+      "reason": "第 79-83 行的 catch 分支在 DatabaseHelper.hideSQLErrors 为 false 时，将原始 SQLException 直接包装为 ServletException 抛出。异常信息中通常包含 SQL 语句文本、表名与列名等数据库内部细节，若容器或上层错误页将其回显给客户端，会造成敏感信息泄露，并为攻击者构造注入语句提供反馈。",
+      "suggestion": "统一在服务端记录详细异常（日志），对客户端仅返回通用错误提示；不要将原始 SQLException 的消息或堆栈暴露给响应输出，必要时使用自定义异常并剥离底层数据库细节。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4535,
+  "generated_at": "2026-12-15T08:02:02.192875+00:00"
+}

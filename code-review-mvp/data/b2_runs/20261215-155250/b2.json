@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155250",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00314.java",
+  "summary": "本次审查针对 BenchmarkTest00314.java（弱随机数测试用例）。核心问题在于：虽然代码通过 SecureRandom.getInstance(\"SHA1PRNG\") 获取随机数生成器，但随后将其向上转型为 java.util.Random 并调用 nextDouble()，而 java.util.Random.nextDouble() 的实现只使用 48 位种子状态，导致生成的 rememberMe 令牌熵值不足，属于弱随机数（CWE-330）。此外，该令牌被写入 Cookie 并回显到响应中，进一步放大了可预测令牌被利用的风险。其余部分（Cookie 设置 Secure/HttpOnly、URL 解码、异常处理）未发现可直接确认的安全缺陷。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 59,
+      "quote": "java.util.Random numGen = java.security.SecureRandom.getInstance(\"SHA1PRNG\");",
+      "title": "SecureRandom 被降级为 java.util.Random 使用，导致弱随机数",
+      "reason": "第 59 行将 SecureRandom 实例赋值给 java.util.Random 类型的变量 numGen，随后第 60 行调用 getNextNumber(numGen)，而第 117-119 行的 getNextNumber 形参类型为 java.util.Random，内部调用 generator.nextDouble()。java.util.Random.nextDouble() 的实现仅基于 48 位种子状态（next(26) 与 next(27) 组合），并不使用 SecureRandom 的密码学强度输出，因此生成的 rememberMeKey 可预测、熵值不足，属于典型的弱随机数缺陷。该值被用作“记住我”Cookie 的值（第 92 行）并存入会话（第 97 行），攻击者可预测或枚举令牌从而伪造身份。",
+      "suggestion": "不要将 SecureRandom 向上转型为 java.util.Random。应直接以 java.security.SecureRandom 类型持有实例并调用其自身的 nextDouble()/nextBytes()，或使用 SecureRandom.generateSeed/nextBytes 生成足够长度（如 16 字节以上）的随机令牌并做 Base64/Hex 编码；同时避免使用 SHA1PRNG 这类依赖具体提供者的算法名，直接使用 new SecureRandom() 或 SecureRandom.getInstanceStrong()。",
+      "cwe": "CWE-330"
+    },
+    {
+      "severity": "medium",
+      "line": 117,
+      "quote": "double getNextNumber(java.util.Random generator) {\n        return generator.nextDouble();\n    }",
+      "title": "辅助方法以 java.util.Random 为参数类型，掩盖了弱随机数实现",
+      "reason": "第 117-119 行的 getNextNumber 方法签名接收 java.util.Random，内部调用 nextDouble()。由于 java.util.Random.nextDouble() 只使用 48 位内部状态，即使调用方传入的是 SecureRandom 实例，实际随机性也被降级。该签名使弱随机数缺陷在调用点（第 60 行）不易被察觉，属于缺陷的根因之一。",
+      "suggestion": "将方法签名改为接收 java.security.SecureRandom，或直接返回由 SecureRandom.nextBytes 生成的字节数组/字符串令牌；若必须保留 double 形式，也应调用 SecureRandom 自身的 nextDouble() 并确保调用方不进行类型降级。",
+      "cwe": "CWE-330"
+    },
+    {
+      "severity": "low",
+      "line": 99,
+      "quote": "response.getWriter()\n                        .println(\n                                user\n                                        + \" has been remembered with cookie: \"\n                                        + rememberMe.getName()\n                                        + \" whose value is: \"\n                                        + rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "将“记住我”令牌值直接回显到 HTTP 响应",
+      "reason": "第 99-106 行把 rememberMe Cookie 的值（即用于身份识别的令牌）直接输出到响应体中。令牌一旦出现在响应内容里，就可能被浏览器缓存、代理日志、Referer 或 XSS 场景下的脚本读取，扩大泄露面；结合本用例中令牌本身随机性不足的问题，风险进一步放大。",
+      "suggestion": "不要在响应中回显认证/记住我令牌的明文值；如需调试信息，仅输出 Cookie 名称或使用掩码形式，并确保生产环境不输出任何令牌内容。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4094,
+  "generated_at": "2026-12-15T07:52:54.949572+00:00"
+}

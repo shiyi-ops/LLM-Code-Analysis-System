@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3273,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "9297c2f5-e980-48be-aaca-fc23fd85578c",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_OETS7wIGo3Tftvcsvfxt9601",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 将 HTTP 请求参数 param 直接拼接进 LDAP 搜索过滤器字符串（第 54 行），随后通过 ctx.search(base, filter, filters, sc) 执行查询，构成典型的 LDAP 注入（CWE-90）。虽然代码为 street 条件使用了 {0} 占位符与 Object[] 参数（第 55、58 行），但 uid 条件仍是字符串拼接，攻击者可通过注入 LDAP 过滤器元字符（如 *、)(、|）改变查询语义，绕过认证或枚举目录中的任意条目。输出侧对 attr/attr2 与 filter 使用了 ESAPI encodeForHTML，属于输出编码，无法阻止注入本身。此外，异常处理将 NamingException 直接包装为 ServletException 抛出，可能向客户端暴露内部目录服务信息。建议改用占位符参数化构造过滤器并对输入做白名单校验。\", \"findings\": [{\"severity\": \"high\", \"line\": 54, \"quote\": \"String filter = \\\"(&(objectclass=person))(|(uid=\\\" + param + \\\")(street={0}))\\\";\", \"title\": \"LDAP 搜索过滤器拼接导致 LDAP 注入\", \"reason\": \"第 44 行从请求中直接取得 param（request.getParameter(\\\"BenchmarkTest00021\\\")），第 54 行将其原样拼接进 LDAP 过滤器字符串，第 58 行再以该 filter 调用 ctx.search(base, filter, filters, sc) 执行查询。代码仅对 street 条件使用了 {0} 占位符，uid 条件未做任何转义或参数化，攻击者提交如 *)(uid=*))(|(uid=* 之类的值即可改变过滤器逻辑，实现认证绕过或读取目录中任意条目（如返回其他用户的 uid/street 属性）。第 90 行把 filter 回显到响应，也便于攻击者调试注入载荷。\", \"suggestion\": \"不要拼接过滤器字符串：将 uid 条件同样改为占位符形式，例如 filter = \\\"(&(objectclass=person))(|(uid={0})(street={1}))\\\"，并把 param 放入 Object[] 参数数组随 ctx.search 传入，由 JNDI 负责转义；同时对 param 做严格白名单校验（如仅允许字母数字），拒绝包含 * ( ) \\\\ | & = 等过滤器元字符的输入。\", \"cwe\": \"CWE-90\"}, {\"severity\": \"low\", \"line\": 93, \"quote\": \"} catch (javax.naming.NamingException e) {\\n            throw new ServletException(e);\", \"title\": \"异常信息直接向上抛出可能泄露内部目录服务细节\", \"reason\": \"第 92-93 行捕获 NamingException 后直接包装为 ServletException 抛出，容器默认错误页可能把底层 LDAP 异常消息（包含 base DN、过滤器片段、服务器地址等）返回给客户端，为攻击者构造注入载荷提供信息。第 97-98 行对 closeDirContext 的异常同样直接抛出。\", \"suggestion\": \"记录日志后向客户端返回通用错误信息，避免将底层 NamingException 的详细消息透出；同时确保 finally 中的关闭异常不会覆盖原始异常（例如仅记录日志）。\", \"cwe\": \"CWE-209\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321084,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 764,
+          "prompt_tokens": 2294,
+          "total_tokens": 3058,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1782
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2294,
+        "completion_tokens": 764,
+        "total_tokens": 3058
+      },
+      "elapsed_ms": 3271
+    }
+  ],
+  "generated_at": "2026-12-15T07:51:28.522106+00:00"
+}

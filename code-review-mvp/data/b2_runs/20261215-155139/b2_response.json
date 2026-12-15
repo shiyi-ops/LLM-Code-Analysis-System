@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3243,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "ff2a2068-f0bc-4257-9465-dec37db37412",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_GDdNFFDM09yj6hXbWDvR7462",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 的 doPost 方法从 Cookie 中读取用户可控参数，经 URLDecoder 解码与 Base64 编解码（无任何净化效果）后直接拼接到 java.io.File 路径中，构成典型的路径遍历（Path Traversal）漏洞：攻击者可通过 Cookie 值中的 ../ 序列访问 TESTFILES_DIR 之外的任意文件，并通过 exists() 判断结果回显文件是否存在，形成文件存在性探测。此外，doGet 中基于请求 URI 动态设置 Cookie 的 Path 与 Domain，存在 Cookie 作用域被请求内容影响的风险。建议对文件路径做白名单校验或规范化后校验前缀，并避免将用户输入直接用于文件系统路径。\", \"findings\": [{\"severity\": \"high\", \"line\": 60, \"quote\": \"param = java.net.URLDecoder.decode(theCookie.getValue(), \\\"UTF-8\\\");\", \"title\": \"Cookie 值未经校验直接作为文件路径来源\", \"reason\": \"doPost 从请求 Cookie \\\"BenchmarkTest00060\\\" 中取出值并仅做 URL 解码，未做任何白名单、字符过滤或路径规范化校验，该值随后被用作文件路径的一部分，属于不可信输入直接进入文件系统操作。\", \"suggestion\": \"对 Cookie 值进行严格白名单校验（例如仅允许字母数字与固定文件名集合），或改用服务端映射表将标识符映射为固定文件名，禁止将原始输入用于路径拼接。\", \"cwe\": \"CWE-20\"}, {\"severity\": \"high\", \"line\": 75, \"quote\": \"java.io.File fileTarget =\\n                new java.io.File(\\n                        new java.io.File(org.owasp.benchmark.helpers.Utils.TESTFILES_DIR), bar);\", \"title\": \"路径遍历：用户可控参数拼接文件路径\", \"reason\": \"bar 来源于 Cookie 值，第 68-73 行的 Base64 编码再解码只是恒等变换，不提供任何净化；将其作为子路径与 TESTFILES_DIR 拼接后，攻击者可通过包含 ../ 的值逃逸出目标目录，访问或探测服务器上任意可读文件。第 87-91 行还通过 exists() 的结果回显文件是否存在，进一步放大了信息泄露。\", \"suggestion\": \"使用 fileTarget.getCanonicalPath() 与基准目录的规范路径做前缀比较，确认结果仍位于 TESTFILES_DIR 之内；或使用 Path.normalize() 后校验 startsWith 基准目录，并拒绝包含路径分隔符与 .. 的输入。\", \"cwe\": \"CWE-22\"}, {\"severity\": \"medium\", \"line\": 41, \"quote\": \"userCookie.setPath(request.getRequestURI());\\n        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\", \"title\": \"Cookie 的 Path/Domain 由请求内容动态决定\", \"reason\": \"Cookie 的 Path 直接取自 request.getRequestURI()，Domain 取自请求 URL 的主机名，二者均受请求内容影响。若请求经过代理或 Host 头可被伪造，可能导致 Cookie 被设置到非预期的域或路径范围，扩大 Cookie 的暴露面。\", \"suggestion\": \"将 Cookie 的 Path 与 Domain 固定为应用配置的常量值（如应用上下文路径与受信任域名），不要从请求 URI 或请求 URL 中动态推导。\", \"cwe\": \"CWE-15\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321098,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 797,
+          "prompt_tokens": 2080,
+          "total_tokens": 2877,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1568
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2080,
+        "completion_tokens": 797,
+        "total_tokens": 2877
+      },
+      "elapsed_ms": 3243
+    }
+  ],
+  "generated_at": "2026-12-15T07:51:43.091707+00:00"
+}

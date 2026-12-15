@@ -1,0 +1,82 @@
+[
+  {
+    "call": 1,
+    "stage": "initial",
+    "requested_model": "deepseek-chat",
+    "status": "ok",
+    "error": null,
+    "result": {
+      "summary": "本次审查未提供任何静态分析证据（证据条数为 0），因此无可裁决项，也无法基于证据生成代码审查发现。仅从所给源码看，该 Servlet 将请求头值经 URL 解码后写入 Cookie，并已设置 Secure、HttpOnly 标志，输出时使用 ESAPI 的 encodeForHTML 编码；但依据审查规则，不得在缺乏静态分析证据的情况下自行引入缺陷，故 findings 为空数组。",
+      "verdicts": [],
+      "findings": []
+    },
+    "attempts": [
+      {
+        "stage": "initial",
+        "attempt": 1,
+        "ok": true,
+        "error": null,
+        "response_model": "deepseek-flash",
+        "response": {
+          "id": "568e56c3-f69c-4181-9740-06461421efb8",
+          "choices": [
+            {
+              "finish_reason": "tool_calls",
+              "index": 0,
+              "logprobs": null,
+              "message": {
+                "content": "",
+                "refusal": null,
+                "role": "assistant",
+                "annotations": null,
+                "audio": null,
+                "function_call": null,
+                "tool_calls": [
+                  {
+                    "id": "call_00_wVaybqmIUqrTeIK3Sfds0008",
+                    "function": {
+                      "arguments": "{\"summary\": \"本次审查未提供任何静态分析证据（证据条数为 0），因此无可裁决项，也无法基于证据生成代码审查发现。仅从所给源码看，该 Servlet 将请求头值经 URL 解码后写入 Cookie，并已设置 Secure、HttpOnly 标志，输出时使用 ESAPI 的 encodeForHTML 编码；但依据审查规则，不得在缺乏静态分析证据的情况下自行引入缺陷，故 findings 为空数组。\", \"verdicts\": [], \"findings\": []}",
+                      "name": "ReviewResult"
+                    },
+                    "type": "function",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "created": 1797318698,
+          "model": "deepseek-flash",
+          "object": "chat.completion",
+          "moderation": null,
+          "service_tier": null,
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "usage": {
+            "completion_tokens": 160,
+            "prompt_tokens": 2162,
+            "total_tokens": 2322,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": 0,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cache_write_tokens": null,
+              "cached_tokens": 512
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 1650
+          }
+        },
+        "usage": {
+          "prompt_tokens": 2162,
+          "completion_tokens": 160,
+          "total_tokens": 2322
+        },
+        "elapsed_ms": 959
+      }
+    ]
+  }
+]

@@ -1,0 +1,105 @@
+{
+  "run_id": "20261215-155230",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00248.java",
+  "summary": "本次审查对象为 OWASP Benchmark 的弱随机数测试用例 BenchmarkTest00248。整体来看，该 Servlet 的随机数生成使用了 java.security.SecureRandom.getInstance(\"SHA1PRNG\").nextLong()，属于密码学安全随机源，未发现弱随机数问题；Cookie 也设置了 Secure 与 HttpOnly 属性。但代码中存在若干可确认的安全缺陷：第 61 行对请求头名称做了 HTML 转义后赋值给 bar，而 bar 之后从未被使用，属于无效的净化处理（同时说明该参数流向被切断，不构成注入）；第 91、101-108 行将用户可控的请求头名称（经 HTML 转义）与 Cookie 值直接拼接进 HTML 响应，转义仅覆盖 HTML 特殊字符，未覆盖其他上下文，且第 107 行把会话中保存的 rememberMe 密钥回显给客户端，属于敏感信息泄露；第 82-83 行使用 cookie.getValue().equals(session 属性) 进行身份校验，存在空指针风险且比较方式非恒定时间；第 97 行将 Cookie 的 Path 设置为 request.getRequestURI()，该值来自请求，可被攻击者影响，导致 Cookie 作用域被放宽到非预期路径。此外第 111 行使用 System.out.println 输出异常信息，属于不规范的日志处理。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 107,
+      "quote": "                                        + rememberMe.getValue()",
+      "title": "响应中回显 rememberMe 密钥值，造成敏感信息泄露",
+      "reason": "第 101-108 行将 rememberMe.getValue()（即由 SecureRandom 生成的 rememberMeKey，同时也是第 99 行写入会话的认证凭据）直接拼接到返回给客户端的 HTML 中。该值属于会话/认证凭据，回显到响应体后可能被浏览器缓存、代理日志、Referer 或 XSS 等方式获取，从而被用于伪造 Cookie 通过第 81-85 行的校验逻辑。",
+      "suggestion": "不要在响应中输出 Cookie 的值，仅提示“已记住用户”即可；如确需调试信息，应通过服务端日志以脱敏方式记录，并避免记录完整凭据。",
+      "cwe": "CWE-200"
+    },
+    {
+      "severity": "medium",
+      "line": 97,
+      "quote": "                rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet",
+      "title": "Cookie 的 Path 取自请求 URI，作用域可被请求影响",
+      "reason": "setPath 的参数直接来自 request.getRequestURI()，该值由客户端请求行决定，攻击者可通过构造不同的 URI（如包含额外路径段或编码变体）影响 Cookie 的 Path 属性，使 Cookie 被发送到非预期的路径范围，扩大凭据的暴露面；同时该值未做任何校验或规范化。",
+      "suggestion": "使用固定的、服务端可控的路径常量（例如 request.getContextPath() 加固定的 servlet 路径，或硬编码的路径字符串）设置 Cookie 的 Path，不要直接使用客户端提供的 URI。",
+      "cwe": "CWE-15"
+    },
+    {
+      "severity": "medium",
+      "line": 82,
+      "quote": "                        if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "Cookie 值与会话属性比较存在空指针与非常量时间比较问题",
+      "reason": "cookie.getValue() 在 Cookie 值为 null 时会抛出 NullPointerException；request.getSession().getAttribute(cookieName) 在会话中不存在该属性时返回 null，String.equals(null) 返回 false 虽不抛异常，但整体逻辑依赖隐式空值语义。此外使用 String.equals 进行凭据比较不是恒定时间比较，理论上存在时序侧信道风险。",
+      "suggestion": "先对 cookie.getValue() 与 session 属性做显式 null 检查，并使用 java.security.MessageDigest.isEqual 等恒定时间比较方法比较凭据；同时建议对 Cookie 值做长度/格式校验。",
+      "cwe": "CWE-476"
+    },
+    {
+      "severity": "low",
+      "line": 61,
+      "quote": "        String bar = org.springframework.web.util.HtmlUtils.htmlEscape(param);",
+      "title": "对请求头名称做了 HTML 转义但结果未被使用，净化逻辑无效",
+      "reason": "第 43-58 行从请求头名称中取出 param，第 61 行对其做 HtmlUtils.htmlEscape 后赋给 bar，但 bar 在后续代码中从未被引用，属于无效的净化处理。这既说明该参数的实际数据流被切断（因此不构成注入），也表明代码意图与实际行为不一致，容易在后续维护中被误用为“已净化”的输入。",
+      "suggestion": "删除未使用的 bar 变量与无效的转义调用；若确实需要处理该请求头值，应在实际使用点按输出上下文（HTML/URL/SQL 等）选择对应的编码方式，而不是在赋值处做一次性转义。",
+      "cwe": "CWE-116"
+    },
+    {
+      "severity": "low",
+      "line": 91,
+      "quote": "                response.getWriter().println(\"Welcome back: \" + user + \"<br/>\");",
+      "title": "HTML 响应中拼接用户可控数据，转义方式与输出上下文不匹配",
+      "reason": "第 91 行与第 101-108 行将 user（由类名派生，非用户输入）与 Cookie 名称/值拼接进 HTML 响应。其中 cookieName 由类名派生，rememberMeKey 为随机数，均非直接用户输入；但第 61 行对请求头名称仅做了 HtmlUtils.htmlEscape 且结果未使用，说明该处对“用户可控数据进入 HTML”的处理并不完整。当前代码路径下未发现可直接利用的注入，但输出拼接方式缺乏统一的上下文编码。",
+      "suggestion": "统一使用带上下文编码的模板引擎或对输出到 HTML 的所有动态值做 HTML 实体编码；避免手工字符串拼接构造 HTML 响应。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 111,
+      "quote": "            System.out.println(\"Problem executing SecureRandom.nextLong() - TestCase\");",
+      "title": "使用 System.out 输出异常信息，日志处理不规范",
+      "reason": "第 111 行在捕获 NoSuchAlgorithmException 后使用 System.out.println 输出提示信息，未记录异常对象与堆栈，也未使用统一的日志框架，导致生产环境下难以审计与排查，且标准输出可能被重定向到不受控的位置。",
+      "suggestion": "改用 SLF4J/Log4j 等日志框架记录异常（包含异常对象），避免使用 System.out/System.err 直接输出。",
+      "cwe": "CWE-532"
+    }
+  ],
+  "finding_count": 6,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 4,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 5,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 6288,
+  "generated_at": "2026-12-15T07:52:37.200165+00:00"
+}

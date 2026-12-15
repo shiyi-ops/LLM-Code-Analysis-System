@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 
@@ -9,10 +9,13 @@ import type { ReviewTaskSummary } from '@/types/review'
 import { formatDateTime, formatDuration, statusMeta } from '@/utils/format'
 
 const router = useRouter()
+const route = useRoute()
 const loading = ref(false)
 const rows = ref<ReviewTaskSummary[]>([])
 const total = ref(0)
 const query = reactive({ page: 1, pageSize: 10, status: '' })
+const batchId = ref<string>(String(route.query.batch_id || ''))
+const batchIdDraft = ref(batchId.value)
 
 const statusOptions = [
   { label: '全部状态', value: '' },
@@ -29,6 +32,7 @@ async function load(): Promise<void> {
       limit: query.pageSize,
       offset: (query.page - 1) * query.pageSize,
       status: query.status || undefined,
+      batch_id: batchId.value || undefined,
     })
     rows.value = data.items
     total.value = data.total
@@ -42,6 +46,27 @@ async function load(): Promise<void> {
 function handleStatusChange(): void {
   query.page = 1
   void load()
+}
+
+function applyBatchFilter(): void {
+  const next = batchIdDraft.value.trim()
+  batchId.value = next
+  query.page = 1
+  void router.replace({
+    name: 'history',
+    query: next ? { batch_id: next } : {},
+  })
+  void load()
+}
+
+function clearBatchFilter(): void {
+  batchIdDraft.value = ''
+  applyBatchFilter()
+}
+
+function filterByBatch(value: string): void {
+  batchIdDraft.value = value
+  applyBatchFilter()
 }
 
 function handlePageChange(page: number): void {
@@ -58,6 +83,16 @@ function handleSizeChange(size: number): void {
 function openReview(row: ReviewTaskSummary): void {
   void router.push({ name: 'review-detail', params: { id: row.id } })
 }
+
+watch(
+  () => route.query.batch_id,
+  (value) => {
+    batchId.value = String(value || '')
+    batchIdDraft.value = batchId.value
+    query.page = 1
+    void load()
+  },
+)
 
 onMounted(() => {
   void load()
@@ -85,12 +120,37 @@ onMounted(() => {
               :value="option.value"
             />
           </el-select>
+          <el-input
+            v-model="batchIdDraft"
+            placeholder="按批次 ID 筛选"
+            clearable
+            style="width: 240px"
+            @keyup.enter="applyBatchFilter"
+            @clear="clearBatchFilter"
+          />
+          <el-button @click="applyBatchFilter">筛选批次</el-button>
+          <el-button v-if="batchId" link type="primary" @click="clearBatchFilter">
+            清除批次
+          </el-button>
           <span style="color: var(--muted); font-size: 12px">共 {{ total }} 条任务</span>
         </div>
         <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
       </div>
 
       <el-table v-loading="loading" :data="rows" stripe style="width: 100%">
+        <el-table-column label="批次" width="130" show-overflow-tooltip>
+          <template #default="{ row }">
+            <el-link
+              v-if="row.batch_id"
+              type="primary"
+              :underline="false"
+              @click="filterByBatch(row.batch_id)"
+            >
+              {{ row.batch_id.slice(0, 8) }}…
+            </el-link>
+            <span v-else>—</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="filename" label="文件名" min-width="200" show-overflow-tooltip />
         <el-table-column label="状态" width="110">
           <template #default="{ row }">

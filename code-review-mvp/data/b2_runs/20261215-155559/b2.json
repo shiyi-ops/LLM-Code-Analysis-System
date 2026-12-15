@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155559",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01150.java",
+  "summary": "该 Servlet 从请求头 BenchmarkTest01150 读取参数并 URL 解码后，经内部类 Test 中转（仅做列表增删，未做任何净化）得到 bar，随后用 DES 加密该值并把密文写入固定文件 passwordFile.txt。审查确认三类问题：(1) 使用已被弃用且强度不足的 DES 算法（56 位有效密钥），属于弱加密算法；(2) 加密密钥由 KeyGenerator 在每次请求时随机生成且未持久化，导致写入文件的密文无法被解密，属于密钥管理缺陷；(3) 异常处理中把 e.printStackTrace(response.getWriter()) 直接输出到 HTTP 响应，向客户端泄露堆栈与内部实现细节。此外，IV 由 SecureRandom.generateSeed 生成、输出经 ESAPI encodeForHTML 编码、文件路径为常量，未发现注入类问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 66,
+      "quote": "javax.crypto.Cipher c = javax.crypto.Cipher.getInstance(\"DES/CBC/PKCS5Padding\");",
+      "title": "使用已弃用的弱加密算法 DES",
+      "reason": "第 66 行显式指定 DES/CBC/PKCS5Padding，第 69 行同样使用 KeyGenerator.getInstance(\"DES\")。DES 有效密钥长度仅 56 位，已被证明可在可接受时间内暴力破解，且 NIST 与业界规范均已弃用；同时 CBC 模式在缺少完整性校验（无 MAC/AEAD）的情况下易受填充预言攻击。该处加密的是从请求头取得的用户可控数据（bar），属于对敏感数据的弱保护。",
+      "suggestion": "改用 AES-GCM（如 Cipher.getInstance(\"AES/GCM/NoPadding\")，配合 12 字节随机 IV 与 128 位认证标签），密钥长度至少 128 位（推荐 256 位）；若需兼容旧数据，应制定迁移方案并停止新数据使用 DES。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "medium",
+      "line": 69,
+      "quote": "javax.crypto.SecretKey key = javax.crypto.KeyGenerator.getInstance(\"DES\").generateKey();",
+      "title": "每次请求临时生成密钥且未持久化，密钥管理不当",
+      "reason": "第 69 行在每次请求处理中调用 KeyGenerator.generateKey() 生成一次性密钥，该密钥既未保存也未与第 91-101 行写入 passwordFile.txt 的密文一同存储。结果是写入文件的密文永远无法被解密，加密形同无效；同时密钥生命周期完全不受控，缺乏密钥存储、轮换与访问控制机制。",
+      "suggestion": "将密钥从受保护的密钥库（如 KeyStore、KMS 或环境注入的密钥材料）中加载并复用，避免在请求路径中临时生成；为密钥定义明确的存储、轮换与访问控制策略，并确保解密方能够获取对应密钥。",
+      "cwe": "CWE-320"
+    },
+    {
+      "severity": "medium",
+      "line": 121,
+      "quote": "e.printStackTrace(response.getWriter());",
+      "title": "异常堆栈直接输出到 HTTP 响应",
+      "reason": "第 121 行将异常堆栈直接打印到 response.getWriter()，会把类名、方法名、内部路径与调用栈等实现细节暴露给客户端，为攻击者提供侦察信息；同时第 118-120 行也向响应输出了具体的加密实现细节。",
+      "suggestion": "改为在服务端日志中记录异常（如使用日志框架记录完整堆栈），向客户端仅返回通用错误信息与错误标识；不要将 printStackTrace 的输出写入 HTTP 响应。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3552,
+  "generated_at": "2026-12-15T07:56:03.263220+00:00"
+}

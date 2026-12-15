@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155906",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01919.java",
+  "summary": "该 Servlet 将 HTTP 请求头 Referer 的值经 URLDecoder 解码后，通过 doSomething 原样返回，最终作为格式字符串传入 response.getWriter().printf(...)，构成典型的反射型跨站脚本（XSS）漏洞：攻击者可控的请求头内容未经任何 HTML 编码即写入响应体。此外，代码显式将 X-XSS-Protection 响应头设置为 0，主动关闭了浏览器的 XSS 过滤保护，进一步放大了风险。建议对输出内容进行上下文相关的 HTML 编码，并移除禁用 XSS 防护的响应头。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 55,
+      "quote": "response.getWriter().printf(java.util.Locale.US, bar, obj);",
+      "title": "请求头内容未经编码直接作为格式字符串写入响应，导致反射型 XSS",
+      "reason": "第 44-46 行从 request.getHeader(\"Referer\") 读取攻击者可控的输入，第 49 行仅做 URL 解码，第 51 行经 doSomething 原样返回（第 65 行 bar = param），最终在第 55 行被当作 printf 的格式字符串直接输出到 HTTP 响应体。整个链路没有任何 HTML/JS 上下文编码或白名单校验，攻击者可通过构造 Referer 头注入 <script> 等标签，在受害者浏览器中执行任意脚本。",
+      "suggestion": "在输出前对 bar 进行 HTML 实体编码（如使用 OWASP Java Encoder 的 Encode.forHtml），或改用固定格式字符串并仅将用户数据作为参数传入（例如 writer.printf(Locale.US, \"%s\", bar)），避免用户输入被解析为格式串；同时不要依赖请求头作为可信来源。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 53,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤保护",
+      "reason": "该行将 X-XSS-Protection 响应头设置为 0，明确指示浏览器禁用内置的 XSS 过滤器，使第 55 行存在的反射型 XSS 缺陷更容易被利用，属于削弱纵深防御的不安全配置。",
+      "suggestion": "删除该响应头设置，或改为设置 X-XSS-Protection: 1; mode=block，并配合 Content-Security-Policy 等安全响应头；根本修复仍应是对输出进行正确编码。",
+      "cwe": "CWE-16"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2671,
+  "generated_at": "2026-12-15T07:59:10.896754+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "run_id": "20261215-155331",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00412.java",
+  "summary": "该 Servlet 存在命令注入风险。虽然代码通过 List 的 remove/get 操作试图\"净化\"参数（第 46-56 行），但 valuesList 在 remove(0) 之后索引 1 指向的正是用户可控的 param（列表变为 [param, \"moresafe\"]，get(1) 实际取到 \"moresafe\" 之外的 param 位置需注意：remove(0) 后列表为 [param, \"moresafe\"]，get(1) 得到 \"moresafe\"，因此 bar 实际为常量 \"moresafe\"）。经逐行核对，第 53 行 remove(0) 移除 \"safe\" 后，列表元素为 [param, \"moresafe\"]，第 55 行 get(1) 取到的是 \"moresafe\"，即 bar 为硬编码常量，用户输入 param 未被传入 Runtime.exec。因此本文件在当前实现下不构成可利用的命令注入，未发现可确认的安全缺陷。",
+  "findings": [],
+  "finding_count": 0,
+  "hallucination_checks": [],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": null,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 1400,
+  "generated_at": "2026-12-15T07:53:33.914113+00:00"
+}

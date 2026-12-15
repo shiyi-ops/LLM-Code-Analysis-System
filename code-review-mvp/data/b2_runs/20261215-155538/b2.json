@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155538",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01070.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-02/BenchmarkTest01070）。审查发现：rememberMe 令牌由 SecureRandom.getInstance(\"SHA1PRNG\") 生成，但 SHA1PRNG 属于可预测的弱伪随机算法，且未显式设置种子，存在令牌可预测风险（CWE-330/CWE-338）；此外，第 78-79 行将 Cookie 值与 Session 属性直接 equals 比较，若 Session 中该属性为 null 会抛出 NullPointerException，且比较未使用常量时间，存在时序侧信道隐患（CWE-208）。其余部分（Base64 编解码、字符串拼接、反射工厂调用）未发现可直接确认的安全缺陷；param 经 URLDecoder 解码后仅在内层 Test 类中做字符串变换，未流入危险 sink。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 54,
+      "quote": "java.util.Random numGen = java.security.SecureRandom.getInstance(\"SHA1PRNG\");",
+      "title": "使用 SHA1PRNG 弱伪随机算法生成 rememberMe 令牌",
+      "reason": "第 54 行通过 SecureRandom.getInstance(\"SHA1PRNG\") 获取随机数生成器，随后在第 57-61 行生成 40 字节并 Base64 编码作为 rememberMe Cookie 的值。SHA1PRNG 是基于 SHA-1 的确定性伪随机算法，在未显式调用 setSeed 的情况下其内部状态可被推断，输出序列可预测，不适合用于会话/记住我令牌等安全敏感场景；同时该调用未指定强算法（如 DRBG）也未显式注入高熵种子。",
+      "suggestion": "改用 new SecureRandom()（由 JVM 选择平台默认强算法）或 SecureRandom.getInstanceStrong()，并确保在生成令牌前已由系统熵源完成种子初始化；令牌长度建议不低于 128 位熵，并考虑使用 java.util.UUID.randomUUID() 之外的密码学安全随机源。",
+      "cwe": "CWE-330"
+    },
+    {
+      "severity": "low",
+      "line": 78,
+      "quote": "if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "Cookie 值与 Session 属性比较存在空指针与时序侧信道风险",
+      "reason": "第 78-79 行将客户端可控的 cookie.getValue() 与 request.getSession().getAttribute(cookieName) 的返回值直接调用 equals 比较。当 Session 中尚未设置该属性（例如首次访问或会话过期）时 getAttribute 返回 null，equals(null) 虽返回 false 不会抛异常，但若 cookie.getValue() 为 null 则会抛出 NullPointerException；更重要的是该比较为短路式字符串比较，非恒定时间，理论上可被用于时序侧信道推断令牌内容。",
+      "suggestion": "先对 Session 属性做 null 判断，并使用 java.security.MessageDigest.isEqual 等恒定时间比较方法比较令牌字节；同时避免将客户端可控值直接作为 equals 的接收者。",
+      "cwe": "CWE-208"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3078,
+  "generated_at": "2026-12-15T07:55:42.129076+00:00"
+}

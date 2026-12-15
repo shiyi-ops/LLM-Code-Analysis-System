@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155333-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00435.java",
+  "summary": "该 Servlet 将 HTTP 请求参数 BenchmarkTest00435 直接取出，经 HashMap 中转后仍原样拼接到 SQL 语句中，并通过 Statement.addBatch/executeBatch 执行，构成典型的 SQL 注入（CWE-89）。代码中不存在任何输入校验、白名单过滤或参数化查询，攻击者可通过单引号闭合 PASSWORD 字面量并注入任意 SQL。此外，异常处理分支在 hideSQLErrors 为 false 时把 SQLException 包装为 ServletException 抛出，可能向客户端暴露数据库错误细节。建议改用 PreparedStatement 参数化查询，并对异常信息做统一脱敏处理。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 53,
+      "quote": "        String sql = \"SELECT * from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 注入：请求参数直接拼接进 SQL 语句",
+      "reason": "第 43 行从 request.getParameter(\"BenchmarkTest00435\") 获取用户可控输入，第 47-51 行仅通过 HashMap 做了一次存取（bar = (String) map86691.get(\"keyB-86691\")），并未做任何净化或校验，第 53 行仍以字符串拼接方式把 bar 嵌入 SQL 的 PASSWORD 字面量中。攻击者提交形如 ' OR '1'='1 的值即可改变查询语义，读取或篡改数据库数据。",
+      "suggestion": "使用 PreparedStatement 与占位符参数化查询，例如：String sql = \"SELECT * from USERS where USERNAME=? and PASSWORD=?\"; PreparedStatement ps = conn.prepareStatement(sql); ps.setString(1, \"foo\"); ps.setString(2, bar); 禁止将用户输入拼接进 SQL 文本；如确需动态拼接，应使用严格白名单校验。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "high",
+      "line": 58,
+      "quote": "            statement.addBatch(sql);\n            int[] counts = statement.executeBatch();",
+      "title": "批量执行拼接后的 SQL 语句",
+      "reason": "第 56-59 行通过 DatabaseHelper.getSqlStatement() 获取 Statement 后，将第 53 行拼接得到的 sql 直接 addBatch 并 executeBatch 执行，使上述注入点真正落地为可执行的恶意 SQL，扩大了注入影响面（批量执行可一次提交多条语句）。",
+      "suggestion": "改用 PreparedStatement 的 addBatch()/executeBatch() 配合 setString 绑定参数，避免把外部输入作为 SQL 文本的一部分提交执行。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "low",
+      "line": 64,
+      "quote": "            } else throw new ServletException(e);",
+      "title": "数据库异常信息可能泄露给客户端",
+      "reason": "第 61-64 行捕获 SQLException 后，当 DatabaseHelper.hideSQLErrors 为 false 时直接把异常包装为 ServletException 抛出，容器默认错误页可能将 SQL 语句、表结构等数据库细节返回给攻击者，为 SQL 注入的进一步利用提供信息。",
+      "suggestion": "统一在服务端记录详细异常日志，向客户端返回通用错误提示，不将底层 SQLException 及其消息直接暴露；同时确保 hideSQLErrors 在生产环境为 true。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3099,
+  "generated_at": "2026-12-15T07:53:37.711116+00:00"
+}

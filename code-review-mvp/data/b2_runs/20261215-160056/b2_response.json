@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3205,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "ce6785a1-b698-4965-a28d-55ba14dfa274",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_azbXAGXZ81xV6OPpLt0G8253",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从请求参数 BenchmarkTest02403 读取用户输入，经 doSomething 中的一串字符串变换（StringBuilder、HashMap、substring、Base64 编解码、split、工厂反射调用）后，直接作为 printf 的格式字符串写入响应体，且第 50 行显式关闭了浏览器 XSS 过滤器。用户可控数据未经任何 HTML 编码即进入 HTTP 响应，构成反射型跨站脚本（XSS）。此外，将不可信输入用作 printf 格式串还存在格式字符串注入风险（可触发异常或信息泄露）。\", \"findings\": [{\"severity\": \"high\", \"line\": 52, \"quote\": \"response.getWriter().printf(java.util.Locale.US, bar, obj);\", \"title\": \"用户可控输入未编码直接写入响应，导致反射型 XSS\", \"reason\": \"第 45 行从请求参数 BenchmarkTest02403 取得 param，经第 48 行 doSomething 的字符串变换链（StringBuilder 追加/替换、HashMap 存取、substring、Base64 编解码、split、ThingFactory 反射调用）后得到 bar，第 52 行直接通过 response.getWriter().printf 输出到 text/html 响应体。整条链路没有任何 HTML/属性编码或白名单校验，攻击者只需在参数中提交 <script> 等载荷即可在受害者浏览器中执行脚本；第 50 行还主动设置 X-XSS-Protection: 0，进一步关闭了浏览器的 XSS 过滤保护。\", \"suggestion\": \"在输出前对 bar 进行上下文相关的输出编码（如 OWASP Java Encoder 的 Encode.forHtml / forHtmlAttribute），或使用模板引擎的自动转义；同时移除第 50 行关闭 X-XSS-Protection 的响应头，并考虑设置 Content-Security-Policy。\", \"cwe\": \"CWE-79\"}, {\"severity\": \"medium\", \"line\": 52, \"quote\": \"response.getWriter().printf(java.util.Locale.US, bar, obj);\", \"title\": \"不可信输入被用作 printf 格式字符串\", \"reason\": \"printf 的第一个可变参数是格式字符串，此处直接传入由请求参数派生的 bar。若 bar 中含有 %s、%n、%d 等格式说明符，将改变格式化行为：参数不足时抛出 MissingFormatArgumentException 导致 500 错误，%n 可注入换行，且格式串内容会被回显，属于格式字符串注入。\", \"suggestion\": \"将格式字符串固定为常量，把用户数据作为参数传入，例如 response.getWriter().printf(Locale.US, \\\"%s\\\", bar)；或直接使用 response.getWriter().print(encodedBar)。\", \"cwe\": \"CWE-134\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321655,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 653,
+          "prompt_tokens": 2093,
+          "total_tokens": 2746,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1581
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2093,
+        "completion_tokens": 653,
+        "total_tokens": 2746
+      },
+      "elapsed_ms": 3204
+    }
+  ],
+  "generated_at": "2026-12-15T08:00:59.871202+00:00"
+}

@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155656",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01443.java",
+  "summary": "该 Servlet（/cmdi-01/BenchmarkTest01443）从请求参数名中提取用户可控字符串，经内部类 Test.doSomething 处理后拼接到系统命令字符串，并直接交给 Runtime.exec 执行，构成典型的 OS 命令注入。虽然 doSomething 中的三元表达式在算术上恒为真、实际返回常量 \"This_should_always_happen\"，但该常量分支属于逻辑巧合而非安全控制，一旦条件被修改或参数来源变化，注入路径立即生效；同时代码在 Windows 分支才初始化 cmd，非 Windows 环境下 cmd 为空串，命令构造逻辑本身也不健壮。此外异常信息虽经 ESAPI 编码输出，但命令执行本身缺少任何白名单校验或参数化处理。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 72,
+      "quote": "Process p = r.exec(cmd + bar, argsEnv);",
+      "title": "用户可控数据拼接进系统命令导致 OS 命令注入",
+      "reason": "bar 来源于第 45-58 行遍历 request.getParameterNames() 得到的参数名（param），经第 60 行 Test.doSomething 返回后，在第 72 行以字符串拼接方式与 cmd 一起传入 Runtime.exec。参数名完全由请求方控制，未做任何白名单、转义或参数化处理，攻击者可通过构造恶意参数名（如包含 &、|、; 等命令分隔符）注入任意系统命令。虽然第 92 行的三元表达式 (7*18)+num > 200 恒为真、当前实际返回常量，但这是算术巧合而非安全校验，属于不可依赖的脆弱防护。",
+      "suggestion": "不要将用户输入拼接进命令字符串。改为使用 ProcessBuilder 并以参数数组形式传递命令与参数（避免 shell 解析），同时对可接受的参数值实施严格白名单校验（例如仅允许固定枚举值或匹配 ^[A-Za-z0-9_-]+$ 的字符集），拒绝任何包含命令分隔符或元字符的输入。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "medium",
+      "line": 92,
+      "quote": "bar = (7 * 18) + num > 200 ? \"This_should_always_happen\" : param;",
+      "title": "以恒真算术条件掩盖污点数据流，防护不可靠",
+      "reason": "该三元表达式依赖 (7*18)+106 > 200 恒成立来丢弃 param，属于逻辑巧合式的“伪净化”。它并未对 param 做任何校验或编码，只是恰好不返回它；一旦常量或条件被修改（例如 num 变化、条件反转），用户可控的 param 就会直接流入第 72 行的命令执行点。这种写法会误导代码审查与静态分析工具，掩盖真实的注入风险。",
+      "suggestion": "移除依赖恒真条件的伪净化逻辑，改为显式、可验证的输入校验：对 param 做白名单匹配或使用安全常量替代，并在方法入口处对不可信输入进行统一校验与拒绝策略，使安全属性不依赖于算术巧合。",
+      "cwe": "CWE-20"
+    },
+    {
+      "severity": "low",
+      "line": 64,
+      "quote": "if (osName.indexOf(\"Windows\") != -1) {\n            cmd = org.owasp.benchmark.helpers.Utils.getOSCommandString(\"echo\");\n        }",
+      "title": "命令前缀仅在 Windows 分支初始化，非 Windows 环境 cmd 为空",
+      "reason": "cmd 初始化为空字符串，仅当 os.name 包含 \"Windows\" 时才被赋值。在非 Windows 环境下 cmd 保持为空，第 72 行实际执行的是 bar 本身，命令语义完全由用户可控数据决定，进一步放大了注入影响面，也使行为在不同平台上不可预期。",
+      "suggestion": "为所有平台分支都显式构造固定的命令前缀（例如使用 ProcessBuilder 指定可执行文件绝对路径与固定参数），并在 cmd 为空时直接拒绝执行，避免出现“命令完全由输入决定”的退化路径。",
+      "cwe": "CWE-78"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4338,
+  "generated_at": "2026-12-15T07:57:01.850528+00:00"
+}

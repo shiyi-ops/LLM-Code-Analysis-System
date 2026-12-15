@@ -1,0 +1,129 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.tainted-ldapi-from-http-request",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01501.java",
+      "start": {
+        "line": 63,
+        "col": 21,
+        "offset": 2802
+      },
+      "end": {
+        "line": 63,
+        "col": 49,
+        "offset": 2830
+      },
+      "extra": {
+        "message": "Detected input from a HTTPServletRequest going into an LDAP query. This could lead to LDAP injection if the input is not properly sanitized, which could result in attackers modifying objects in the LDAP tree structure. Ensure data passed to an LDAP query is not controllable or properly sanitize the data.",
+        "metadata": {
+          "cwe": [
+            "CWE-90: Improper Neutralization of Special Elements used in an LDAP Query ('LDAP Injection')"
+          ],
+          "owasp": [
+            "A01:2017 - Injection",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://sensei.securecodewarrior.com/recipes/scw%3Ajava%3ALDAP-injection"
+          ],
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "impact": "MEDIUM",
+          "likelihood": "MEDIUM",
+          "confidence": "MEDIUM"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01501.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.1676640510559082,
+    "profiling_times": {
+      "config_time": 3.166996955871582,
+      "core_time": 0.550260066986084,
+      "ignores_time": 0.0,
+      "total_time": 3.736300230026245
+    },
+    "parsing_time": {
+      "total_time": 0.014376640319824219,
+      "per_file_time": {
+        "mean": 0.0010269028799874441,
+        "std_dev": 1.3708883824044594e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.06258535385131836,
+      "per_file_time": {
+        "mean": 0.03129267692565918,
+        "std_dev": 0.0009175784443868906
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.020000219345092773,
+      "per_file_and_rule_time": {
+        "mean": 0.0014285870960780553,
+        "std_dev": 2.6722656998595555e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.022204160690307617,
+      "per_def_and_rule_time": {
+        "mean": 0.0005286704926263718,
+        "std_dev": 4.2790937897310365e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.11965811965811966,
+      "rules_matched_ratio": 0.11965811965811966
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 218842560
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

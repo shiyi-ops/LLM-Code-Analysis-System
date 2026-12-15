@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155348",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00541.java",
+  "summary": "该 Servlet 从请求参数名中提取用户可控字符串 param，经 Base64 编码再解码（无任何净化作用）得到 bar，随后在第 71 行将 bar 作为格式字符串传入 response.getWriter().format(...)，直接写入 HTTP 响应体，构成反射型跨站脚本（XSS）。此外第 69 行显式关闭了浏览器端的 X-XSS-Protection 防护，进一步放大了风险。第 71 行还存在格式化字符串误用问题：用户输入被当作格式串而非参数，既可能抛出异常，也说明输出未做任何转义。建议对输出做 HTML 实体编码，并移除关闭 XSS 防护的响应头。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 71,
+      "quote": "response.getWriter().format(java.util.Locale.US, bar, obj);",
+      "title": "用户可控数据未编码直接写入响应导致反射型 XSS",
+      "reason": "bar 来源于 request.getParameterNames() 返回的参数名（第 45-58 行），属于完全由攻击者控制的输入；第 62-66 行的 Base64 编码后再解码只是恒等变换，不提供任何净化或转义。第 71 行把 bar 直接作为格式字符串交给 response.getWriter().format(...) 输出到 text/html 响应体，攻击者可通过构造参数名注入 <script> 等标签，在受害者浏览器中执行脚本。",
+      "suggestion": "在输出前对 bar 进行上下文相关的 HTML 实体编码（如使用 OWASP Java Encoder 的 Encode.forHtml），或改用模板引擎的自动转义；同时不要把用户输入当作格式字符串，应写成 format(Locale.US, \"%s\", bar) 之类的固定格式串。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 69,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤器",
+      "reason": "该响应头将 X-XSS-Protection 置为 0，主动禁用了浏览器内置的反射型 XSS 过滤机制，使第 71 行的未编码输出更容易被利用，属于削弱纵深防御的危险配置。",
+      "suggestion": "删除该响应头设置，或改为设置 X-XSS-Protection: 1; mode=block，并配合 Content-Security-Policy 等安全响应头；根本修复仍是对输出进行编码。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 71,
+      "quote": "response.getWriter().format(java.util.Locale.US, bar, obj);",
+      "title": "格式化字符串误用（用户输入作为格式串）",
+      "reason": "format 的第一个参数应为固定格式字符串，此处却传入用户可控的 bar。若 bar 中含有 % 等格式说明符，会引发 IllegalFormatException 或产生非预期输出，属于格式化字符串误用，也反映出该输出路径未做任何输入校验。",
+      "suggestion": "使用固定格式串，例如 response.getWriter().format(java.util.Locale.US, \"%s\", bar)，并对 bar 做 HTML 编码后再输出。",
+      "cwe": "CWE-134"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3075,
+  "generated_at": "2026-12-15T07:53:52.051471+00:00"
+}

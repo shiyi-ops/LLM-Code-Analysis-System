@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155324-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00390.java",
+  "summary": "该 Servlet 将 HTTP 请求参数 BenchmarkTest00390 直接写入响应体（response.getWriter().println(bar)），中间仅经过 Base64 编码再解码的往返变换，未做任何 HTML 输出编码或过滤，构成反射型跨站脚本（XSS）。此外第 55 行显式将 X-XSS-Protection 响应头设置为 0，主动关闭了浏览器的 XSS 过滤保护，进一步放大了风险。建议对输出到 HTML 上下文的数据进行严格编码（如 OWASP Java Encoder 的 forHtml），并移除禁用 XSS 防护的响应头。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 56,
+      "quote": "response.getWriter().println(bar);",
+      "title": "未编码的请求参数直接写入 HTTP 响应导致反射型 XSS",
+      "reason": "第 43 行通过 request.getParameter(\"BenchmarkTest00390\") 获取用户可控输入，第 48-52 行仅对参数做了 Base64 编码后再解码的往返变换（encodeBase64 后立即 decodeBase64），该变换不改变内容语义，攻击者提交的 HTML/JavaScript 片段（如 <script>alert(1)</script>）会原样还原到 bar 中；第 56 行将 bar 直接 println 到 text/html 响应体，未做任何 HTML 实体编码或白名单过滤，浏览器会将其作为标记解析执行，形成反射型跨站脚本漏洞。",
+      "suggestion": "在输出前对不可信数据进行与上下文匹配的编码，例如使用 OWASP Java Encoder 的 Encode.forHtml(bar) 后再写入响应；或对输入做严格白名单校验。不要依赖 Base64 编解码往返作为安全措施。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 55,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤保护",
+      "reason": "第 55 行将 X-XSS-Protection 响应头设置为 0，明确指示浏览器禁用内置的反射型 XSS 过滤器，属于主动削弱客户端防护的配置，与第 56 行未编码输出叠加后显著提高了 XSS 被成功利用的可能性。",
+      "suggestion": "删除该响应头设置；如需显式声明，应使用 X-XSS-Protection: 1; mode=block，并配合 Content-Security-Policy 等响应头，同时从根本上对输出进行编码。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2515,
+  "generated_at": "2026-12-15T07:53:27.696917+00:00"
+}

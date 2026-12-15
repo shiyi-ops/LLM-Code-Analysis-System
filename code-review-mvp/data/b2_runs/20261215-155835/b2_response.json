@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3805,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "98441cc8-81b9-491e-aa23-6c5c42fd79f1",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_38ZMH8BVdRVXdcqN7Mw71193",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 的 doPost 从 Cookie 读取参数并经过 doSomething 的多重变换后，直接用于 DES 加密。主要问题集中在密码学实现：使用 DES 弱算法与 ECB 模式（CWE-327）、密钥由 KeyGenerator 随机生成且未持久化导致无法解密（CWE-321/CWE-320 相关），以及异常时把堆栈直接输出到响应（CWE-209）。此外 Cookie 的 Path/Domain 由请求 URI 与 Host 动态设置，存在 Cookie 作用域被请求内容影响的风险（CWE-614 相关）。未发现 SQL 注入、命令注入、路径穿越等直接可利用的注入类缺陷。\", \"findings\": [{\"severity\": \"high\", \"line\": 72, \"quote\": \"String algorithm = benchmarkprops.getProperty(\\\"cryptoAlg1\\\", \\\"DESede/ECB/PKCS5Padding\\\");\", \"title\": \"使用弱加密算法与 ECB 模式\", \"reason\": \"加密算法从配置读取，默认值为 DESede/ECB/PKCS5Padding，属于已不推荐的 3DES 且使用 ECB 分组模式。ECB 对相同明文块产生相同密文块，会泄露明文结构；3DES 密钥有效强度不足且已被 NIST 弃用。第 76 行还使用 KeyGenerator.getInstance(\\\"DES\\\") 生成单 DES 密钥，进一步削弱强度。\", \"suggestion\": \"改用 AES/GCM/NoPadding 等带认证的现代算法，使用 128 位以上随机密钥与随机 IV，禁止使用 ECB 模式；若必须兼容旧数据，应通过配置显式指定强算法而非以弱算法作为默认值。\", \"cwe\": \"CWE-327\"}, {\"severity\": \"medium\", \"line\": 76, \"quote\": \"javax.crypto.SecretKey key = javax.crypto.KeyGenerator.getInstance(\\\"DES\\\").generateKey();\", \"title\": \"每次请求临时生成密钥，加密结果不可解密\", \"reason\": \"密钥在每次请求中由 KeyGenerator 现场生成，既未持久化也未与密文一起保存，导致写入 passwordFile.txt 的密文无法被任何后续流程解密，属于无效的加密设计；同时 DES 密钥长度仅 56 位有效强度，易被暴力破解。\", \"suggestion\": \"使用 KeyStore 或受保护的密钥管理服务保存长期密钥，密钥长度至少 128 位（AES）；如需每次生成，应使用 AES 并安全保存密钥与 IV。\", \"cwe\": \"CWE-321\"}, {\"severity\": \"medium\", \"line\": 125, \"quote\": \"e.printStackTrace(response.getWriter());\", \"title\": \"异常堆栈直接输出到 HTTP 响应\", \"reason\": \"捕获密码学异常后调用 e.printStackTrace(response.getWriter())，将完整堆栈信息（类名、方法名、内部实现细节）返回给客户端，可被用于信息收集与后续攻击面探测。\", \"suggestion\": \"仅在服务端日志中记录异常堆栈，向客户端返回通用错误提示，不暴露异常类型与堆栈细节。\", \"cwe\": \"CWE-209\"}, {\"severity\": \"low\", \"line\": 41, \"quote\": \"userCookie.setPath(request.getRequestURI());\\n        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\", \"title\": \"Cookie 作用域由请求内容动态决定\", \"reason\": \"Cookie 的 Path 直接取自 request.getRequestURI()，Domain 取自请求 URL 的 Host，作用域受客户端可控的请求内容影响，可能导致 Cookie 被发送到非预期的路径或域，扩大泄露面。\", \"suggestion\": \"将 Cookie 的 Path 与 Domain 固定为应用自身的常量值（如 \\\"/\\\" 与配置的域名），不要从请求中派生。\", \"cwe\": \"CWE-614\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321516,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 897,
+          "prompt_tokens": 3027,
+          "total_tokens": 3924,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 2515
+        }
+      },
+      "usage": {
+        "prompt_tokens": 3027,
+        "completion_tokens": 897,
+        "total_tokens": 3924
+      },
+      "elapsed_ms": 3805
+    }
+  ],
+  "generated_at": "2026-12-15T07:58:41.058203+00:00"
+}

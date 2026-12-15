@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155807",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01714.java",
+  "summary": "本次审查针对 BenchmarkTest01714.java（一个 SQL 注入测试用例 Servlet）。源码中确实存在一处可确认的 SQL 注入风险：第 72 行将外部可控字符串 bar 直接拼接进 \"{call ...}\" 存储过程调用语句，并在第 78 行通过 connection.prepareCall(sql, ...) 执行，未使用参数占位符绑定。需要说明的是，第 101 行的三元表达式条件 (7 * 18) + num > 200 恒为真（126 + 106 = 232 > 200），因此 bar 实际被赋值为常量 \"This_should_always_happen\"，param 不会流入 SQL 语句，当前代码路径下该注入点不可被外部输入触发；但该\"净化\"依赖一个恒真条件，属于脆弱的伪净化，一旦条件或常量被修改即恢复为真实注入。其余部分（queryString 解析、URLDecoder 解码、异常处理）未发现可直接确认的安全缺陷。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 72,
+      "quote": "        String sql = \"{call \" + bar + \"}\";",
+      "title": "SQL 语句通过字符串拼接构造，存在 SQL 注入风险",
+      "reason": "第 72 行把变量 bar 直接拼接进存储过程调用语句 \"{call \" + bar + \"}\"，随后第 78 行 connection.prepareCall(sql, ...) 与第 82 行 statement.executeQuery() 直接执行该语句，全程未使用 ? 占位符与参数绑定。bar 来源于第 70 行 new Test().doSomething(request, param)，而 param 来自第 43 行 request.getQueryString() 的原始查询串解析与第 68 行 URLDecoder.decode，属于外部可控输入。虽然第 101 行的三元条件 (7 * 18) + num > 200 恒为真（126 + 106 = 232 > 200），使 bar 当前被赋值为常量 \"This_should_always_happen\"，从而在现有代码路径下阻断了 param 的流入，但该防护依赖一个恒真表达式，属于脆弱的伪净化：一旦条件、常量或 num 的取值被修改，外部输入即可直接进入 SQL 语句，形成真实的 SQL 注入。",
+      "suggestion": "不要拼接 SQL 文本。改为使用参数化调用，例如 connection.prepareCall(\"{call ?}\") 或按存储过程实际签名使用固定占位符（如 \"{call procName(?)} \"），再通过 CallableStatement.setString/setInt 等方法绑定 bar 的值；同时对 bar 做白名单校验（例如仅允许符合存储过程名/参数格式的字符集与长度），避免将用户输入用于构造 SQL 结构部分。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "low",
+      "line": 101,
+      "quote": "            bar = (7 * 18) + num > 200 ? \"This_should_always_happen\" : param;",
+      "title": "依赖恒真条件实现的伪净化，掩盖了真实数据流",
+      "reason": "第 99 行 num = 106，第 101 行条件 (7 * 18) + num > 200 恒为真（232 > 200），因此 bar 永远取常量分支，param 分支为不可达代码。这种写法使外部输入在静态上看似被\"净化\"，实际上并未对输入做任何校验或编码，只是让危险数据流暂时不可达；它会给代码审查与自动化分析造成误导，并在条件被改动时立即暴露第 72 行的 SQL 拼接注入。",
+      "suggestion": "移除这种依赖恒真条件的伪净化写法，改为显式、可验证的输入校验（白名单正则、长度限制、类型转换）或直接使用参数化查询；若确实需要固定值，应直接赋常量并删除不可达分支，使数据流清晰可审计。",
+      "cwe": "CWE-89"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3995,
+  "generated_at": "2026-12-15T07:58:13.298740+00:00"
+}

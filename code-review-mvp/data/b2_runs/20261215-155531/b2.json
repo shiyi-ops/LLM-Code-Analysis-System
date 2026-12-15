@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155531",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01020.java",
+  "summary": "该 Servlet 从请求头 BenchmarkTest01020 读取参数（经 URLDecoder 解码）后，直接用于 DES 加密并把密文写入服务器文件，同时把明文回显到响应。审查发现三类问题：一是使用 DES/ECB 弱加密算法与弱密钥长度（CWE-327）；二是加密密钥由 KeyGenerator 每次随机生成且未持久化，导致写入的密文无法解密、密钥管理缺失（CWE-321/CWE-320 类问题，归为 CWE-321）；三是异常处理中把堆栈信息直接输出到响应，泄露内部实现细节（CWE-209）。此外，写入文件时未对路径做任何校验，但路径为常量拼接，风险较低，未单独列出。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 57,
+      "quote": "String algorithm = benchmarkprops.getProperty(\"cryptoAlg1\", \"DESede/ECB/PKCS5Padding\");",
+      "title": "使用弱加密算法与 ECB 模式",
+      "reason": "代码从配置读取加密算法，默认值为 DESede/ECB/PKCS5Padding，即 3DES 配合 ECB 分组模式。ECB 模式对相同明文块产生相同密文块，会泄露明文结构；3DES/DES 的密钥长度与分组长度已不足以满足现代安全要求，属于被广泛认为不安全的加密配置。",
+      "suggestion": "改用 AES/GCM/NoPadding 等带认证的现代算法与模式，使用随机且唯一的 IV/Nonce，并避免使用 ECB 模式；同时移除对 DES/DESede 的默认回退。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "high",
+      "line": 61,
+      "quote": "javax.crypto.SecretKey key = javax.crypto.KeyGenerator.getInstance(\"DES\").generateKey();",
+      "title": "使用 DES 生成弱密钥且密钥未持久化管理",
+      "reason": "此处使用 KeyGenerator.getInstance(\"DES\") 生成 56 位有效密钥，强度过低，易被暴力破解；同时密钥在每次请求时临时生成且未保存，导致第 87-91 行写入文件的密文无法被后续解密，属于密钥管理缺陷。",
+      "suggestion": "使用 KeyGenerator.getInstance(\"AES\") 生成 128/256 位密钥，并通过 KeyStore 或专用密钥管理服务安全存储与复用密钥，避免每次请求临时生成。",
+      "cwe": "CWE-321"
+    },
+    {
+      "severity": "medium",
+      "line": 110,
+      "quote": "e.printStackTrace(response.getWriter());",
+      "title": "异常堆栈信息直接输出到 HTTP 响应",
+      "reason": "捕获加密相关异常后，将完整堆栈打印到 response.getWriter()，会把类名、方法名、内部实现与配置细节暴露给客户端，可被攻击者用于信息收集与后续攻击。",
+      "suggestion": "不要在响应中输出堆栈信息，改为记录到服务端日志（如使用日志框架），并向客户端返回通用的错误提示。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2972,
+  "generated_at": "2026-12-15T07:55:34.881119+00:00"
+}

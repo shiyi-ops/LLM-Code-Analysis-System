@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import time
 from pathlib import Path
+from uuid import uuid4
 
 from loguru import logger
 from sqlalchemy import func
@@ -21,7 +23,7 @@ from app.schemas.review import (
     ReviewTaskDetail,
     ValidationReportOut,
 )
-from app.services.core_bridge import run_core_review
+from app.services.core_bridge import run_core_review, run_core_tier_b
 
 ARTIFACT_NAMES = {
     "evidence.json",
@@ -30,6 +32,24 @@ ARTIFACT_NAMES = {
     "llm_response.json",
     "meta.json",
     "result.json",
+    "semgrep_raw.json",
+    "tier_b.json",
+    "tier_b_prompt.txt",
+    "tier_b_response.json",
+}
+
+SKIP_DIRS = {
+    ".git",
+    ".github",
+    ".idea",
+    ".venv",
+    "venv",
+    "node_modules",
+    "__pycache__",
+    "target",
+    "build",
+    "out",
+    "dist",
 }
 
 _review_semaphore = threading.BoundedSemaphore(max(1, settings.max_concurrent_reviews))
@@ -61,25 +81,72 @@ def update_task_fields(task_id: str, **fields) -> ReviewTask | None:
 def mark_interrupted_tasks() -> None:
     """Fail tasks that were queued/running when the server last stopped."""
     with Session(engine) as session:
-        statement = select(ReviewTask).where(ReviewTask.status.in_(["pending", "running"]))
+        statement = select(ReviewTask).where(
+            (ReviewTask.status.in_(["pending", "running"]))
+            | (ReviewTask.tier_b_status.in_(["pending", "running"]))
+        )
         tasks = session.exec(statement).all()
         if not tasks:
             return
         now = utcnow()
         for task in tasks:
-            task.status = "failed"
-            task.error = "服务重启，任务已中断，请重新提交"
-            task.finished_at = now
+            if task.status in ("pending", "running"):
+                task.status = "failed"
+                task.error = "服务重启，任务已中断，请重新提交"
+                task.finished_at = now
+            if task.tier_b_status in ("pending", "running"):
+                task.tier_b_status = "failed"
+                task.tier_b_error = "服务重启，Tier B 已中断，请重新提交"
+                task.tier_b_finished_at = now
             session.add(task)
         session.commit()
         logger.warning("已将 {} 个中断的审查任务标记为 failed", len(tasks))
 
 
-def create_path_task(path_value: str) -> ReviewTask:
+def normalize_disabled_rule_ids(value: object) -> list[str]:
+    """Normalize a request-level rule switch into a sorted unique list."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        parts = value.split(",")
+    elif isinstance(value, (list, tuple, set)):
+        parts = list(value)
+    else:
+        raise ValueError("disabled_rule_ids 必须是字符串数组")
+    result: set[str] = set()
+    for part in parts:
+        text = str(part).strip()
+        if text:
+            result.add(text)
+    return sorted(result)
+
+
+def _resolve_path(path_value: str) -> Path:
     candidate = Path(path_value).expanduser()
     if not candidate.is_absolute():
         candidate = settings.core_root / candidate
-    candidate = candidate.resolve()
+    return candidate.resolve()
+
+
+def _collect_java_files(directory: Path) -> list[Path]:
+    files: list[Path] = []
+    for root, dirs, names in os.walk(directory):
+        dirs[:] = sorted(
+            name for name in dirs
+            if name not in SKIP_DIRS and not name.startswith(".")
+        )
+        for name in sorted(names):
+            if name.lower().endswith(".java"):
+                files.append((Path(root) / name).resolve())
+    return files
+
+
+def create_path_task(
+    path_value: str,
+    *,
+    disabled_rule_ids: list[str] | None = None,
+) -> ReviewTask:
+    candidate = _resolve_path(path_value)
     if not candidate.is_file():
         raise FileNotFoundError(f"文件不存在：{candidate}")
 
@@ -87,6 +154,7 @@ def create_path_task(path_value: str) -> ReviewTask:
         filename=candidate.name,
         source_kind="path",
         source_path=str(candidate),
+        disabled_rule_ids=normalize_disabled_rule_ids(disabled_rule_ids) or None,
     )
     with Session(engine) as session:
         session.add(task)
@@ -95,10 +163,68 @@ def create_path_task(path_value: str) -> ReviewTask:
     return task
 
 
-def create_upload_task(filename: str, content: bytes) -> ReviewTask:
+def create_path_tasks(
+    path_value: str,
+    *,
+    disabled_rule_ids: list[str] | None = None,
+) -> list[ReviewTask]:
+    """Create one task per .java file; a directory becomes a batch (FR-01)."""
+    candidate = _resolve_path(path_value)
+    if not candidate.exists():
+        raise FileNotFoundError(f"路径不存在：{candidate}")
+    disabled = normalize_disabled_rule_ids(disabled_rule_ids) or None
+    if candidate.is_dir():
+        files = _collect_java_files(candidate)
+        if not files:
+            raise ValueError(f"目录下没有 .java 文件：{candidate}")
+        if len(files) > settings.batch_max_files:
+            raise ValueError(
+                f"目录下 .java 文件超过上限 {settings.batch_max_files} 个"
+                f"（共 {len(files)} 个），请缩小目录或改用批量评测"
+            )
+        batch_id = uuid4().hex
+        tasks = [
+            ReviewTask(
+                filename=item.name,
+                source_kind="path",
+                source_path=str(item),
+                batch_id=batch_id,
+                disabled_rule_ids=disabled,
+            )
+            for item in files
+        ]
+    else:
+        if candidate.suffix.lower() != ".java":
+            raise ValueError("仅支持 .java 文件或目录")
+        tasks = [
+            ReviewTask(
+                filename=candidate.name,
+                source_kind="path",
+                source_path=str(candidate),
+                disabled_rule_ids=disabled,
+            )
+        ]
+    with Session(engine) as session:
+        session.add_all(tasks)
+        session.commit()
+        for task in tasks:
+            session.refresh(task)
+    return tasks
+
+
+def create_upload_task(
+    filename: str,
+    content: bytes,
+    *,
+    disabled_rule_ids: list[str] | None = None,
+) -> ReviewTask:
     safe_name = Path(filename).name
     safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", safe_name) or "upload.java"
-    task = ReviewTask(filename=safe_name, source_kind="upload")
+    task = ReviewTask(
+        filename=safe_name,
+        source_kind="upload",
+        disabled_rule_ids=normalize_disabled_rule_ids(disabled_rule_ids) or None,
+    )
     target_dir = settings.upload_dir / task.id
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / safe_name
@@ -108,6 +234,122 @@ def create_upload_task(filename: str, content: bytes) -> ReviewTask:
         session.add(task)
         session.commit()
         session.refresh(task)
+    return task
+
+
+def _replay_run_dir(run_id: str | None, run_dir: str | None) -> Path:
+    """Resolve a cached run directory (no scan / model call, A8 replay)."""
+    if bool(run_id) == bool(run_dir):
+        raise ValueError("run_id 与 run_dir 必须且只能提供一个")
+    if run_dir:
+        candidate = Path(run_dir).expanduser()
+        if candidate.is_absolute():
+            resolved = candidate
+        else:
+            options = [settings.core_root / candidate, settings.core_root.parent / candidate]
+            resolved = next((item for item in options if item.is_dir()), options[0])
+    else:
+        assert run_id is not None
+        clean_id = run_id.strip()
+        if not clean_id or any(ch in clean_id for ch in ("/", "\\", "..")):
+            raise ValueError("run_id 不合法")
+        options = [
+            settings.core_root / "data" / "runs" / clean_id,
+            settings.data_dir / "runs" / clean_id,
+        ]
+        resolved = next((item for item in options if item.is_dir()), options[0])
+    resolved = resolved.resolve()
+    if not resolved.is_dir():
+        raise FileNotFoundError(f"缓存运行目录不存在：{resolved}")
+    missing = [
+        name for name in ("result.json", "evidence.json", "meta.json")
+        if not (resolved / name).is_file()
+    ]
+    if missing:
+        raise FileNotFoundError(
+            f"缓存产物不完整，缺少：{', '.join(missing)}（{resolved}）"
+        )
+    return resolved
+
+
+def _replay_json(path: Path) -> object:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"缓存产物无法解析：{path.name}") from exc
+
+
+def create_replay_task(
+    *, run_id: str | None = None, run_dir: str | None = None
+) -> ReviewTask:
+    """Create a completed task from cached core artifacts (A8, offline replay)."""
+    cache_dir = _replay_run_dir(run_id, run_dir)
+    payload = _replay_json(cache_dir / "result.json")
+    evidence = _replay_json(cache_dir / "evidence.json")
+    meta = _replay_json(cache_dir / "meta.json")
+    if not isinstance(payload, dict) or not isinstance(payload.get("review_result"), dict):
+        raise ValueError("result.json 缺少 review_result")
+    if not isinstance(evidence, list):
+        raise ValueError("evidence.json 格式不正确")
+    if not isinstance(meta, dict):
+        raise ValueError("meta.json 格式不正确")
+
+    review_result = payload["review_result"]
+    findings = review_result.get("findings")
+    finding_count = len(findings) if isinstance(findings, list) else 0
+    source_path = str(meta.get("source_path") or "")
+    filename = Path(str(meta.get("file") or source_path or cache_dir.name)).name
+
+    tier_b_status: str | None = None
+    tier_b_payload: dict | None = None
+    tier_b_model: str | None = None
+    tier_b_duration: int | None = None
+    tier_b_error: str | None = None
+    tier_b_path = cache_dir / "tier_b.json"
+    if tier_b_path.is_file():
+        loaded = _replay_json(tier_b_path)
+        if isinstance(loaded, dict):
+            tier_b_payload = loaded
+            raw_status = str(loaded.get("status") or "completed")
+            tier_b_status = "completed" if raw_status == "completed" else "failed"
+            tier_b_model = loaded.get("requested_model")
+            elapsed = loaded.get("elapsed_ms")
+            tier_b_duration = int(elapsed) if isinstance(elapsed, (int, float)) else None
+            tier_b_error = loaded.get("error")
+
+    now = utcnow()
+    task = ReviewTask(
+        filename=filename,
+        source_kind="replay",
+        source_path=source_path,
+        replay=True,
+        status="completed",
+        model=payload.get("requested_model"),
+        run_id=str(meta.get("run_id") or cache_dir.name),
+        run_dir=str(cache_dir),
+        evidence_count=len(evidence),
+        finding_count=finding_count,
+        duration_ms=0,
+        result_json=review_result,
+        validation_json=(
+            payload.get("validation_report")
+            if isinstance(payload.get("validation_report"), dict) else None
+        ),
+        meta_json=meta,
+        tier_b_status=tier_b_status,
+        tier_b_model=tier_b_model,
+        tier_b_json=tier_b_payload,
+        tier_b_error=tier_b_error,
+        tier_b_duration_ms=tier_b_duration,
+        tier_b_finished_at=(now if tier_b_payload is not None else None),
+        started_at=now,
+        finished_at=now,
+    )
+    with Session(engine) as session:
+        session.add(task)
+        session.commit()
+        session.refresh(task)
+    logger.info("已从缓存回放审查任务 {}（run_dir={}）", task.id, cache_dir)
     return task
 
 
@@ -124,7 +366,8 @@ def run_review_task(task_id: str) -> None:
         update_task_fields(task_id, status="running", started_at=utcnow(), error=None)
         started = time.perf_counter()
         try:
-            run_result = run_core_review(target)
+            run_result = run_core_review(
+                target, disabled_rule_ids=task.disabled_rule_ids)
             run_dir = Path(run_result.run_dir)
             payload = _read_json(run_dir / "result.json")
             payload = payload if isinstance(payload, dict) else {}
@@ -159,6 +402,63 @@ def run_review_task(task_id: str) -> None:
                 error=str(exc) or exc.__class__.__name__,
                 duration_ms=int((time.perf_counter() - started) * 1000),
                 finished_at=utcnow(),
+            )
+
+
+def run_tier_b_task(task_id: str) -> None:
+    """Run the independent Tier B call after Tier A has completed."""
+    with Session(engine) as session:
+        task = session.get(ReviewTask, task_id)
+        if task is None:
+            logger.warning("审查任务不存在：{}", task_id)
+            return
+        status = task.status
+        run_dir = task.run_dir
+
+    if status != "completed" or not run_dir:
+        update_task_fields(
+            task_id,
+            tier_b_status="failed",
+            tier_b_error="Tier A 未完成，未执行 Tier B",
+            tier_b_finished_at=utcnow(),
+        )
+        return
+
+    with _review_semaphore:
+        update_task_fields(
+            task_id,
+            tier_b_status="running",
+            tier_b_started_at=utcnow(),
+            tier_b_error=None,
+        )
+        started = time.perf_counter()
+        try:
+            tier_b_result = run_core_tier_b(run_dir)
+            result_dir = Path(getattr(tier_b_result, "run_dir", run_dir))
+            payload = _read_json(result_dir / "tier_b.json")
+            payload = payload if isinstance(payload, dict) else {}
+            update_task_fields(
+                task_id,
+                tier_b_status="completed",
+                tier_b_model=getattr(tier_b_result, "requested_model", None),
+                tier_b_json=payload,
+                tier_b_duration_ms=int((time.perf_counter() - started) * 1000),
+                tier_b_finished_at=utcnow(),
+            )
+            observations = payload.get("observations")
+            logger.info(
+                "Tier B 任务 {} 完成，补充观察 {} 条",
+                task_id,
+                len(observations) if isinstance(observations, list) else 0,
+            )
+        except Exception as exc:  # noqa: BLE001 - task must never crash the worker
+            logger.exception("Tier B 任务 {} 失败", task_id)
+            update_task_fields(
+                task_id,
+                tier_b_status="failed",
+                tier_b_error=str(exc) or exc.__class__.__name__,
+                tier_b_duration_ms=int((time.perf_counter() - started) * 1000),
+                tier_b_finished_at=utcnow(),
             )
 
 
@@ -212,6 +512,7 @@ def build_detail(task: ReviewTask) -> ReviewTaskDetail:
         except Exception:  # noqa: BLE001
             logger.exception("解析校验报告失败：{}", task.id)
     detail.meta = task.meta_json
+    detail.tier_b = task.tier_b_json
     try:
         detail.evidence = [EvidenceOut.model_validate(item) for item in read_evidence(task)]
     except Exception:  # noqa: BLE001
@@ -224,6 +525,7 @@ def list_reviews(
     session: Session,
     *,
     status: str | None = None,
+    batch_id: str | None = None,
     limit: int = 20,
     offset: int = 0,
 ) -> tuple[list[ReviewTask], int]:
@@ -232,6 +534,9 @@ def list_reviews(
     if status:
         statement = statement.where(ReviewTask.status == status)
         count_statement = count_statement.where(ReviewTask.status == status)
+    if batch_id:
+        statement = statement.where(ReviewTask.batch_id == batch_id)
+        count_statement = count_statement.where(ReviewTask.batch_id == batch_id)
     total = session.exec(count_statement).one()
     items = session.exec(
         statement.order_by(ReviewTask.created_at.desc()).offset(offset).limit(limit)

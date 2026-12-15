@@ -5,13 +5,16 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ReviewCreated(BaseModel):
     task_id: str
     status: str
     filename: str
+    batch_id: str | None = None
+    task_ids: list[str] = Field(default_factory=list)
+    total: int = 1
 
 
 class ReviewTaskSummary(BaseModel):
@@ -20,6 +23,8 @@ class ReviewTaskSummary(BaseModel):
     id: str
     filename: str
     source_kind: str
+    batch_id: str | None = None
+    replay: bool = False
     status: str
     model: str | None = None
     run_id: str | None = None
@@ -27,6 +32,12 @@ class ReviewTaskSummary(BaseModel):
     finding_count: int = 0
     duration_ms: int | None = None
     error: str | None = None
+    tier_b_status: str | None = None
+    tier_b_model: str | None = None
+    tier_b_error: str | None = None
+    tier_b_duration_ms: int | None = None
+    tier_b_started_at: datetime | None = None
+    tier_b_finished_at: datetime | None = None
     created_at: datetime
     started_at: datetime | None = None
     finished_at: datetime | None = None
@@ -89,6 +100,7 @@ class EvidenceOut(BaseModel):
     id: str
     rule_id: str = ""
     severity: str = ""
+    cwe: str | None = None
     file: str = ""
     start_line: int = 0
     end_line: int = 0
@@ -101,8 +113,15 @@ class ReviewTaskDetail(ReviewTaskSummary):
     result: ReviewResultOut | None = None
     validation: ValidationReportOut | None = None
     meta: dict[str, Any] | None = None
+    tier_b: dict[str, Any] | None = None
+    disabled_rule_ids: list[str] = Field(default_factory=list)
     evidence: list[EvidenceOut] = Field(default_factory=list)
     artifacts: list[str] = Field(default_factory=list)
+
+    @field_validator("disabled_rule_ids", mode="before")
+    @classmethod
+    def _none_disabled_to_empty(cls, value: Any) -> Any:
+        return [] if value is None else value
 
 
 class ReviewList(BaseModel):
@@ -110,19 +129,71 @@ class ReviewList(BaseModel):
     total: int
 
 
+class ReviewReplayCreate(BaseModel):
+    run_id: str | None = None
+    run_dir: str | None = None
+
+
 class EvalRunCreate(BaseModel):
     task_id: str | None = None
     ground_truth_path: str | None = None
+    mode: str = "B3"
+    source_root: str | None = None
+    model: str | None = None
+    snapshot_date: str | None = None
+    line_tolerance: int = Field(default=2, ge=0, le=10)
+    concurrency: int = Field(default=2, ge=1, le=2)
+    rule_commit: str | None = None
+    semgrep_version: str | None = None
+    tier_b_model: str | None = None
+    sample_ids: list[str] | None = None
+    limit: int | None = Field(default=None, ge=1)
 
 
 class EvalRunRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
     id: str
     status: str
     task_id: str | None = None
     ground_truth_path: str | None = None
+    mode: str = "B3"
+    source_root: str | None = None
+    model: str | None = None
+    snapshot_date: str | None = None
+    prompt_version: str | None = None
+    rule_commit: str | None = None
+    semgrep_version: str | None = None
+    tier_b_model: str | None = None
+    line_tolerance: int = 2
+    concurrency: int = 2
+    total_samples: int = 0
+    completed_samples: int = 0
+    failed_samples: int = 0
+    csv_available: bool = False
     metrics: dict[str, Any] | None = None
     error: str | None = None
     created_at: datetime
+    started_at: datetime | None = None
     finished_at: datetime | None = None
+
+
+class EvalSampleRead(BaseModel):
+    id: int
+    sample_id: str
+    file: str | None = None
+    status: str
+    error: str | None = None
+    metrics: dict[str, Any] | None = None
+    counts: dict[str, Any] | None = None
+    created_at: datetime
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+
+
+class EvalSampleList(BaseModel):
+    items: list[EvalSampleRead]
+    total: int
+
+
+class EvalRunList(BaseModel):
+    items: list[EvalRunRead]
+    total: int

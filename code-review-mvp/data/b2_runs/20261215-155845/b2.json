@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155845",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01859.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-04/BenchmarkTest01859）。核心缺陷是使用 java.util.Random 生成用于“记住我”Cookie 的令牌（第 68-69 行），属于可预测的伪随机数，攻击者可据此猜测会话令牌，构成 CWE-330/CWE-338 类问题。此外，第 86 行将 Cookie 值与 Session 属性做 equals 比较时，若 Session 中尚未设置该属性（首次访问或会话过期），getAttribute 返回 null，会触发 NullPointerException；第 42 行用请求 URL 构造 java.net.URL 并取 host 设置 Cookie 域，依赖 Host 头，存在被伪造的风险。其余部分（Cookie 的 Secure/HttpOnly 设置、参数仅用于拼接输出文本）未发现直接的注入类问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 68,
+      "quote": "        long l = new java.util.Random().nextLong();\n        String rememberMeKey = Long.toString(l);",
+      "title": "使用 java.util.Random 生成“记住我”令牌（弱随机数）",
+      "reason": "第 68-69 行用 java.util.Random 生成 rememberMeKey，并在第 98、103、104 行将其作为 Cookie 值下发、同时存入 Session 作为身份凭据。java.util.Random 是线性同余伪随机数生成器，其内部状态可由少量输出推导，攻击者可以预测或枚举后续令牌，从而伪造“记住我”Cookie 冒充用户（第 86 行仅以该值相等作为身份判定依据）。",
+      "suggestion": "改用密码学安全的随机源生成令牌，例如 java.security.SecureRandom（或 SecureRandom 的 nextBytes 后做 Base64/Hex 编码），并保证令牌长度足够（如 128 位以上）；同时为令牌设置合理的过期时间并在服务端校验。",
+      "cwe": "CWE-338"
+    },
+    {
+      "severity": "medium",
+      "line": 86,
+      "quote": "                    if (cookie.getValue().equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "Session 属性为 null 时 equals 比较导致 NullPointerException",
+      "reason": "第 86 行调用 cookie.getValue().equals(request.getSession().getAttribute(cookieName))。当客户端携带了名为 rememberMeXXX 的 Cookie，但当前 Session 中尚未设置该属性（例如新会话、会话过期或攻击者自行构造该 Cookie）时，getAttribute 返回 null，equals(null) 虽不抛异常但比较恒为 false；然而若 cookie.getValue() 为 null（Servlet 容器在 Cookie 值为空时可能返回 null），则会在 null 上调用 equals 抛出 NullPointerException，导致请求处理异常中断。该分支逻辑对不可信输入缺少空值防护。",
+      "suggestion": "先取出 Session 属性并做空值判断，再使用常量时间比较（如 MessageDigest.isEqual）比较令牌，例如：Object expected = request.getSession().getAttribute(cookieName); if (expected != null && expected.equals(cookie.getValue())) { ... }，避免在可能为 null 的对象上调用 equals。",
+      "cwe": "CWE-476"
+    },
+    {
+      "severity": "low",
+      "line": 42,
+      "quote": "        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());",
+      "title": "基于请求 URL 的 Host 设置 Cookie 域，依赖不可信的 Host 头",
+      "reason": "第 42 行通过 request.getRequestURL() 构造 java.net.URL 并取其 host 作为 Cookie 的 Domain 属性。getRequestURL 中的主机名来源于客户端可控的 Host 头，攻击者可通过伪造 Host 头影响 Cookie 的作用域，可能造成 Cookie 被写入非预期域或在不同域之间泄露；同时 new URL(...) 在 URL 格式异常时会抛出 MalformedURLException，未做异常处理。",
+      "suggestion": "不要从请求中推导 Cookie 域；如需设置 Domain，应使用服务端配置的固定可信域名白名单，或直接不设置 Domain（默认仅当前主机）。若必须解析，需捕获 MalformedURLException 并校验主机名是否属于允许的域。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3831,
+  "generated_at": "2026-12-15T07:58:51.116353+00:00"
+}

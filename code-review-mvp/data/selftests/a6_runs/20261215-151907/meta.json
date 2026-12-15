@@ -1,0 +1,36 @@
+{
+  "run_id": "20261215-151907",
+  "file": "samples/BuggyService.java",
+  "source_path": "F:\\desktop\\Graduation Project\\code-review-mvp\\samples\\BuggyService.java",
+  "total_lines": 41,
+  "evidence_count": 6,
+  "evidence_ids": [
+    "EV-0001",
+    "EV-0002",
+    "EV-0003",
+    "EV-0004",
+    "EV-0005",
+    "EV-0006"
+  ],
+  "prompt_version": "m2-v1",
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "generated_at": "2026-12-15T07:19:12.532656+00:00",
+  "semgrep_version": "1.189.0",
+  "rule_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+  "raw_output_path": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\selftests\\raw\\20261215-151907.json",
+  "disabled_rule_ids": [],
+  "prompt_source": {
+    "windowed": false,
+    "kept_lines": 41,
+    "omitted_lines": 0
+  },
+  "token_usage": {
+    "prompt_tokens": 2245,
+    "completion_tokens": 1363,
+    "total_tokens": 3608
+  }
+}

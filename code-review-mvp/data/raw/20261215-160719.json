@@ -1,0 +1,141 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.correctness.hardcoded-conditional",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00373.java",
+      "start": {
+        "line": 50,
+        "col": 9,
+        "offset": 1885
+      },
+      "end": {
+        "line": 51,
+        "col": 26,
+        "offset": 1972
+      },
+      "extra": {
+        "message": "This if statement will always have the same behavior and is therefore unnecessary.",
+        "metadata": {
+          "category": "correctness",
+          "technology": [
+            "java"
+          ]
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.java-system-out",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00373.java",
+      "start": {
+        "line": 94,
+        "col": 13,
+        "offset": 4013
+      },
+      "end": {
+        "line": 94,
+        "col": 68,
+        "offset": 4068
+      },
+      "extra": {
+        "message": "Direct System.out usage; use a logging framework instead",
+        "metadata": {
+          "cwe": [
+            "CWE-532: Insertion of Sensitive Information into Log File"
+          ],
+          "confidence": "HIGH",
+          "defect": "D6"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00373.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.1341686248779297,
+    "profiling_times": {
+      "config_time": 3.439232110977173,
+      "core_time": 0.5205593109130859,
+      "ignores_time": 0.0005400180816650391,
+      "total_time": 3.979975700378418
+    },
+    "parsing_time": {
+      "total_time": 0.015420675277709961,
+      "per_file_time": {
+        "mean": 0.0004818961024284363,
+        "std_dev": 7.198939459607256e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.05078601837158203,
+      "per_file_time": {
+        "mean": 0.025393009185791016,
+        "std_dev": 0.0006448049155096669
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.01880192756652832,
+      "per_file_and_rule_time": {
+        "mean": 0.00058756023645401,
+        "std_dev": 1.1727879782319486e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.007998943328857422,
+      "per_def_and_rule_time": {
+        "mean": 0.0001817941665649414,
+        "std_dev": 1.4872226472562036e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.27350427350427353,
+      "rules_matched_ratio": 0.27350427350427353
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 208500096
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-160047",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02356.java",
+  "summary": "该 Servlet 从请求参数名中提取用户可控字符串（param），经 doSomething 原样返回为 bar，随后直接拼接进 SQL 语句并交给 Spring JDBCtemplate.execute 执行，构成典型的 SQL 注入（CWE-89）。此外，异常处理分支在 hideSQLErrors 为 false 时把底层 DataAccessException 包装为 ServletException 抛出，可能向客户端泄露数据库错误细节。建议改用参数化查询（PreparedStatement 占位符）并统一对外返回通用错误信息。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 63,
+      "quote": "String sql = \"SELECT * from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 注入：用户可控参数直接拼接进 SQL 语句",
+      "reason": "bar 来源于 doSomething(request, param) 的返回值，而 param 在第 52-54 行由 request.getParameterNames()/getParameterValues() 得到的请求参数名赋值，属于完全用户可控的输入。第 63 行通过字符串拼接把 bar 直接嵌入 SQL 文本，第 65 行又用 JDBCtemplate.execute(sql) 执行，攻击者可通过构造参数名（如包含单引号与 SQL 片段）改变查询语义，实现认证绕过或任意数据读取。",
+      "suggestion": "改用参数化查询，例如使用 JDBCtemplate.query(\"SELECT * from USERS where USERNAME=? and PASSWORD=?\", new Object[]{...}, ...) 或 PreparedStatement 的 ? 占位符绑定参数，禁止把用户输入拼接进 SQL 字符串；同时对输入做白名单校验。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 76,
+      "quote": "} else throw new ServletException(e);",
+      "title": "异常信息泄露：数据库异常被直接包装抛出",
+      "reason": "当 DatabaseHelper.hideSQLErrors 为 false 时，第 76 行把捕获到的 org.springframework.dao.DataAccessException 原样包装为 ServletException 抛出，容器默认错误页可能将底层 SQL 语句、表结构等细节回显给客户端，为攻击者提供注入调试信息。",
+      "suggestion": "对外统一返回通用错误提示，仅在服务端日志中记录异常堆栈；不要将底层数据库异常直接抛给客户端，并确保 hideSQLErrors 在生产环境为 true。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3172,
+  "generated_at": "2026-12-15T08:00:51.244685+00:00"
+}

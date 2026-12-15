@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155147",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00118.java",
+  "summary": "该 Servlet 的 doPost 从 Cookie 中读取 BenchmarkTest00118 的值并 URL 解码后赋给 param，随后通过一个恒为真的条件分支（(7*42)-86 = 208 > 200）把常量 \"This_should_always_happen\" 赋给 bar，因此 bar 实际为常量，第 87 行拼接出的 XPath 表达式不含用户可控数据，未构成 XPath 注入。XML 解析前已通过 setFeature 禁用 DOCTYPE，XXE 风险已缓解。审查发现的主要问题是：doGet 中 Cookie 的 Path 与 Domain 直接取自请求 URI/URL（第 41-42 行），属于不可信输入驱动的 Cookie 属性设置，可能导致 Cookie 作用域被放宽；此外 doPost 中 Cookie 值经 URLDecoder 解码后未做任何校验即进入后续处理链，虽当前被常量分支屏蔽，但属于脆弱的防御方式，一旦分支条件变化即会形成 XPath 注入。整体风险为中低。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 42,
+      "quote": "        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());",
+      "title": "Cookie 的 Domain 属性由请求 URL 直接推导，作用域不受控",
+      "reason": "第 41-42 行将 Cookie 的 Path 设置为 request.getRequestURI()、Domain 设置为由 request.getRequestURL() 解析出的 Host。这两个值均来自客户端可控的请求信息（尤其是 Host 头可被伪造），攻击者可通过构造请求使服务端下发作用域过宽或指向非预期主机的 Cookie，造成 Cookie 作用域污染、跨子域泄露或会话固定类风险。",
+      "suggestion": "不要从请求中推导 Cookie 的 Domain/Path。Domain 应使用部署时配置的固定值（或干脆不设置，使其默认为当前主机），Path 应使用固定的应用上下文路径（如 request.getContextPath() 或硬编码的固定路径），避免使用 getRequestURI()/getRequestURL() 这类客户端可控输入。",
+      "cwe": "CWE-565"
+    },
+    {
+      "severity": "low",
+      "line": 70,
+      "quote": "        if ((7 * 42) - num > 200) bar = \"This_should_always_happen\";\n        else bar = param;",
+      "title": "依赖恒真条件分支屏蔽污点数据，防御方式脆弱",
+      "reason": "第 69-71 行中 num 为常量 86，(7*42)-86 = 208 > 200 恒成立，因此 bar 始终被赋值为常量，第 87 行拼接的 XPath 表达式不含用户输入，当前不存在 XPath 注入。但该“安全”完全依赖一个可读性差且易被后续修改破坏的算术条件；一旦条件或常量被调整，第 60 行从 Cookie 解码得到的 param 就会直接进入 XPath 表达式，形成注入。同时第 60 行对 Cookie 值仅做 URLDecoder 解码，未做任何白名单校验。",
+      "suggestion": "删除这种依赖恒真条件的伪防御写法，改为对来自 Cookie 的输入做显式校验（如仅允许字母数字的白名单正则），或使用 XPath 变量绑定（XPathFactory 配合 XPathVariableResolver / 预编译表达式）替代字符串拼接，从根本上消除注入可能。",
+      "cwe": "CWE-643"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3704,
+  "generated_at": "2026-12-15T07:51:51.391959+00:00"
+}

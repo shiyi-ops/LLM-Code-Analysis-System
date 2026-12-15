@@ -13,6 +13,7 @@ from app.models.review import ReviewTask
 from app.schemas.review import (
     ReviewCreated,
     ReviewList,
+    ReviewReplayCreate,
     ReviewTaskDetail,
     ReviewTaskSummary,
 )
@@ -34,11 +35,13 @@ async def create_review(
     file_obj: StarletteUploadFile | None = None
     path_value: str | None = None
     filename: str | None = None
+    raw_disabled: object = None
 
     if content_type.startswith("multipart/form-data"):
         form = await request.form()
         raw_file = form.get("file")
         raw_path = form.get("path")
+        raw_disabled = form.get("disabled_rule_ids")
         if isinstance(raw_file, StarletteUploadFile):
             file_obj = raw_file
             filename = raw_file.filename
@@ -53,6 +56,7 @@ async def create_review(
             raw_path = payload.get("path") or payload.get("file_path")
             if isinstance(raw_path, str):
                 path_value = raw_path.strip() or None
+            raw_disabled = payload.get("disabled_rule_ids")
     else:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
@@ -63,6 +67,11 @@ async def create_review(
         raise HTTPException(status_code=400, detail="file 与 path 只能提供一个")
     if file_obj is None and not path_value:
         raise HTTPException(status_code=400, detail="请上传 Java 文件或提供 path")
+
+    try:
+        disabled_rule_ids = review_service.normalize_disabled_rule_ids(raw_disabled)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     if file_obj is not None:
         name = filename or "upload.java"
@@ -77,18 +86,44 @@ async def create_review(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 detail=f"文件超过 {settings.max_upload_mb} MB 限制",
             )
-        task = review_service.create_upload_task(name, content)
+        task = review_service.create_upload_task(
+            name, content, disabled_rule_ids=disabled_rule_ids)
+        tasks = [task]
     else:
         assert path_value is not None
-        if not path_value.lower().endswith(".java"):
-            raise HTTPException(status_code=400, detail="仅支持 .java 文件")
         try:
-            task = review_service.create_path_task(path_value)
+            tasks = review_service.create_path_tasks(
+                path_value, disabled_rule_ids=disabled_rule_ids)
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    background_tasks.add_task(review_service.run_review_task, task.id)
-    return ReviewCreated(task_id=task.id, status=task.status, filename=task.filename)
+    for task in tasks:
+        background_tasks.add_task(review_service.run_review_task, task.id)
+        background_tasks.add_task(review_service.run_tier_b_task, task.id)
+    first = tasks[0]
+    return ReviewCreated(
+        task_id=first.id,
+        status=first.status,
+        filename=first.filename,
+        batch_id=first.batch_id,
+        task_ids=[task.id for task in tasks],
+        total=len(tasks),
+    )
+
+
+@router.post("/replay", response_model=ReviewTaskDetail, status_code=status.HTTP_201_CREATED)
+def replay_review(payload: ReviewReplayCreate, session: SessionDep) -> ReviewTaskDetail:
+    """Create a completed review task from cached run artifacts (A8 replay)."""
+    try:
+        task = review_service.create_replay_task(
+            run_id=payload.run_id, run_dir=payload.run_dir)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return review_service.build_detail(task)
 
 
 @router.get("/{task_id}", response_model=ReviewTaskDetail)
@@ -129,9 +164,10 @@ def list_reviews(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     status_filter: str | None = Query(default=None, alias="status"),
+    batch_id: str | None = Query(default=None),
 ) -> ReviewList:
     items, total = review_service.list_reviews(
-        session, status=status_filter, limit=limit, offset=offset
+        session, status=status_filter, batch_id=batch_id, limit=limit, offset=offset
     )
     return ReviewList(
         items=[ReviewTaskSummary.model_validate(item) for item in items],

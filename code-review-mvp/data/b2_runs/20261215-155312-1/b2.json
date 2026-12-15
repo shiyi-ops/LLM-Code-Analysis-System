@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155312-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00373.java",
+  "summary": "该 Servlet 从请求参数读取数据后，经一个恒为真的条件分支被替换为常量字符串，因此实际参与哈希与输出的数据不来自用户输入，未发现可确认的注入类漏洞。主要问题在于：哈希结果被追加写入固定文件 passwordFile.txt 且未做任何访问控制或异常处理，属于敏感信息明文落盘；同时 FileWriter 未使用 try-with-resources，异常路径下资源泄漏；此外第 90 行将原始输入直接拼入 HTML 响应，虽然使用了 encodeForHTML，但整体输出构造方式仍较脆弱。综合判定为低风险基线。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 78,
+      "quote": "            fw.write(\n                    \"hash_value=\"\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\n                            + \"\\n\");",
+      "title": "敏感数据（口令哈希）以明文追加写入固定文件",
+      "reason": "第 72-82 行将 MessageDigest 计算得到的哈希值以 Base64 形式追加写入 Utils.TESTFILES_DIR 下的固定文件 passwordFile.txt，文件路径与文件名均为硬编码常量，未做任何权限校验、访问控制或加密保护。任何能读取该目录的进程或用户都可获得全部哈希值，且文件以追加方式无限增长，长期运行会持续累积敏感数据。",
+      "suggestion": "避免将敏感哈希写入可被外部访问的固定路径文件；如确需持久化，应写入受严格文件权限保护的存储（如数据库或受限目录），对文件设置最小权限，并考虑对存储内容加密或仅保存带盐的强哈希；同时限制文件大小并做轮转。",
+      "cwe": "CWE-312"
+    },
+    {
+      "severity": "low",
+      "line": 76,
+      "quote": "            java.io.FileWriter fw =\n                    new java.io.FileWriter(fileTarget, true); // the true will append the new data",
+      "title": "FileWriter 未关闭，异常路径下存在资源泄漏",
+      "reason": "第 76-82 行手工创建 FileWriter 并在第 82 行调用 fw.close()，但第 78-81 行的 write 调用若抛出 IOException，close() 不会被执行，文件句柄将泄漏；同时第 93 行的 catch 只捕获 NoSuchAlgorithmException，IOException 会直接向上抛出。",
+      "suggestion": "使用 try-with-resources 语句创建 FileWriter（例如 try (java.io.FileWriter fw = new java.io.FileWriter(fileTarget, true)) { ... }），确保任何异常路径下资源都能被正确释放。",
+      "cwe": "CWE-404"
+    },
+    {
+      "severity": "low",
+      "line": 90,
+      "quote": "                                            .encodeForHTML(new String(input))",
+      "title": "将输入内容直接拼接到 HTML 响应中",
+      "reason": "第 83-91 行把 new String(input) 直接拼接进 HTML 响应文本。虽然此处调用了 ESAPI 的 encodeForHTML 进行编码，但整体采用字符串拼接构造响应，一旦后续维护中移除或替换该编码调用，就会立即形成反射型 XSS 风险；此外 new String(input) 使用平台默认字符集解码，可能产生乱码或信息泄露。",
+      "suggestion": "保持并显式依赖输出编码（如继续使用 encodeForHTML 或改用模板引擎自动转义），避免手工字符串拼接 HTML；解码字节数组时显式指定字符集（如 StandardCharsets.UTF_8），并考虑不向响应回显原始输入内容。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3685,
+  "generated_at": "2026-12-15T07:53:17.153735+00:00"
+}

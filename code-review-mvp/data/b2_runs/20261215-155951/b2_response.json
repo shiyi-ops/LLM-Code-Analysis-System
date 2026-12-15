@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2705,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "6efc2368-b7f7-4fae-8a47-7cc9e2992cae",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_qUXh7L338V46Uw6eIVat7117",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从 HTTP 请求头 BenchmarkTest02090 读取参数，经 URLDecoder 解码后传入 doSomething()，而 doSomething() 中的 switch 分支（case 'A'、'C'、'D'）会把 param 原样赋给 bar 并返回；随后 bar 被直接字符串拼接进 SQL 语句并交给 JDBCtemplate.execute() 执行，构成典型的 SQL 注入。虽然第 62 行对回显的 SQL 做了 encodeForHTML 编码，但那只影响响应输出，无法阻止注入。此外，第 51 行对请求头值做 URLDecoder 解码属于对不可信输入的额外解码处理，会放大注入面。未发现其他可直接确认的问题。\", \"findings\": [{\"severity\": \"critical\", \"line\": 56, \"quote\": \"String sql = \\\"SELECT * from USERS where USERNAME='foo' and PASSWORD='\\\" + bar + \\\"'\\\";\", \"title\": \"SQL 语句通过字符串拼接构造，存在 SQL 注入\", \"reason\": \"bar 来源于请求头 BenchmarkTest02090（第 44-48 行读取，第 51 行 URLDecoder 解码），并在 doSomething() 的 case 'A'/'C'/'D' 分支中被直接赋值为 param（第 83、90 行），最终在第 56 行以字符串拼接方式嵌入 SQL 语句，第 58 行交给 JDBCtemplate.execute(sql) 执行。攻击者只需在请求头中放入形如 ' or '1'='1 的内容即可改变查询语义，读取或篡改数据库数据。第 62 行的 encodeForHTML 仅作用于响应回显，不能阻止注入。\", \"suggestion\": \"改用参数化查询（如 Spring 的 JdbcTemplate 配合 ? 占位符与参数数组，或 PreparedStatement 的 setString），不要用字符串拼接构造 SQL；同时对输入做白名单校验（如长度、字符集限制）。\", \"cwe\": \"CWE-89\"}, {\"severity\": \"medium\", \"line\": 51, \"quote\": \"param = java.net.URLDecoder.decode(param, \\\"UTF-8\\\");\", \"title\": \"对不可信请求头值进行 URL 解码，扩大注入面\", \"reason\": \"request.getHeaders() 返回的请求头值本身已是客户端可控的原始数据，此处再对其做 URLDecoder 解码，会把 %27、%20 等编码序列还原为引号、空格等字符，使攻击者可以绕过基于原始字符串的简单过滤，进一步便利第 56 行的 SQL 注入。\", \"suggestion\": \"移除对请求头值的额外 URL 解码；若业务确需解码，应在解码后立即进行严格的输入校验（白名单）并配合参数化查询使用。\", \"cwe\": \"CWE-116\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321591,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 657,
+          "prompt_tokens": 2088,
+          "total_tokens": 2745,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1576
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2088,
+        "completion_tokens": 657,
+        "total_tokens": 2745
+      },
+      "elapsed_ms": 2705
+    }
+  ],
+  "generated_at": "2026-12-15T07:59:54.947555+00:00"
+}

@@ -1,0 +1,195 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01829.java（共 157 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Nick Sanidas
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/crypto-02/BenchmarkTest01829")
+ 28 | public class BenchmarkTest01829 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         response.setContentType("text/html;charset=UTF-8");
+ 36 |         javax.servlet.http.Cookie userCookie =
+ 37 |                 new javax.servlet.http.Cookie("BenchmarkTest01829", "someSecret");
+ 38 |         userCookie.setMaxAge(60 * 3); // Store cookie for 3 minutes
+ 39 |         userCookie.setSecure(true);
+ 40 |         userCookie.setHttpOnly(true);
+ 41 |         userCookie.setPath(request.getRequestURI());
+ 42 |         userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());
+ 43 |         response.addCookie(userCookie);
+ 44 |         javax.servlet.RequestDispatcher rd =
+ 45 |                 request.getRequestDispatcher("/crypto-02/BenchmarkTest01829.html");
+ 46 |         rd.include(request, response);
+ 47 |     }
+ 48 | 
+ 49 |     @Override
+ 50 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 51 |             throws ServletException, IOException {
+ 52 |         response.setContentType("text/html;charset=UTF-8");
+ 53 | 
+ 54 |         javax.servlet.http.Cookie[] theCookies = request.getCookies();
+ 55 | 
+ 56 |         String param = "noCookieValueSupplied";
+ 57 |         if (theCookies != null) {
+ 58 |             for (javax.servlet.http.Cookie theCookie : theCookies) {
+ 59 |                 if (theCookie.getName().equals("BenchmarkTest01829")) {
+ 60 |                     param = java.net.URLDecoder.decode(theCookie.getValue(), "UTF-8");
+ 61 |                     break;
+ 62 |                 }
+ 63 |             }
+ 64 |         }
+ 65 | 
+ 66 |         String bar = doSomething(request, param);
+ 67 | 
+ 68 |         try {
+ 69 |             java.util.Properties benchmarkprops = new java.util.Properties();
+ 70 |             benchmarkprops.load(
+ 71 |                     this.getClass().getClassLoader().getResourceAsStream("benchmark.properties"));
+ 72 |             String algorithm = benchmarkprops.getProperty("cryptoAlg1", "DESede/ECB/PKCS5Padding");
+ 73 |             javax.crypto.Cipher c = javax.crypto.Cipher.getInstance(algorithm);
+ 74 | 
+ 75 |             // Prepare the cipher to encrypt
+ 76 |             javax.crypto.SecretKey key = javax.crypto.KeyGenerator.getInstance("DES").generateKey();
+ 77 |             c.init(javax.crypto.Cipher.ENCRYPT_MODE, key);
+ 78 | 
+ 79 |             // encrypt and store the results
+ 80 |             byte[] input = {(byte) '?'};
+ 81 |             Object inputParam = bar;
+ 82 |             if (inputParam instanceof String) input = ((String) inputParam).getBytes();
+ 83 |             if (inputParam instanceof java.io.InputStream) {
+ 84 |                 byte[] strInput = new byte[1000];
+ 85 |                 int i = ((java.io.InputStream) inputParam).read(strInput);
+ 86 |                 if (i == -1) {
+ 87 |                     response.getWriter()
+ 88 |                             .println(
+ 89 |                                     "This input source requires a POST, not a GET. Incompatible UI for the InputStream source.");
+ 90 |                     return;
+ 91 |                 }
+ 92 |                 input = java.util.Arrays.copyOf(strInput, i);
+ 93 |             }
+ 94 |             byte[] result = c.doFinal(input);
+ 95 | 
+ 96 |             java.io.File fileTarget =
+ 97 |                     new java.io.File(
+ 98 |                             new java.io.File(org.owasp.benchmark.helpers.Utils.TESTFILES_DIR),
+ 99 |                             "passwordFile.txt");
+100 |             java.io.FileWriter fw =
+101 |                     new java.io.FileWriter(fileTarget, true); // the true will append the new data
+102 |             fw.write(
+103 |                     "secret_value="
+104 |                             + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)
+105 |                             + "\n");
+106 |             fw.close();
+107 |             response.getWriter()
+108 |                     .println(
+109 |                             "Sensitive value: '"
+110 |                                     + org.owasp
+111 |                                             .esapi
+112 |                                             .ESAPI
+113 |                                             .encoder()
+114 |                                             .encodeForHTML(new String(input))
+115 |                                     + "' encrypted and stored<br/>");
+116 | 
+117 |         } catch (java.security.NoSuchAlgorithmException
+118 |                 | javax.crypto.NoSuchPaddingException
+119 |                 | javax.crypto.IllegalBlockSizeException
+120 |                 | javax.crypto.BadPaddingException
+121 |                 | java.security.InvalidKeyException e) {
+122 |             response.getWriter()
+123 |                     .println(
+124 |                             "Problem executing crypto - javax.crypto.Cipher.getInstance(java.lang.String,java.security.Provider) Test Case");
+125 |             e.printStackTrace(response.getWriter());
+126 |             throw new ServletException(e);
+127 |         }
+128 |     } // end doPost
+129 | 
+130 |     private static String doSomething(HttpServletRequest request, String param)
+131 |             throws ServletException, IOException {
+132 | 
+133 |         // Chain a bunch of propagators in sequence
+134 |         String a60792 = param; // assign
+135 |         StringBuilder b60792 = new StringBuilder(a60792); // stick in stringbuilder
+136 |         b60792.append(" SafeStuff"); // append some safe content
+137 |         b60792.replace(
+138 |                 b60792.length() - "Chars".length(),
+139 |                 b60792.length(),
+140 |                 "Chars"); // replace some of the end content
+141 |         java.util.HashMap<String, Object> map60792 = new java.util.HashMap<String, Object>();
+142 |         map60792.put("key60792", b60792.toString()); // put in a collection
+143 |         String c60792 = (String) map60792.get("key60792"); // get it back out
+144 |         String d60792 = c60792.substring(0, c60792.length() - 1); // extract most of it
+145 |         String e60792 =
+146 |                 new String(
+147 |                         org.apache.commons.codec.binary.Base64.decodeBase64(
+148 |                                 org.apache.commons.codec.binary.Base64.encodeBase64(
+149 |                                         d60792.getBytes()))); // B64 encode and decode it
+150 |         String f60792 = e60792.split(" ")[0]; // split it on a space
+151 |         org.owasp.benchmark.helpers.ThingInterface thing =
+152 |                 org.owasp.benchmark.helpers.ThingFactory.createThing();
+153 |         String bar = thing.doSomething(f60792); // reflection
+154 | 
+155 |         return bar;
+156 |     }
+157 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155415",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00660.java",
+  "summary": "本次审查针对 BenchmarkTest00660.java（弱随机数测试用例）。代码使用 java.security.SecureRandom.getInstance(\"SHA1PRNG\") 生成 rememberMe 令牌，属于密码学安全随机源，未发现弱随机数问题；请求参数经 HtmlUtils.htmlEscape 处理后未进入任何敏感汇聚点（SQL、命令、路径、响应体等），不存在注入类风险；Cookie 已设置 Secure 与 HttpOnly。可确认的问题集中在会话/认证逻辑：rememberMe 令牌与用户身份无绑定、比较时未做常量时间比较、Cookie 的 Path 直接取自 request.getRequestURI()，以及异常信息直接输出到标准输出。整体风险为中低。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 72,
+      "quote": "                        if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "rememberMe 令牌比较未使用常量时间比较且未与用户身份绑定",
+      "reason": "第 72-73 行将客户端 Cookie 值与会话属性直接使用 String.equals 比较，属于非常量时间比较，理论上存在时序侧信道；更重要的是该令牌仅由随机数派生，未与具体用户身份（user）绑定，任何持有该令牌的客户端都会被判定为 foundUser=true 并进入“Welcome back”分支，令牌一旦泄露即可被重放用于身份冒用。此外 getAttribute 返回 Object，若会话中不存在该属性则比较结果为 false，逻辑上依赖隐式空值，健壮性不足。",
+      "suggestion": "使用 MessageDigest.isEqual 等常量时间比较方法比较令牌；将令牌与用户标识（如 user 或会话 ID）绑定后再校验，例如存储 HMAC(user + token) 并校验；在比较前显式判断会话属性是否为 null，并考虑为令牌设置有效期与一次性使用（校验成功后轮换）。",
+      "cwe": "CWE-208"
+    },
+    {
+      "severity": "low",
+      "line": 87,
+      "quote": "                rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet",
+      "title": "Cookie 的 Path 直接取自请求 URI",
+      "reason": "第 87 行将 Cookie 的 Path 设置为 request.getRequestURI()，该值完全由客户端请求行控制。攻击者可构造包含额外路径段或编码字符的 URI，使 Cookie 的作用域被设置到非预期的路径上（例如更宽的目录），从而扩大 Cookie 的发送范围，增加令牌被其他端点接收或泄露的风险。",
+      "suggestion": "不要使用客户端可控的 request.getRequestURI() 作为 Cookie 路径，改为使用固定的、服务端确定的上下文路径，例如 request.getContextPath() 或硬编码的 servlet 映射路径（如 \"/weakrand-01\"）。",
+      "cwe": "CWE-807"
+    },
+    {
+      "severity": "low",
+      "line": 101,
+      "quote": "            System.out.println(\"Problem executing SecureRandom.nextDouble() - TestCase\");",
+      "title": "异常处理将内部信息输出到标准输出",
+      "reason": "第 101 行在捕获 NoSuchAlgorithmException 后直接向 System.out 打印内部实现细节（算法名与测试用例标识），属于不恰当的日志/错误处理方式：一方面绕过了统一的日志框架，无法进行级别控制与审计；另一方面在容器环境下标准输出可能被暴露或与业务输出混淆，泄露实现细节。",
+      "suggestion": "改用日志框架（如 SLF4J/Log4j）以合适的级别记录异常，并保留原始异常对象；对外返回通用的错误响应，不向客户端暴露算法与内部标识信息。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3761,
+  "generated_at": "2026-12-15T07:54:19.482850+00:00"
+}

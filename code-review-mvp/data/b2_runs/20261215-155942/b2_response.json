@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3023,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "a5bc9953-42b4-4ff7-bd45-2af1ab579b01",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_iCGvIAqZq1GSrLraFiGL7853",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从 HTTP 请求头 BenchmarkTest02037 读取参数，经 URLDecoder 解码后通过 doSomething 原样返回（三元表达式恒取 param 分支），随后直接拼接进 LDAP 搜索过滤器字符串并交给 InitialDirContext.search 执行，构成典型的 LDAP 注入（CWE-90）。虽然输出到响应时使用了 ESAPI 的 encodeForHTML 进行编码，但那只防护 XSS，无法阻止过滤器注入。此外，异常处理中在 finally 块内抛出 ServletException 会掩盖原始异常，属于次要的健壮性问题。建议对 bar 做白名单校验或使用 ESAPI.encoder().encodeForLDAP() 转义后再拼接过滤器。\", \"findings\": [{\"severity\": \"high\", \"line\": 61, \"quote\": \"String filter = \\\"(&(objectclass=person))(|(uid=\\\" + bar + \\\")(street={0}))\\\";\", \"title\": \"LDAP 搜索过滤器拼接用户可控输入导致 LDAP 注入\", \"reason\": \"bar 来源于请求头 BenchmarkTest02037（第 44-51 行读取并 URLDecoder 解码），doSomething 在第 122 行通过恒为 false 的三元条件把 param 原样返回，因此 bar 完全由攻击者控制。第 61 行将 bar 直接字符串拼接进 LDAP 过滤器，攻击者可注入如 *)(uid=*))(|(uid=* 之类的过滤器语法，改变查询语义、绕过认证条件或枚举目录中的任意条目，属于 LDAP 注入。第 69 行 idc.search(base, filter, filters, sc) 执行该过滤器，注入生效。注意第 101 行对 filter 使用 encodeForHTML 只是输出编码，不能阻止注入。\", \"suggestion\": \"不要用字符串拼接构造过滤器：对 bar 做严格白名单校验（如仅允许字母数字），或使用 org.owasp.esapi.ESAPI.encoder().encodeForLDAP(bar) 对特殊字符（* ( ) \\\\ NUL 等）进行转义后再拼接；更推荐把 uid 也改为占位符参数（如 (uid={1})）并通过 filters 数组传值，由 JNDI 负责参数化处理。\", \"cwe\": \"CWE-90\"}, {\"severity\": \"low\", \"line\": 109, \"quote\": \"} catch (Exception e) {\\n                throw new ServletException(e);\\n            }\", \"title\": \"finally 块中抛出异常会掩盖原始异常\", \"reason\": \"第 105-111 行的 finally 块在关闭 DirContext 失败时抛出 ServletException，会覆盖 try 块中可能已经抛出的 NamingException 或其它异常，导致原始错误信息丢失、难以定位问题；同时 finally 中抛异常也会中断正常的响应流程。\", \"suggestion\": \"在 finally 中仅记录关闭失败（如使用日志记录），不要抛出异常；或使用 try-with-resources / 单独捕获并记录，避免掩盖主流程异常。\", \"cwe\": \"CWE-703\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321582,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 712,
+          "prompt_tokens": 2532,
+          "total_tokens": 3244,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 2020
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2532,
+        "completion_tokens": 712,
+        "total_tokens": 3244
+      },
+      "elapsed_ms": 3022
+    }
+  ],
+  "generated_at": "2026-12-15T07:59:46.364732+00:00"
+}

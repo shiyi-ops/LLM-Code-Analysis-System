@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3333,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "7076e3d2-0816-418a-bb1a-51f088cc3f0e",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_M9wmGN3gm2MBCHWfYjbX4617",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 将 HTTP 请求参数经 Base64 编解码（无任何净化作用）后直接拼接进 LDAP 搜索过滤器，构成典型的 LDAP 注入（CWE-90）。虽然代码对输出使用了 ESAPI 的 encodeForHTML 进行编码，但那只防护响应端的 XSS，无法阻止过滤器注入；攻击者可通过注入 LDAP 过滤器语法（如 *)(uid=*))(|(uid=*）改变查询语义、绕过认证或枚举目录数据。此外，第 87 行在 attr2 可能为 null 时直接调用 attr2.get()，存在空指针异常风险。建议改用参数化占位符（{0}）绑定用户输入，并对输入做白名单校验。\", \"findings\": [{\"severity\": \"high\", \"line\": 56, \"quote\": \"String filter = \\\"(&(objectclass=person))(|(uid=\\\" + bar + \\\")(street={0}))\\\";\", \"title\": \"LDAP 搜索过滤器拼接用户可控输入导致 LDAP 注入\", \"reason\": \"bar 来源于 request.getParameterValues(\\\"BenchmarkTest02472\\\") 的请求参数（第 43-48 行），doSomething 中仅做了 Base64 编码再解码的往返转换（第 114-118 行），对内容没有任何过滤或转义，因此 bar 完全由攻击者控制。第 56 行把 bar 直接字符串拼接进 LDAP 过滤器，攻击者可注入如 *)(uid=*))(|(uid=* 之类的过滤器语法，改变查询逻辑、绕过条件限制或枚举目录中的任意条目。第 96 行对 filter 使用 encodeForHTML 只是输出编码，不能阻止注入发生。\", \"suggestion\": \"不要把用户输入拼进过滤器字符串，改用 JNDI 的参数化占位符，例如 filter = \\\"(&(objectclass=person))(|(uid={0})(street={1}))\\\"，并把 bar 放入 Object[] filters 中由 idc.search(base, filter, filters, sc) 绑定；同时对 bar 做严格白名单校验（如仅允许字母数字），并拒绝包含 * ( ) \\\\ 等 LDAP 特殊字符的输入。\", \"cwe\": \"CWE-90\"}, {\"severity\": \"medium\", \"line\": 87, \"quote\": \"                                                    .encodeForHTML(attr2.get().toString())\", \"title\": \"未判空即调用 attr2.get() 可能导致空指针异常\", \"reason\": \"第 72 行只对 attr 做了 null 判断，而第 71 行获取的 attr2（street 属性）未做任何判空，第 87 行直接调用 attr2.get().toString()。当查询结果中不存在 street 属性时，attr2 为 null，将抛出 NullPointerException，导致请求以 500 错误结束，并可能泄露堆栈信息。\", \"suggestion\": \"在拼接输出前对 attr2 判空，例如使用 attr2 != null ? attr2.get().toString() : \\\"\\\" 或先判断再输出；同时建议对 attr.get() 的返回值也做判空处理。\", \"cwe\": \"CWE-476\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321683,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 737,
+          "prompt_tokens": 2484,
+          "total_tokens": 3221,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1972
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2484,
+        "completion_tokens": 737,
+        "total_tokens": 3221
+      },
+      "elapsed_ms": 3332
+    }
+  ],
+  "generated_at": "2026-12-15T08:01:28.303246+00:00"
+}

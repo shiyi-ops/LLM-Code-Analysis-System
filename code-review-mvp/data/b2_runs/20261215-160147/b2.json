@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-160147",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02589.java",
+  "summary": "该 Servlet 从 queryString 中手工解析出参数 BenchmarkTest02589，经 URLDecoder 解码后传入 doSomething()，最终作为 printf 的格式字符串输出到响应体，构成典型的反射型 XSS（CWE-79）。虽然 doSomething() 中的列表操作看似\"取安全值\"，但 valuesList 为 [\"safe\", param, \"moresafe\"]，remove(0) 后为 [param, \"moresafe\"]，get(1) 实际返回的是 \"moresafe\" 常量，因此污点在此被切断，实际输出内容不可由攻击者控制——但代码结构本身仍存在危险模式（用户输入作为格式串），且第 72 行显式关闭了浏览器 XSS 过滤器，属于不安全实践。此外，第 74 行将不可信字符串直接作为 printf 格式串使用，若污点路径被修改即会立即形成 XSS 与格式化串注入风险。综合判定：存在一处高危的格式串/输出编码缺陷（CWE-79），以及一处中危的 XSS 防护被主动禁用问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 74,
+      "quote": "response.getWriter().printf(java.util.Locale.US, bar, obj);",
+      "title": "用户可控数据作为 printf 格式字符串直接写入响应（反射型 XSS）",
+      "reason": "bar 来源于 request.getQueryString() 解析出的参数（第 43-68 行），经 doSomething() 返回后在第 74 行被当作 printf 的格式字符串使用，未做任何 HTML 编码或转义。格式字符串本身即被原样输出到 text/html 响应中，攻击者可通过查询串注入 <script> 等标签实现反射型 XSS；同时把不可信内容当格式串还会引发格式化串注入（%s、%n 等占位符被解释，可能抛出异常或产生非预期输出）。当前 doSomething() 恰好返回常量 \"moresafe\" 使污点被切断，但该防护依赖列表下标巧合，一旦列表内容或下标调整，漏洞立即生效，属于不可靠的隐式防护。",
+      "suggestion": "不要把用户数据作为格式字符串：改为固定格式串，例如 response.getWriter().printf(java.util.Locale.US, \"%s\", bar)；并对输出做上下文相关的 HTML 编码（如 OWASP Java Encoder 的 Encode.forHtml(bar)），或使用模板引擎的自动转义。同时建议改用 request.getParameter(\"BenchmarkTest02589\") 而非手工解析 queryString。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 72,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "主动禁用浏览器 XSS 过滤器",
+      "reason": "第 72 行显式将 X-XSS-Protection 响应头设置为 0，关闭了浏览器内置的反射型 XSS 过滤保护，削弱了纵深防御能力，使第 74 行的不安全输出更容易被利用。",
+      "suggestion": "移除该响应头设置；如需显式声明，应设置为 \"1; mode=block\"，并配合 Content-Security-Policy 等响应头以及输出编码从根本上防御 XSS。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 68,
+      "quote": "param = java.net.URLDecoder.decode(param, \"UTF-8\");",
+      "title": "手工解析 queryString 并解码，缺少长度与边界校验",
+      "reason": "代码通过 indexOf/substring 手工从 queryString 中截取参数值（第 43-67 行），未对参数长度做限制，也未处理参数值中再次出现 '&' 或 '=' 的边界情况；URLDecoder.decode 对畸形百分号编码会抛出 IllegalArgumentException，可能导致未处理的异常。这种手工解析方式容易与容器自身的参数解析语义不一致，产生解析差异（HTTP 参数污染类问题）。",
+      "suggestion": "直接使用 request.getParameter(\"BenchmarkTest02589\") 获取参数，由容器完成解码与边界处理；若必须手工解析，应对 param 做长度上限校验并对 URLDecoder.decode 的异常做捕获处理。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4323,
+  "generated_at": "2026-12-15T08:01:52.210601+00:00"
+}

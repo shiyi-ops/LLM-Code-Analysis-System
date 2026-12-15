@@ -1,0 +1,73 @@
+{
+  "run_id": "20261215-151631",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00037.java",
+  "review_result": {
+    "summary": "证据 EV-0001 成立：第 61 行将来自 HTTP 请求的参数名（param）直接拼接进 SQL 字符串，随后在第 66-71 行通过 connection.prepareStatement(sql, ...) 执行，属于典型的 SQL 注入。虽然使用了 PreparedStatement 且第 72 行对占位符 ? 做了 setString 绑定，但拼接进 SQL 文本的 param 并未参数化，占位符绑定无法防护该部分，因此判定为确认。",
+    "verdicts": [
+      {
+        "evidence_id": "EV-0001",
+        "verdict": "confirmed",
+        "reason": "第 44-59 行从 request.getParameterNames()/getParameterValues() 读取请求数据，并将匹配到的参数名赋给 param；第 61 行把 param 直接字符串拼接进 SQL 语句（PASSWORD='\" + param + \"'），第 66-71 行将该 SQL 传入 connection.prepareStatement 执行。第 72 行的 setString(1, \"foo\") 只绑定 USERNAME 的占位符，无法约束已拼接进 SQL 文本的 param，因此污点从 HTTP 请求流入 SQL 语句的路径完整，SQL 注入风险成立。"
+      }
+    ],
+    "findings": [
+      {
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "severity": "high",
+        "line": 66,
+        "quote": "connection.prepareStatement(\n                            sql,",
+        "title": "HTTP 请求参数拼接进 SQL 语句导致 SQL 注入",
+        "reason": "param 来源于 request.getParameterNames() 返回的参数名（第 46-54 行），未经任何校验或转义即被拼接进第 61 行的 SQL 字符串，并在第 66-71 行通过 prepareStatement 执行。PreparedStatement 仅对第 72 行绑定的 USERNAME 占位符生效，拼接进 SQL 文本的 param 仍会被数据库当作 SQL 语法解析，攻击者可通过构造参数名注入任意 SQL 片段。",
+        "suggestion": "将 param 也改为参数化绑定：SQL 写成 \"SELECT * from USERS where USERNAME=? and PASSWORD=?\"，再通过 statement.setString(2, param) 传值；若必须动态拼接，则应对 param 做严格白名单校验（如仅允许已知列名/固定取值集合），禁止直接拼接用户可控字符串。",
+        "tier": "A"
+      }
+    ]
+  },
+  "validation_report": {
+    "complete": true,
+    "needs_retry": false,
+    "retry_feedback": null,
+    "missing_verdict_ids": [],
+    "unknown_verdict_ids": [],
+    "duplicate_verdict_ids": [],
+    "finding_reports": [
+      {
+        "index": 0,
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "original_line": 66,
+        "final_line": 66,
+        "failures": [],
+        "action": "kept"
+      }
+    ],
+    "dropped_finding_indices": [],
+    "rewritten_finding_indices": [],
+    "unreviewed_evidence_ids": [],
+    "raw_hallucination": {
+      "finding_total": 1,
+      "finding_failed": 0,
+      "verdict_total": 1,
+      "verdict_failed": 0,
+      "total_conclusions": 2,
+      "failed_conclusions": 0,
+      "rate": 0.0
+    }
+  },
+  "initial_validation_report": null,
+  "retries": {
+    "semantic_retried": false,
+    "semantic_retry_count": 0,
+    "initial_needs_retry": false,
+    "initial_feedback": null,
+    "schema_attempts": 1
+  },
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15"
+}

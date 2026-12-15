@@ -6,7 +6,13 @@ import { ArrowLeft, Loading, Location, Refresh } from '@element-plus/icons-vue'
 
 import { artifactUrl, getReview, getReviewSource } from '@/api/review'
 import SourceViewer from '@/components/SourceViewer.vue'
-import type { Evidence, Finding, ReviewTaskDetail } from '@/types/review'
+import type {
+  Evidence,
+  Finding,
+  ReviewMeta,
+  ReviewTaskDetail,
+  TierBObservation,
+} from '@/types/review'
 import { formatDateTime, formatDuration, severityMeta, statusMeta } from '@/utils/format'
 
 const route = useRoute()
@@ -21,14 +27,29 @@ const loading = ref(false)
 const activeTab = ref('findings')
 const selectedLine = ref<number | null>(null)
 const viewerRef = ref<InstanceType<typeof SourceViewer> | null>(null)
+const evidenceDialogVisible = ref(false)
+const activeEvidenceId = ref<string | null>(null)
 let timer: number | undefined
 
 const status = computed(() => detail.value?.status ?? 'pending')
 const isPending = computed(() => status.value === 'pending' || status.value === 'running')
+const tierBStatus = computed(() => detail.value?.tier_b_status ?? null)
+const isTierBPending = computed(
+  () => tierBStatus.value === 'pending' || tierBStatus.value === 'running',
+)
+const shouldPoll = computed(() => isPending.value || isTierBPending.value)
 const statusInfo = computed(() => statusMeta(status.value))
 const findings = computed<Finding[]>(() => detail.value?.result?.findings ?? [])
 const evidence = computed<Evidence[]>(() => detail.value?.evidence ?? [])
 const validation = computed(() => detail.value?.validation ?? null)
+const meta = computed<ReviewMeta | null>(() => detail.value?.meta ?? null)
+const disabledRuleIds = computed<string[]>(() => detail.value?.disabled_rule_ids ?? [])
+const tierBObservations = computed<TierBObservation[]>(
+  () => detail.value?.tier_b?.observations ?? [],
+)
+const activeEvidence = computed<Evidence | null>(
+  () => evidence.value.find((item) => item.id === activeEvidenceId.value) ?? null,
+)
 
 function stopPolling(): void {
   if (timer !== undefined) {
@@ -40,7 +61,7 @@ function stopPolling(): void {
 function startPolling(): void {
   stopPolling()
   timer = window.setInterval(() => {
-    if (isPending.value) {
+    if (shouldPoll.value) {
       void fetchDetail(true)
     }
   }, 2000)
@@ -64,7 +85,7 @@ async function fetchDetail(silent = false): Promise<void> {
     if (data.status === 'completed' && !sourceLoaded.value) {
       await loadSource()
     }
-    if (!isPending.value) stopPolling()
+    if (!shouldPoll.value) stopPolling()
   } catch (error) {
     if (!silent) {
       ElMessage.error(error instanceof Error ? error.message : '获取任务失败')
@@ -81,8 +102,17 @@ function locateLine(line: number): void {
   void nextTick(() => viewerRef.value?.revealLine(line))
 }
 
+function openEvidence(evidenceId: string): void {
+  activeEvidenceId.value = evidenceId
+  evidenceDialogVisible.value = true
+}
+
 function back(): void {
   void router.push({ name: 'history' })
+}
+
+function openBatch(batchId: string): void {
+  void router.push({ name: 'history', query: { batch_id: batchId } })
 }
 
 function refresh(): void {
@@ -100,14 +130,14 @@ watch(
     selectedLine.value = null
     activeTab.value = 'findings'
     void fetchDetail().then(() => {
-      if (isPending.value) startPolling()
+      if (shouldPoll.value) startPolling()
     })
   },
 )
 
 onMounted(async () => {
   await fetchDetail()
-  if (isPending.value) startPolling()
+  if (shouldPoll.value) startPolling()
 })
 
 onBeforeUnmount(stopPolling)
@@ -131,9 +161,22 @@ onBeforeUnmount(stopPolling)
             <div class="title-line">
               <h1>{{ detail.filename }}</h1>
               <el-tag :type="statusInfo.type" round>{{ statusInfo.label }}</el-tag>
+              <el-tag v-if="detail.replay" type="warning" effect="plain" round>
+                replay · 缓存回放
+              </el-tag>
             </div>
             <div class="meta-row">
               <span>任务 ID：<code>{{ detail.id }}</code></span>
+              <span v-if="detail.batch_id">
+                批次：
+                <el-link
+                  type="primary"
+                  :underline="false"
+                  @click="openBatch(detail.batch_id)"
+                >
+                  {{ detail.batch_id.slice(0, 8) }}…
+                </el-link>
+              </span>
               <span>提交时间：{{ formatDateTime(detail.created_at) }}</span>
               <span v-if="detail.model">模型：{{ detail.model }}</span>
               <span v-if="detail.duration_ms != null">
@@ -239,7 +282,22 @@ onBeforeUnmount(stopPolling)
                     <strong>修复建议：</strong>{{ finding.suggestion }}
                   </p>
                   <footer>
-                    <span>证据：{{ finding.evidence_ids.join('、') }}</span>
+                    <span class="evidence-refs">
+                      证据：
+                      <template v-if="finding.evidence_ids.length">
+                        <el-link
+                          v-for="evidenceId in finding.evidence_ids"
+                          :key="evidenceId"
+                          type="primary"
+                          :underline="false"
+                          class="evidence-link"
+                          @click="openEvidence(evidenceId)"
+                        >
+                          {{ evidenceId }}
+                        </el-link>
+                      </template>
+                      <span v-else>—</span>
+                    </span>
                     <span v-if="finding.tier">Tier {{ finding.tier }}</span>
                   </footer>
                 </article>
@@ -319,6 +377,80 @@ onBeforeUnmount(stopPolling)
               <pre class="json-block">{{ JSON.stringify(detail.validation, null, 2) }}</pre>
             </el-tab-pane>
 
+            <el-tab-pane label="运行留痕" name="trace">
+              <el-descriptions
+                v-if="meta || detail.disabled_rule_ids.length"
+                :column="2"
+                border
+                size="small"
+              >
+                <el-descriptions-item label="Run ID">
+                  {{ meta?.run_id || detail.run_id || '—' }}
+                </el-descriptions-item>
+                <el-descriptions-item label="提示词版本">
+                  {{ meta?.prompt_version || '—' }}
+                </el-descriptions-item>
+                <el-descriptions-item label="请求模型">
+                  {{ meta?.requested_model || detail.model || '—' }}
+                </el-descriptions-item>
+                <el-descriptions-item label="响应模型">
+                  {{ (meta?.response_models ?? []).join(' / ') || '—' }}
+                </el-descriptions-item>
+                <el-descriptions-item label="快照日期">
+                  {{ meta?.snapshot_date || '—' }}
+                </el-descriptions-item>
+                <el-descriptions-item label="生成时间">
+                  {{ formatDateTime(meta?.generated_at) }}
+                </el-descriptions-item>
+                <el-descriptions-item label="Semgrep 版本">
+                  {{ meta?.semgrep_version || '—' }}
+                </el-descriptions-item>
+                <el-descriptions-item label="规则集 commit">
+                  <code v-if="meta?.rule_commit">{{ meta.rule_commit }}</code>
+                  <span v-else>—</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="Token 用量">
+                  <template v-if="meta?.token_usage">
+                    总计 {{ meta.token_usage.total_tokens }}（输入
+                    {{ meta.token_usage.prompt_tokens }} / 输出
+                    {{ meta.token_usage.completion_tokens }}）
+                  </template>
+                  <span v-else>未返回用量</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="耗时">
+                  {{ formatDuration(detail.duration_ms) }}
+                </el-descriptions-item>
+                <el-descriptions-item label="源码窗口" :span="2">
+                  <template v-if="meta?.prompt_source">
+                    {{ meta.prompt_source.windowed ? '按证据 ±30 行开窗发送' : '全文发送' }}；
+                    发送 {{ meta.prompt_source.kept_lines }} 行，省略
+                    {{ meta.prompt_source.omitted_lines }} 行；校验使用完整
+                    {{ meta.total_lines ?? '—' }} 行源码
+                  </template>
+                  <span v-else>—</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="本次禁用规则" :span="2">
+                  <template v-if="disabledRuleIds.length">
+                    <el-tag
+                      v-for="rule in disabledRuleIds"
+                      :key="rule"
+                      size="small"
+                      effect="plain"
+                      style="margin-right: 6px"
+                    >
+                      {{ rule }}
+                    </el-tag>
+                  </template>
+                  <span v-else>无（仅使用全局配置）</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="原始扫描输出" :span="2">
+                  <span v-if="meta?.raw_output_path">{{ meta.raw_output_path }}</span>
+                  <span v-else>—</span>
+                </el-descriptions-item>
+              </el-descriptions>
+              <el-empty v-else description="暂无运行留痕信息" />
+            </el-tab-pane>
+
             <el-tab-pane label="原始产物" name="artifacts">
               <el-empty v-if="!detail.artifacts.length" description="暂无产物" />
               <div v-else class="artifact-list">
@@ -335,11 +467,125 @@ onBeforeUnmount(stopPolling)
             </el-tab-pane>
           </el-tabs>
         </el-card>
+
+        <!-- Tier B is a collapsed, evidence-free supplementary section. It is
+             never merged with Tier A findings or metrics. -->
+        <el-card class="panel-card tier-b-card" shadow="never">
+          <template #header>
+            <div class="card-title tier-b-title">
+              <span>Tier B 补充观察</span>
+              <el-tag type="warning" effect="plain" size="small">未经证据验证</el-tag>
+              <el-tag type="info" effect="plain" size="small">不计入 A 级指标</el-tag>
+            </div>
+          </template>
+          <div v-if="tierBStatus === 'pending' || tierBStatus === 'running'" class="tier-b-pending">
+            <el-icon class="spin"><Loading /></el-icon>
+            <span>
+              {{ tierBStatus === 'pending' ? 'Tier B 排队中' : 'Tier B 正在生成无证据补充观察' }}，
+              请稍候…
+            </span>
+          </div>
+          <el-alert
+            v-else-if="tierBStatus === 'failed'"
+            type="warning"
+            :closable="false"
+            :title="detail.tier_b_error || 'Tier B 未完成'"
+            description="Tier A 的结论与校验不受影响；Tier B 仅作为独立补充记录。"
+          />
+          <p v-if="detail.tier_b" class="hint" style="margin-bottom: 8px">
+            <template v-if="detail.tier_b_model">模型：{{ detail.tier_b_model }}　</template>
+            <template v-if="detail.tier_b.prompt_version">
+              提示词：{{ detail.tier_b.prompt_version }}　
+            </template>
+            <template v-if="detail.tier_b.elapsed_ms != null">
+              耗时：{{ formatDuration(detail.tier_b.elapsed_ms) }}　
+            </template>
+            <template v-if="detail.tier_b.token_usage">
+              Token：{{ detail.tier_b.token_usage.total_tokens }}（输入
+              {{ detail.tier_b.token_usage.prompt_tokens }} / 输出
+              {{ detail.tier_b.token_usage.completion_tokens }}）
+            </template>
+          </p>
+          <el-collapse v-if="detail.tier_b">
+            <el-collapse-item name="tier-b">
+              <template #title>
+                <span>
+                  {{ detail.tier_b.summary || '查看 Tier B 补充观察' }}
+                  <em class="tier-b-count">（{{ tierBObservations.length }} 条）</em>
+                </span>
+              </template>
+              <el-empty
+                v-if="!tierBObservations.length"
+                description="Tier B 未给出补充观察"
+                :image-size="64"
+              />
+              <div v-else class="finding-grid">
+                <article
+                  v-for="(observation, index) in tierBObservations"
+                  :key="index"
+                  class="finding-card tier-b-card-item"
+                >
+                  <header>
+                    <el-tag
+                      :type="severityMeta(observation.severity).type"
+                      effect="dark"
+                      size="small"
+                    >
+                      {{ severityMeta(observation.severity).label }}
+                    </el-tag>
+                    <el-tag type="info" effect="plain" size="small">
+                      {{ observation.cwe }}
+                    </el-tag>
+                    <h3>{{ observation.title }}</h3>
+                  </header>
+                  <p class="finding-reason">{{ observation.reason }}</p>
+                  <p v-if="observation.suggestion" class="suggestion">
+                    <strong>修复建议：</strong>{{ observation.suggestion }}
+                  </p>
+                  <footer>
+                    <span>Tier B · 无行号、无证据引用，请人工复核</span>
+                  </footer>
+                </article>
+              </div>
+            </el-collapse-item>
+          </el-collapse>
+          <div v-else class="tier-b-pending">
+            <span>暂无 Tier B 结果</span>
+          </div>
+        </el-card>
       </template>
     </template>
 
     <el-card v-else shadow="never" class="panel-card">
       <el-empty description="未找到任务" />
     </el-card>
+
+    <el-dialog v-model="evidenceDialogVisible" title="证据溯源" width="680px">
+      <el-descriptions v-if="activeEvidence" :column="1" border>
+        <el-descriptions-item label="证据 ID">{{ activeEvidence.id }}</el-descriptions-item>
+        <el-descriptions-item label="规则（rule_id）">
+          <code>{{ activeEvidence.rule_id }}</code>
+        </el-descriptions-item>
+        <el-descriptions-item label="严重级别">{{ activeEvidence.severity }}</el-descriptions-item>
+        <el-descriptions-item label="CWE">{{ activeEvidence.cwe || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="源码位置">
+          {{ activeEvidence.file }}
+          <span v-if="activeEvidence.start_line === activeEvidence.end_line">
+            :{{ activeEvidence.start_line }}
+          </span>
+          <span v-else>
+            :{{ activeEvidence.start_line }}-{{ activeEvidence.end_line }}
+          </span>
+        </el-descriptions-item>
+        <el-descriptions-item label="证据片段">
+          <pre class="snippet">{{ activeEvidence.snippet }}</pre>
+        </el-descriptions-item>
+        <el-descriptions-item label="规则说明">{{ activeEvidence.message }}</el-descriptions-item>
+        <el-descriptions-item label="指纹">
+          <code>{{ activeEvidence.fingerprint }}</code>
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-empty v-else description="未找到对应的基础证据" />
+    </el-dialog>
   </div>
 </template>

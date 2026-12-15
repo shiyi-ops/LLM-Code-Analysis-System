@@ -1,0 +1,194 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00687.java（共 156 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Nick Sanidas
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/crypto-00/BenchmarkTest00687")
+ 28 | public class BenchmarkTest00687 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         doPost(request, response);
+ 36 |     }
+ 37 | 
+ 38 |     @Override
+ 39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 40 |             throws ServletException, IOException {
+ 41 |         response.setContentType("text/html;charset=UTF-8");
+ 42 | 
+ 43 |         String[] values = request.getParameterValues("BenchmarkTest00687");
+ 44 |         String param;
+ 45 |         if (values != null && values.length > 0) param = values[0];
+ 46 |         else param = "";
+ 47 | 
+ 48 |         String bar;
+ 49 | 
+ 50 |         // Simple ? condition that assigns param to bar on false condition
+ 51 |         int num = 106;
+ 52 | 
+ 53 |         bar = (7 * 42) - num > 200 ? "This should never happen" : param;
+ 54 | 
+ 55 |         // Code based on example from:
+ 56 |         // http://examples.javacodegeeks.com/core-java/crypto/encrypt-decrypt-file-stream-with-des/
+ 57 |         // AES/GCM example from:
+ 58 |         // https://javainterviewpoint.com/java-aes-256-gcm-encryption-and-decryption/
+ 59 |         // 16-byte initialization vector
+ 60 |         //	    byte[] iv = {
+ 61 |         //	    	(byte)0xB2, (byte)0x12, (byte)0xD5, (byte)0xB2,
+ 62 |         //	    	(byte)0x44, (byte)0x21, (byte)0xC3, (byte)0xC3,
+ 63 |         //	    	(byte)0xF3, (byte)0x3C, (byte)0x23, (byte)0xB9,
+ 64 |         //	    	(byte)0x9E, (byte)0xC5, (byte)0x77, (byte)0x0B033
+ 65 |         //	    };
+ 66 |         java.security.SecureRandom random = new java.security.SecureRandom();
+ 67 |         byte[] iv = random.generateSeed(16);
+ 68 | 
+ 69 |         try {
+ 70 |             javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NOPADDING");
+ 71 | 
+ 72 |             // Prepare the cipher to encrypt
+ 73 |             javax.crypto.SecretKey key = javax.crypto.KeyGenerator.getInstance("AES").generateKey();
+ 74 |             javax.crypto.spec.GCMParameterSpec paramSpec =
+ 75 |                     new javax.crypto.spec.GCMParameterSpec(16 * 8, iv);
+ 76 |             c.init(javax.crypto.Cipher.ENCRYPT_MODE, key, paramSpec);
+ 77 | 
+ 78 |             // encrypt and store the results
+ 79 |             byte[] input = {(byte) '?'};
+ 80 |             Object inputParam = bar;
+ 81 |             if (inputParam instanceof String) input = ((String) inputParam).getBytes();
+ 82 |             if (inputParam instanceof java.io.InputStream) {
+ 83 |                 byte[] strInput = new byte[1000];
+ 84 |                 int i = ((java.io.InputStream) inputParam).read(strInput);
+ 85 |                 if (i == -1) {
+ 86 |                     response.getWriter()
+ 87 |                             .println(
+ 88 |                                     "This input source requires a POST, not a GET. Incompatible UI for the InputStream source.");
+ 89 |                     return;
+ 90 |                 }
+ 91 |                 input = java.util.Arrays.copyOf(strInput, i);
+ 92 |             }
+ 93 |             byte[] result = c.doFinal(input);
+ 94 | 
+ 95 |             java.io.File fileTarget =
+ 96 |                     new java.io.File(
+ 97 |                             new java.io.File(org.owasp.benchmark.helpers.Utils.TESTFILES_DIR),
+ 98 |                             "passwordFile.txt");
+ 99 |             java.io.FileWriter fw =
+100 |                     new java.io.FileWriter(fileTarget, true); // the true will append the new data
+101 |             fw.write(
+102 |                     "secret_value="
+103 |                             + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)
+104 |                             + "\n");
+105 |             fw.close();
+106 |             response.getWriter()
+107 |                     .println(
+108 |                             "Sensitive value: '"
+109 |                                     + org.owasp
+110 |                                             .esapi
+111 |                                             .ESAPI
+112 |                                             .encoder()
+113 |                                             .encodeForHTML(new String(input))
+114 |                                     + "' encrypted and stored<br/>");
+115 | 
+116 |         } catch (java.security.NoSuchAlgorithmException e) {
+117 |             response.getWriter()
+118 |                     .println(
+119 |                             "Problem executing crypto - javax.crypto.Cipher.getInstance(java.lang.String) Test Case");
+120 |             e.printStackTrace(response.getWriter());
+121 |             throw new ServletException(e);
+122 |         } catch (javax.crypto.NoSuchPaddingException e) {
+123 |             response.getWriter()
+124 |                     .println(
+125 |                             "Problem executing crypto - javax.crypto.Cipher.getInstance(java.lang.String) Test Case");
+126 |             e.printStackTrace(response.getWriter());
+127 |             throw new ServletException(e);
+128 |         } catch (javax.crypto.IllegalBlockSizeException e) {
+129 |             response.getWriter()
+130 |                     .println(
+131 |                             "Problem executing crypto - javax.crypto.Cipher.getInstance(java.lang.String) Test Case");
+132 |             e.printStackTrace(response.getWriter());
+133 |             throw new ServletException(e);
+134 |         } catch (javax.crypto.BadPaddingException e) {
+135 |             response.getWriter()
+136 |                     .println(
+137 |                             "Problem executing crypto - javax.crypto.Cipher.getInstance(java.lang.String) Test Case");
+138 |             e.printStackTrace(response.getWriter());
+139 |             throw new ServletException(e);
+140 |         } catch (java.security.InvalidKeyException e) {
+141 |             response.getWriter()
+142 |                     .println(
+143 |                             "Problem executing crypto - javax.crypto.Cipher.getInstance(java.lang.String) Test Case");
+144 |             e.printStackTrace(response.getWriter());
+145 |             throw new ServletException(e);
+146 |         } catch (java.security.InvalidAlgorithmParameterException e) {
+147 |             response.getWriter()
+148 |                     .println(
+149 |                             "Problem executing crypto - javax.crypto.Cipher.getInstance(java.lang.String) Test Case");
+150 |             e.printStackTrace(response.getWriter());
+151 |             throw new ServletException(e);
+152 |         }
+153 |         response.getWriter()
+154 |                 .println("Crypto Test javax.crypto.Cipher.getInstance(java.lang.String) executed");
+155 |     }
+156 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

@@ -49,31 +49,41 @@ def validate_review(
     result: ReviewResult,
     evidences: Sequence[Evidence],
     total_lines: int,
+    *,
+    require_verdicts: bool = True,
+    c3c4_enabled: bool = True,
 ) -> tuple[ValidatedReviewResult, ValidationReport]:
+    """Validate a result against the evidence pool.
+
+    ``require_verdicts=False`` is the "去 verdicts" ablation: findings may cite
+    any existing evidence and C1 only checks existence.  ``c3c4_enabled=False``
+    is the "去 C3/C4" ablation: line and quote are no longer checked/rewritten.
+    """
     evidence_by_id = {ev.id: ev for ev in evidences}
     missing: list[str] = []
     unknown: list[str] = []
     duplicates: list[str] = []
     valid_verdicts: dict[str, Verdict] = {}
 
-    for verdict in result.verdicts:
-        eid = verdict.evidence_id
-        if eid not in evidence_by_id:
-            unknown.append(eid)
-            continue
-        if eid in valid_verdicts:
-            duplicates.append(eid)
-            continue
-        valid_verdicts[eid] = verdict
+    if require_verdicts:
+        for verdict in result.verdicts:
+            eid = verdict.evidence_id
+            if eid not in evidence_by_id:
+                unknown.append(eid)
+                continue
+            if eid in valid_verdicts:
+                duplicates.append(eid)
+                continue
+            valid_verdicts[eid] = verdict
 
-    for ev in evidences:
-        if ev.id not in valid_verdicts:
-            missing.append(ev.id)
+        for ev in evidences:
+            if ev.id not in valid_verdicts:
+                missing.append(ev.id)
 
     confirmed_ids = {
         eid for eid, verdict in valid_verdicts.items()
         if verdict.verdict == "confirmed"
-    }
+    } if require_verdicts else set()
 
     feedback_parts: list[str] = []
     if missing:
@@ -107,20 +117,32 @@ def validate_review(
         for eid in finding.evidence_ids:
             if eid not in evidence_by_id:
                 c1_details.append(f"不存在的 evidence_id {eid}")
+            elif not require_verdicts:
+                continue
             elif eid not in valid_verdicts:
                 c1_details.append(f"缺少 verdict，无法确认 {eid}")
             elif eid not in confirmed_ids:
                 c1_details.append(f"verdict 为 dismissed：{eid}")
         c1_failed = bool(c1_details)
         if c1_failed:
+            c1_rule = (
+                "finding 只能引用已 confirmed 的证据。"
+                if require_verdicts
+                else "finding 只能引用给定证据池中的 evidence_id。"
+            )
+            c1_hint = (
+                "请只引用 verdict 为 confirmed 的证据，或删除该 finding。"
+                if require_verdicts
+                else "请只引用给定证据池中存在的 evidence_id，或删除该 finding。"
+            )
             failures.append(CheckFailure(
                 check="C1",
-                detail="；".join(c1_details) + "。finding 只能引用已 confirmed 的证据。",
+                detail="；".join(c1_details) + "。" + c1_rule,
             ))
             feedback_parts.append(
                 f"C1: findings[{index}] 引用了不存在的或未确认的证据（"
                 + "；".join(c1_details)
-                + "）；请只引用 verdict 为 confirmed 的证据，或删除该 finding。"
+                + "）；" + c1_hint
             )
 
         # C2 — line must be inside the file range.
@@ -139,7 +161,7 @@ def validate_review(
         # C3 — line within 2 lines of a cited evidence start.
         c3_failed = False
         rewritten_line = finding.line
-        if cited_evidences:
+        if c3c4_enabled and cited_evidences:
             if not any(abs(finding.line - ev.start_line) <= 2 for ev in cited_evidences):
                 c3_failed = True
                 chosen = min(
@@ -157,15 +179,17 @@ def validate_review(
                 ))
 
         # C4 — quote must be a whitespace-insensitive substring of a cited snippet.
-        quote_norm = normalize_quote(finding.quote)
-        c4_failed = not quote_norm or not any(
-            quote_norm in normalize_quote(ev.snippet) for ev in cited_evidences
-        )
-        if c4_failed:
-            failures.append(CheckFailure(
-                check="C4",
-                detail="quote 为空或不是所引证据源码片段的子串（去掉空白后比较）。",
-            ))
+        c4_failed = False
+        if c3c4_enabled:
+            quote_norm = normalize_quote(finding.quote)
+            c4_failed = not quote_norm or not any(
+                quote_norm in normalize_quote(ev.snippet) for ev in cited_evidences
+            )
+            if c4_failed:
+                failures.append(CheckFailure(
+                    check="C4",
+                    detail="quote 为空或不是所引证据源码片段的子串（去掉空白后比较）。",
+                ))
 
         if failures:
             finding_failed += 1
@@ -217,8 +241,12 @@ def validate_review(
         valid_verdicts[ev.id] for ev in evidences if ev.id in valid_verdicts
     ]
 
-    verdict_total = len(result.verdicts) + len(missing)
-    verdict_failed = len(unknown) + len(duplicates) + len(missing)
+    if require_verdicts:
+        verdict_total = len(result.verdicts) + len(missing)
+        verdict_failed = len(unknown) + len(duplicates) + len(missing)
+    else:
+        verdict_total = 0
+        verdict_failed = 0
     finding_total = len(result.findings)
     total_conclusions = finding_total + verdict_total
     failed_conclusions = finding_failed + verdict_failed

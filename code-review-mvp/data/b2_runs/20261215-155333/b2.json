@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155333",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00419.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-01/BenchmarkTest00419）。审查确认：rememberMe 令牌由 SecureRandom.getInstance(\"SHA1PRNG\").nextGaussian() 生成，属于非密码学安全的伪随机数来源，且令牌值被直接回显到 HTTP 响应中，存在可预测性与信息泄露风险；此外 Cookie 的 Path 直接取自 request.getRequestURI()，未做规范化校验。请求参数 param 虽被读入并放入 List，但未参与任何敏感操作，未发现注入类问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 59,
+      "quote": "double stuff = java.security.SecureRandom.getInstance(\"SHA1PRNG\").nextGaussian();",
+      "title": "使用 SHA1PRNG 与 nextGaussian 生成 rememberMe 令牌，随机性不足",
+      "reason": "第 59-61 行用 SecureRandom.getInstance(\"SHA1PRNG\") 的 nextGaussian() 生成 double，再经 Double.toString(stuff).substring(2) 截取作为 rememberMeKey。SHA1PRNG 是弱/可预测的伪随机算法实现，nextGaussian() 基于正态分布变换，输出熵远低于密码学安全随机数，且 Double.toString 的十进制表示长度有限、可枚举空间小，攻击者可预测或暴力猜测该“记住我”令牌，从而伪造身份。",
+      "suggestion": "改用 java.security.SecureRandom 的默认强算法（new SecureRandom()）并调用 nextBytes 生成至少 128 位随机字节，再以 Base64/Hex 编码作为令牌；不要使用 nextGaussian() 或 Double.toString 派生令牌。",
+      "cwe": "CWE-338"
+    },
+    {
+      "severity": "medium",
+      "line": 97,
+      "quote": "response.getWriter()\n                        .println(\n                                user\n                                        + \" has been remembered with cookie: \"\n                                        + rememberMe.getName()\n                                        + \" whose value is: \"\n                                        + rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "将 rememberMe 令牌明文回显到 HTTP 响应",
+      "reason": "第 97-104 行把 rememberMe.getValue()（即认证令牌）直接写入响应体。令牌一旦出现在响应内容中，就可能被浏览器缓存、代理/日志记录、Referer 或 XSS 场景窃取，导致会话/身份被冒用。",
+      "suggestion": "不要在响应中输出令牌值；如需调试信息，仅输出 Cookie 名称或使用服务端日志并做脱敏处理。",
+      "cwe": "CWE-200"
+    },
+    {
+      "severity": "low",
+      "line": 93,
+      "quote": "rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet",
+      "title": "Cookie 的 Path 直接取自未校验的请求 URI",
+      "reason": "第 93 行将 request.getRequestURI() 原样设置为 Cookie 的 Path。该值来自客户端可控的请求行，未做规范化或白名单校验，可能包含异常路径（如包含分号参数、编码字符或超长路径），导致 Cookie 作用域被扩大或写入异常，影响令牌的隔离性。",
+      "suggestion": "使用固定的、服务端硬编码的上下文路径（如 request.getContextPath() + \"/weakrand-01\"）作为 Cookie Path，或对 URI 做严格规范化与白名单校验后再使用。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3190,
+  "generated_at": "2026-12-15T07:53:37.556264+00:00"
+}

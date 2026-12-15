@@ -1,0 +1,25 @@
+{
+  "config": {
+    "mode": "B3",
+    "sample_ids_hash": "bdd665c6d9d2040d",
+    "sample_count": 1,
+    "source_root": "",
+    "model": "",
+    "line_tolerance": 2,
+    "prompt_version": "m2-v1"
+  },
+  "started_at": "2026-12-15T07:19:12.550966+00:00",
+  "updated_at": "2026-12-15T07:19:25.128536+00:00",
+  "ground_truth_count": 1,
+  "completed_count": 1,
+  "failed_count": 0,
+  "metadata": {
+    "rule_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+    "semgrep_version": "1.189.0",
+    "tier_b_model": "deepseek-chat",
+    "model": "deepseek-chat",
+    "prompt_version": "m2-v1",
+    "timestamp": "2026-12-15T07:19:25.127536+00:00"
+  },
+  "csv": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\selftests\\a7_b3_single\\metrics.csv"
+}

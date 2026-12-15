@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155254",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00332.java",
+  "summary": "本次审查了 BenchmarkTest00332.java（91 行）。该 Servlet 从请求头 BenchmarkTest00332 读取参数并做 URL 解码，随后经过 StringBuilder、HashMap、substring、Base64 编解码、split 等一串传播器处理，但最终用于拼接 SQL 的变量 bar 来自常量字符串 \"barbarians_at_the_gate\" 经 ThingFactory/ThingInterface 反射调用后的返回值，与用户输入无数据流关联，因此第 76 行的 SQL 拼接不构成可利用的注入。真正可确认的问题有两处：一是第 76 行把外部可控值以字符串拼接方式嵌入 SQL 文本（虽然当前 bar 为常量，但写法本身不安全，且与第 82 行的参数化占位符混用，属于不良实践）；二是第 51 行对请求头值调用 URLDecoder.decode 时未捕获 IllegalArgumentException，畸形百分号编码会抛出未处理异常导致 500 错误。此外第 86-88 行的异常处理在 hideSQLErrors 为 false 时把 SQLException 包装为 ServletException 抛出，可能向客户端泄露数据库错误细节。整体风险等级为中低。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 76,
+      "quote": "String sql = \"SELECT * from USERS where USERNAME=? and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造（当前数据流为常量，但写法不安全）",
+      "reason": "第 76 行将变量 bar 直接拼接进 SQL 文本，而同一语句中又使用了参数化占位符 USERNAME=?，两种方式混用。虽然本文件中 bar 来源于第 73 行的常量 \"barbarians_at_the_gate\" 经 thing.doSomething 反射调用后的返回值，与第 44-51 行读取的请求头参数没有数据流关联，因此当前不可被外部输入利用；但该写法一旦上游数据流被修改（例如把 bar 换成 param 或 f40477），就会立即形成 SQL 注入。属于可确认的不安全编码模式。",
+      "suggestion": "统一使用参数化查询：将 PASSWORD 也改为占位符，即 \"SELECT * from USERS where USERNAME=? and PASSWORD=?\"，并通过 statement.setString(2, bar) 绑定值，禁止任何形式的字符串拼接构造 SQL。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 51,
+      "quote": "param = java.net.URLDecoder.decode(param, \"UTF-8\");",
+      "title": "对请求头值做 URL 解码未处理非法编码异常",
+      "reason": "第 51 行对来自请求头（第 44-47 行）的外部可控字符串调用 URLDecoder.decode，该方法在遇到畸形百分号序列（如 \"%\"、\"%zz\"）时会抛出 IllegalArgumentException，而此处未做任何捕获或校验，异常会向上传播导致请求以 500 错误结束，可被用于制造异常行为或探测服务端实现细节。",
+      "suggestion": "对解码操作做异常处理，捕获 IllegalArgumentException 并按无效输入处理（返回 400 或使用默认值），或先校验输入格式后再解码。",
+      "cwe": "CWE-20"
+    },
+    {
+      "severity": "low",
+      "line": 88,
+      "quote": "} else throw new ServletException(e);",
+      "title": "数据库异常被直接包装抛出，可能泄露 SQL 与数据库细节",
+      "reason": "第 85-88 行在 hideSQLErrors 为 false 时把捕获到的 SQLException 原样包装成 ServletException 抛出，容器默认错误页可能把异常消息（包含 SQL 语句、表名、驱动信息）返回给客户端，为攻击者提供数据库结构信息。",
+      "suggestion": "始终向客户端返回通用错误信息，仅在服务端日志中记录详细异常；不要将原始 SQLException 直接抛给容器错误页。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3759,
+  "generated_at": "2026-12-15T07:52:59.300868+00:00"
+}

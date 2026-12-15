@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155553-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01137.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-02/BenchmarkTest01137）。审查确认：rememberMe 令牌由 SecureRandom 生成，且 Cookie 已设置 Secure/HttpOnly，随机数强度本身不构成缺陷；但存在两处可直接确认的问题：(1) 第 84-85 行将客户端可控的 Cookie 值与 session 属性做 equals 比较，且 session 属性可能为 null，存在空指针异常风险（可被外部请求触发，导致 500 错误/异常行为）；(2) 第 104-111 行把 rememberMe 令牌明文回显到 HTTP 响应体中，令牌泄露给任何能读取响应的中间方或日志，削弱了该令牌作为认证凭据的保密性。此外，第 54 行将非标准 HTTP 头名称直接作为参数来源，属于不可信输入，但本文件中该值仅经字符串拼接后未被用于敏感操作，未构成可利用漏洞。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 84,
+      "quote": "                        if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "Cookie 值与 session 属性比较时未做 null 校验，可触发 NullPointerException",
+      "reason": "request.getSession().getAttribute(cookieName) 返回 Object，在会话中尚未写入该属性（例如会话过期、被重建，或攻击者直接构造同名 Cookie 发起首次请求）时返回 null。此时 cookie.getValue().equals(null) 虽返回 false 不会抛异常，但若 cookie.getValue() 为 null（容器实现差异或异常 Cookie 解析）则会抛出 NullPointerException；同时该比较把客户端完全可控的 Cookie 值直接与服务器端秘密做 equals 比较，属于不可信输入参与安全判定，且比较过程非恒定时间，存在时序侧信道与逻辑绕过风险。",
+      "suggestion": "先取出 session 属性并做显式判空，再使用恒定时间比较，例如：Object expected = request.getSession().getAttribute(cookieName); if (expected != null && cookie.getValue() != null && MessageDigest.isEqual(cookie.getValue().getBytes(StandardCharsets.UTF_8), expected.toString().getBytes(StandardCharsets.UTF_8))) { foundUser = true; }",
+      "cwe": "CWE-476"
+    },
+    {
+      "severity": "medium",
+      "line": 104,
+      "quote": "                response.getWriter()\n                        .println(\n                                user\n                                        + \" has been remembered with cookie: \"\n                                        + rememberMe.getName()\n                                        + \" whose value is: \"\n                                        + rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "rememberMe 认证令牌被明文回显到 HTTP 响应体",
+      "reason": "rememberMeKey 是用于“记住我”功能的会话凭据（第 102 行同时写入 session 属性并在第 97 行下发为 Cookie）。第 104-111 行把 rememberMe.getValue() 直接拼接到响应 HTML 中输出，使该凭据暴露在响应体、浏览器缓存、代理日志与访问日志中，任何能读取响应的第三方都可获得该令牌并冒充用户，属于敏感信息泄露。",
+      "suggestion": "不要在响应中输出 Cookie 的值，仅提示“已记住该用户”即可；如需调试信息，应通过服务端日志以脱敏方式记录，并确保生产环境不输出任何令牌内容。",
+      "cwe": "CWE-200"
+    },
+    {
+      "severity": "low",
+      "line": 54,
+      "quote": "                param = name; // Grabs the name of the first non-standard header as the parameter",
+      "title": "将不可信的非标准 HTTP 头名称作为参数来源",
+      "reason": "param 直接取自客户端可控的 HTTP 头名称（第 44-58 行遍历 request.getHeaderNames()），随后经第 61 行传入内部类 Test.doSomething 并拼接为 bar。虽然本文件中 bar 未被用于 SQL、命令、文件路径等敏感操作，但该模式把完全不可信的输入引入数据流，一旦后续代码复用该值即可能演变为注入类漏洞；同时第 59 行注释明确说明未做 URL 解码，输入未经任何规范化或白名单校验。",
+      "suggestion": "对来自请求头的值实施白名单校验（例如仅允许 [A-Za-z0-9_-]{1,64}），或改用明确的参数名从 request.getParameter 获取并做长度与字符集限制；避免将头名称这类不可信字符串直接作为业务参数传递。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4427,
+  "generated_at": "2026-12-15T07:55:59.102759+00:00"
+}

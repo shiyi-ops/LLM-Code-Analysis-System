@@ -1,0 +1,100 @@
+[
+  {
+    "call": 1,
+    "stage": "initial",
+    "requested_model": "deepseek-chat",
+    "status": "ok",
+    "error": null,
+    "result": {
+      "summary": "本次审查确认了 1 条静态分析证据：HTTP 请求参数 param 未经任何过滤或转义即被拼接进 LDAP 搜索过滤器，并直接传入 ctx.search()，构成 LDAP 注入风险。第 91 行对 filter 的 encodeForHTML 仅用于响应输出，无法阻止注入。建议对用户输入进行 LDAP 过滤器元字符转义或改用白名单校验。",
+      "verdicts": [
+        {
+          "evidence_id": "EV-0001",
+          "verdict": "confirmed",
+          "reason": "第 44-47 行从 request.getParameterValues(\"BenchmarkTest00044\") 取值赋给 param，第 56 行以字符串拼接方式构造 filter = \"(&(objectclass=person)(uid=\" + param + \"))\"，第 59 行直接将该 filter 传入 ctx.search(base, filter, sc)。在 param 进入 LDAP 查询之前，代码中不存在任何转义、白名单校验或过滤处理（第 91 行的 encodeForHTML 仅作用于响应输出，且发生在查询之后），因此攻击者可通过注入 LDAP 过滤器元字符（如 *、)(、| 等）改变查询语义，证据成立。"
+        }
+      ],
+      "findings": [
+        {
+          "evidence_ids": [
+            "EV-0001"
+          ],
+          "severity": "high",
+          "line": 59,
+          "quote": "ctx.search(base, filter, sc);",
+          "title": "HTTP 请求参数未净化即拼接进 LDAP 搜索过滤器，存在 LDAP 注入",
+          "reason": "param 直接来源于 request.getParameterValues(\"BenchmarkTest00044\")（第 44-47 行），在第 56 行被原样拼接进 LDAP 过滤器 \"(&(objectclass=person)(uid=\" + param + \"))\"，随后在第 59 行作为搜索过滤器传给 ctx.search()。整个数据流中没有任何 LDAP 元字符转义或白名单校验，攻击者可通过构造如 *)(uid=*))(|(uid=* 之类的输入改变过滤器逻辑，绕过 uid 精确匹配条件，读取或枚举 LDAP 目录中的其他条目。第 91 行的 encodeForHTML 只用于响应输出，且发生在查询之后，不能缓解该注入。",
+          "suggestion": "在拼接过滤器前对 param 进行 LDAP 过滤器元字符转义（如对 \\、*、(、)、NUL 等字符按 RFC 4515 规则转义），或使用 org.springframework.ldap.support.LdapEncoder.nameEncode/filterEncode 等工具方法；更稳妥的做法是改用参数化/占位符方式构造查询，并对 uid 做白名单格式校验（如仅允许字母数字）。"
+        }
+      ]
+    },
+    "attempts": [
+      {
+        "stage": "initial",
+        "attempt": 1,
+        "ok": true,
+        "error": null,
+        "response_model": "deepseek-flash",
+        "response": {
+          "id": "6b83547b-d295-4891-ac51-751b117e3da7",
+          "choices": [
+            {
+              "finish_reason": "tool_calls",
+              "index": 0,
+              "logprobs": null,
+              "message": {
+                "content": "",
+                "refusal": null,
+                "role": "assistant",
+                "annotations": null,
+                "audio": null,
+                "function_call": null,
+                "tool_calls": [
+                  {
+                    "id": "call_00_tRMSB3Y584H7pGZAA1w99001",
+                    "function": {
+                      "arguments": "{\"summary\": \"本次审查确认了 1 条静态分析证据：HTTP 请求参数 param 未经任何过滤或转义即被拼接进 LDAP 搜索过滤器，并直接传入 ctx.search()，构成 LDAP 注入风险。第 91 行对 filter 的 encodeForHTML 仅用于响应输出，无法阻止注入。建议对用户输入进行 LDAP 过滤器元字符转义或改用白名单校验。\", \"verdicts\": [{\"evidence_id\": \"EV-0001\", \"verdict\": \"confirmed\", \"reason\": \"第 44-47 行从 request.getParameterValues(\\\"BenchmarkTest00044\\\") 取值赋给 param，第 56 行以字符串拼接方式构造 filter = \\\"(&(objectclass=person)(uid=\\\" + param + \\\"))\\\"，第 59 行直接将该 filter 传入 ctx.search(base, filter, sc)。在 param 进入 LDAP 查询之前，代码中不存在任何转义、白名单校验或过滤处理（第 91 行的 encodeForHTML 仅作用于响应输出，且发生在查询之后），因此攻击者可通过注入 LDAP 过滤器元字符（如 *、)(、| 等）改变查询语义，证据成立。\"}], \"findings\": [{\"evidence_ids\": [\"EV-0001\"], \"severity\": \"high\", \"line\": 59, \"quote\": \"ctx.search(base, filter, sc);\", \"title\": \"HTTP 请求参数未净化即拼接进 LDAP 搜索过滤器，存在 LDAP 注入\", \"reason\": \"param 直接来源于 request.getParameterValues(\\\"BenchmarkTest00044\\\")（第 44-47 行），在第 56 行被原样拼接进 LDAP 过滤器 \\\"(&(objectclass=person)(uid=\\\" + param + \\\"))\\\"，随后在第 59 行作为搜索过滤器传给 ctx.search()。整个数据流中没有任何 LDAP 元字符转义或白名单校验，攻击者可通过构造如 *)(uid=*))(|(uid=* 之类的输入改变过滤器逻辑，绕过 uid 精确匹配条件，读取或枚举 LDAP 目录中的其他条目。第 91 行的 encodeForHTML 只用于响应输出，且发生在查询之后，不能缓解该注入。\", \"suggestion\": \"在拼接过滤器前对 param 进行 LDAP 过滤器元字符转义（如对 \\\\、*、(、)、NUL 等字符按 RFC 4515 规则转义），或使用 org.springframework.ldap.support.LdapEncoder.nameEncode/filterEncode 等工具方法；更稳妥的做法是改用参数化/占位符方式构造查询，并对 uid 做白名单格式校验（如仅允许字母数字）。\"}]}",
+                      "name": "ReviewResult"
+                    },
+                    "type": "function",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "created": 1797319010,
+          "model": "deepseek-flash",
+          "object": "chat.completion",
+          "moderation": null,
+          "service_tier": null,
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "usage": {
+            "completion_tokens": 641,
+            "prompt_tokens": 2625,
+            "total_tokens": 3266,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": 0,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cache_write_tokens": null,
+              "cached_tokens": 2432
+            },
+            "prompt_cache_hit_tokens": 2432,
+            "prompt_cache_miss_tokens": 193
+          }
+        },
+        "usage": {
+          "prompt_tokens": 2625,
+          "completion_tokens": 641,
+          "total_tokens": 3266
+        },
+        "elapsed_ms": 2613
+      }
+    ]
+  }
+]

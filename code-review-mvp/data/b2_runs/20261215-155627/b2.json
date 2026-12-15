@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155627",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01284.java",
+  "summary": "该 Servlet 将请求参数 BenchmarkTest01284 未经任何编码或过滤直接拼接到 HTTP 响应体中（第 49 行），构成反射型跨站脚本（XSS）漏洞；同时第 48 行显式将 X-XSS-Protection 响应头设置为 0，主动关闭了浏览器的 XSS 过滤保护，进一步放大了风险。第 46 行通过内部类 Test 的 doSomething 方法对参数做了一次 List 增删的“数据流混淆”，但并未改变参数内容，污点数据仍完整流入响应输出。建议对输出内容进行 HTML 实体编码，并移除禁用 X-XSS-Protection 的代码。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 49,
+      "quote": "response.getWriter().write(\"Parameter value: \" + bar);",
+      "title": "反射型跨站脚本（XSS）：请求参数未编码直接写入响应体",
+      "reason": "第 43 行通过 request.getParameter(\"BenchmarkTest01284\") 获取用户可控参数，经第 46 行 Test.doSomething 处理后（该方法仅把参数放入 ArrayList 并 remove(0) 后取回，未做任何转义或校验），最终在第 49 行被直接拼接进 text/html 响应体输出。攻击者可在参数中注入 <script> 等 HTML/JavaScript 片段，在受害者浏览器中执行，导致会话劫持、页面篡改等后果。",
+      "suggestion": "在输出前对不可信数据做上下文相关的编码，例如使用 OWASP Java Encoder 的 Encode.forHtml(bar) 或 Apache Commons Text 的 StringEscapeUtils.escapeHtml4(bar)；更佳做法是使用模板引擎的自动转义机制，并对输入做白名单校验。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 48,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "主动关闭浏览器 XSS 过滤保护",
+      "reason": "代码显式将 X-XSS-Protection 响应头设置为 0，禁用了浏览器内置的反射型 XSS 过滤器，使第 49 行的未编码输出失去一层纵深防御，攻击载荷更容易被浏览器执行。",
+      "suggestion": "删除该 setHeader 调用；如需显式声明，应设置为 \"1; mode=block\"，并配合 Content-Security-Policy 等响应头构建纵深防御。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2564,
+  "generated_at": "2026-12-15T07:56:30.818100+00:00"
+}

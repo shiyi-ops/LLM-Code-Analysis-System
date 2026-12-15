@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3673,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "3d6e4b35-eb5e-4d9d-8fe6-dad0202f54c3",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_ixcNnIdjFambg9kWWRuB2961",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-02/BenchmarkTest01163）。核心问题在于第 55-56 行使用 java.lang.Math.random() 生成 rememberMe 会话标识值，Math.random() 基于可预测的伪随机数生成器（48 位种子），不具备密码学强度，攻击者可预测或暴力枚举该值从而伪造 rememberMe Cookie 冒充用户。此外，第 51 行对请求头值调用 URLDecoder.decode 未做异常处理，畸形输入会抛出 IllegalArgumentException 导致 500 错误；第 88-89 行将请求 URL 的主机名与请求 URI 直接写入 Cookie 的 Domain/Path 属性，缺乏校验。第 53 行经内部类 Test 传递的 param 在本方法后续逻辑中未被使用，未形成注入类风险。\", \"findings\": [{\"severity\": \"high\", \"line\": 55, \"quote\": \"        double value = java.lang.Math.random();\\n        String rememberMeKey = Double.toString(value).substring(2); // Trim off the 0. at the front.\", \"title\": \"使用 Math.random() 生成 rememberMe 令牌，随机性不足\", \"reason\": \"rememberMeKey 直接由 java.lang.Math.random() 派生，Math.random() 使用 java.util.Random 的 48 位种子线性同余伪随机算法，输出可被预测；且 Double.toString(value).substring(2) 只保留约 16-17 位十进制数字，熵进一步降低。该值被写入 rememberMe Cookie 并作为会话属性用于身份识别（第 73、85、91 行），攻击者可预测或枚举该值伪造 Cookie 冒充已认证用户。\", \"suggestion\": \"改用密码学安全随机源生成令牌，例如 java.security.SecureRandom 生成 16 字节以上随机数并做 Base64/Hex 编码；同时保证令牌长度足够（建议 ≥128 位熵），并在服务端以常量时间比较方式校验。\", \"cwe\": \"CWE-338\"}, {\"severity\": \"medium\", \"line\": 51, \"quote\": \"        param = java.net.URLDecoder.decode(param, \\\"UTF-8\\\");\", \"title\": \"URLDecoder.decode 未处理非法编码输入\", \"reason\": \"param 来自请求头 BenchmarkTest01163，属于不可信输入。URLDecoder.decode 在遇到非法百分号转义（如 \\\"%\\\"、\\\"%zz\\\"）时会抛出 IllegalArgumentException，方法未捕获该异常，将导致请求以 500 错误结束，可被用于制造异常行为或干扰日志/监控。\", \"suggestion\": \"对 decode 调用做异常处理（try/catch IllegalArgumentException），在解码失败时返回 400 或使用安全的默认值，避免未处理异常向上传播。\", \"cwe\": \"CWE-20\"}, {\"severity\": \"low\", \"line\": 88, \"quote\": \"            rememberMe.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\\n            rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet\", \"title\": \"Cookie 的 Domain/Path 直接取自请求内容且未校验\", \"reason\": \"Cookie 的 Domain 由 request.getRequestURL() 解析出的 Host 决定，Path 直接使用 request.getRequestURI()，两者均源自客户端可控的请求信息（如 Host 头）。若前置代理未严格校验 Host，可能导致 Cookie 被设置到非预期域或路径，扩大 Cookie 的作用范围。\", \"suggestion\": \"使用服务端配置的固定域名与固定路径（如从配置读取的受信主机名和 servlet 上下文路径）设置 Cookie 属性，不要直接采用请求中的 Host/URI 值；如需使用，应先与白名单比对。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321362,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 893,
+          "prompt_tokens": 2449,
+          "total_tokens": 3342,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1937
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2449,
+        "completion_tokens": 893,
+        "total_tokens": 3342
+      },
+      "elapsed_ms": 3673
+    }
+  ],
+  "generated_at": "2026-12-15T07:56:07.531737+00:00"
+}

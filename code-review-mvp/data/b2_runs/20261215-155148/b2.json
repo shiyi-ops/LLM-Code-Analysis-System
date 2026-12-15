@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155148",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00143.java",
+  "summary": "该 Servlet 从 HTTP 请求头 BenchmarkTest00143 读取参数并做 URL 解码，随后经 switch 分支赋值给 bar，最终作为 MessageDigest 的输入进行哈希，并把哈希结果追加写入固定文件 passwordFile.txt，同时把原始输入经 ESAPI encodeForHTML 后回显到响应。整体上，输入来源不可信但输出点均做了编码或哈希处理，未发现可直接确认的高危注入类缺陷。主要问题集中在：哈希算法名来自外部配置文件且未做白名单校验（可导致弱算法/异常）、文件写入路径与追加模式固定但缺少异常与资源关闭保护（FileWriter 未在 finally/try-with-resources 中关闭，异常时句柄泄漏）、以及将敏感输入回显到响应页面（信息暴露）。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 76,
+      "quote": "String algorithm = benchmarkprops.getProperty(\"hashAlg1\", \"SHA512\");\n            java.security.MessageDigest md = java.security.MessageDigest.getInstance(algorithm);",
+      "title": "哈希算法名来自外部配置文件且未做白名单校验",
+      "reason": "算法名从 benchmark.properties 读取后直接传给 MessageDigest.getInstance，未校验其是否属于允许的强算法集合。若配置文件被篡改或部署环境不可信，可指定 MD5/SHA-1 等弱算法，导致口令哈希强度不足；同时任意算法名会触发 NoSuchAlgorithmException 并抛出 ServletException，形成可控的异常路径。",
+      "suggestion": "对 algorithm 做白名单校验（例如仅允许 SHA-256/SHA-512），不在白名单内时使用默认强算法或直接拒绝；对配置读取失败（getResourceAsStream 返回 null）做判空处理。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "medium",
+      "line": 99,
+      "quote": "java.io.FileWriter fw =\n                    new java.io.FileWriter(fileTarget, true); // the true will append the new data\n            fw.write(",
+      "title": "FileWriter 未使用 try-with-resources，异常时文件句柄泄漏",
+      "reason": "fw 在 try 块内创建，但只在正常路径末尾调用 fw.close()。若 fw.write 或 ESAPI 编码过程抛出运行时异常，close() 不会执行，导致文件描述符泄漏；在并发请求下可能耗尽句柄并造成后续写入失败。此外追加模式（append=true）会使文件无限增长，缺少大小或轮转控制。",
+      "suggestion": "使用 try-with-resources 包裹 FileWriter（或改用 Files.write 并显式指定 StandardOpenOption.APPEND），确保异常路径也能关闭资源；同时考虑对日志文件大小做限制或轮转。",
+      "cwe": "CWE-404"
+    },
+    {
+      "severity": "low",
+      "line": 106,
+      "quote": "response.getWriter()\n                    .println(\n                            \"Sensitive value '\"\n                                    + org.owasp\n                                            .esapi\n                                            .ESAPI\n                                            .encoder()\n                                            .encodeForHTML(new String(input))",
+      "title": "将用户输入的敏感值回显到响应页面",
+      "reason": "虽然使用了 ESAPI encodeForHTML 进行 HTML 编码，避免了 XSS，但把请求头中的原始输入（注释中称为 Sensitive value）直接回显给客户端，属于不必要的信息暴露：输入内容会出现在响应体、浏览器缓存与代理日志中，扩大了敏感数据的暴露面。",
+      "suggestion": "移除回显中的原始输入内容，仅返回哈希是否成功的状态信息；如确需回显，应先做长度截断与脱敏处理。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3464,
+  "generated_at": "2026-12-15T07:51:52.564799+00:00"
+}

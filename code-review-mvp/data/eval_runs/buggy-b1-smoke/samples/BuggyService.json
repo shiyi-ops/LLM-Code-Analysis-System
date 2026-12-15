@@ -1,0 +1,46 @@
+{
+  "sample_id": "BuggyService",
+  "file": "samples/BuggyService.java",
+  "is_vulnerable": true,
+  "mode": "B1",
+  "status": "completed",
+  "error": null,
+  "counts": {
+    "samples_completed": 1,
+    "samples_failed": 0,
+    "finding_total": 6,
+    "matched_findings": 4,
+    "defect_total": 7,
+    "line_hit": 6,
+    "line_applicable": 6,
+    "raw_total": 6,
+    "raw_failed": 0,
+    "grounded_total": 6,
+    "grounded_passed": 6,
+    "dismissed_total": 0,
+    "dismissed_errors": 0
+  },
+  "metrics": {
+    "precision": 0.6666666666666666,
+    "recall": 0.5714285714285714,
+    "f1": 0.6153846153846153,
+    "line_hit_rate": 1.0,
+    "raw_hallucination_rate": 0.0,
+    "grounded_rate": 1.0,
+    "residual_hallucination_rate": 0.33333333333333337,
+    "dismissal_error_rate": null
+  },
+  "details": {
+    "mode": "B1",
+    "finding_count": 6,
+    "rule_ids": [
+      "java-hardcoded-secret",
+      "java-empty-catch",
+      "java.lang.security.audit.formatted-sql-string",
+      "java.lang.security.audit.crypto.use-of-md5",
+      "java-system-out",
+      "java-print-stack-trace"
+    ],
+    "note": "B1 无 LLM；raw/grounded 按全部告警通过（0 条时为 N/A）"
+  }
+}

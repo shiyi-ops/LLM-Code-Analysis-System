@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3658,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "05c2fba9-98b4-44f5-ba54-0ce9ec150472",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_AMHCO1kCbxmOqCIiK2WK7897",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet（/pathtraver-02/BenchmarkTest01987）从请求头名称中提取不可信输入 param，经 doSomething 中的 switch 分支（switchTarget 恒为 'C'，因此 bar = param）原样返回，随后直接拼接到 Utils.TESTFILES_DIR 之后构造 file URI 并创建 java.io.File，最终对目标路径执行 exists() 探测并把路径回显到响应。全程没有任何规范化（canonicalize）或白名单校验，攻击者可通过包含 ../ 或绝对路径的头名称实现目录穿越，探测/访问预期目录之外的文件，属于典型的路径穿越（CWE-22）。此外，异常对象被直接包装进 ServletException 抛出，可能向客户端泄露内部路径信息。建议在拼接前对 bar 做严格白名单校验并基于规范化后的路径前缀比对，同时避免将底层异常细节回传客户端。\", \"findings\": [{\"severity\": \"high\", \"line\": 80, \"quote\": \"                                    + bar,\", \"title\": \"未校验的用户输入直接拼接进文件路径，存在路径穿越\", \"reason\": \"param 来源于请求头名称（第 54 行 param = name），经 doSomething 返回为 bar（第 61 行），在第 76-80 行被直接拼接到 Utils.TESTFILES_DIR 之后用于构造 file URI 和 java.io.File。代码中没有任何规范化或白名单校验，攻击者只需发送一个包含 ../ 序列或绝对路径的非标准请求头名称，即可让 fileTarget 指向 TESTFILES_DIR 之外的任意文件，并通过第 93 行的 exists() 判断结果（第 94/96 行的不同响应文本）获得文件存在性探测能力，构成路径穿越（CWE-22）。\", \"suggestion\": \"对 bar 做严格白名单校验（例如仅允许 [A-Za-z0-9._-]+ 且禁止包含路径分隔符与 ..），并在构造 File 后调用 getCanonicalPath()，确认其以 TESTFILES_DIR 的规范化路径为前缀，否则拒绝请求；不要依赖字符串拼接来限定目录范围。\", \"cwe\": \"CWE-22\"}, {\"severity\": \"medium\", \"line\": 91, \"quote\": \"                                            .encodeForHTML(fileTarget.toString())\", \"title\": \"将文件系统绝对路径回显给客户端，泄露内部路径信息\", \"reason\": \"第 84-92 行把 fileTarget.toString() 的结果输出到响应体。虽然使用了 ESAPI 的 encodeForHTML 进行 HTML 编码（可防止 XSS），但编码并不能阻止信息泄露：响应中会暴露服务器上 TESTFILES_DIR 的真实绝对路径以及攻击者拼接进去的路径片段，为后续攻击提供环境信息。\", \"suggestion\": \"不要在响应中回显完整的文件系统路径；如需提示，仅返回与用户输入相关的相对标识或通用提示文本，并记录详细路径到服务端日志。\", \"cwe\": \"CWE-209\"}, {\"severity\": \"low\", \"line\": 99, \"quote\": \"            throw new ServletException(e);\", \"title\": \"底层异常直接包装抛出，可能泄露内部实现细节\", \"reason\": \"第 98-100 行捕获 java.net.URISyntaxException 后直接 throw new ServletException(e)，异常消息中通常包含构造 URI 时使用的完整路径字符串，若容器将异常堆栈或消息返回给客户端，会泄露服务器目录结构与实现细节。\", \"suggestion\": \"捕获异常后记录到服务端日志，向客户端返回通用的错误提示（如 400 Bad Request 或统一错误页面），避免将原始异常对象及其消息直接暴露。\", \"cwe\": \"CWE-209\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321563,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 850,
+          "prompt_tokens": 2449,
+          "total_tokens": 3299,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1937
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2449,
+        "completion_tokens": 850,
+        "total_tokens": 3299
+      },
+      "elapsed_ms": 3658
+    }
+  ],
+  "generated_at": "2026-12-15T07:59:28.162892+00:00"
+}

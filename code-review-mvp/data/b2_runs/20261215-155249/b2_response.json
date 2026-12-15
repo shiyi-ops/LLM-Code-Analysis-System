@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2534,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "52c31129-1f29-4faf-ab3e-51d527bf64c9",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_mFJABzMgS6T1Y0E6G7sz5237",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-00/BenchmarkTest00296）。审查确认存在一处可被直接证实的安全问题：第 60-61 行使用 java.util.Random 生成“记住我”Cookie 的令牌值，属于密码学不安全的伪随机数生成器，攻击者可预测令牌从而伪造 Cookie 绕过身份校验。其余部分（请求头取值、URLDecoder 解码、Cookie 属性设置）未发现可确认的注入或越权问题：Cookie 值仅用于与 Session 中保存的值做等值比较，未进入 SQL、命令、模板或响应输出中的敏感上下文；Cookie 已设置 Secure 与 HttpOnly。第 86、96-103 行的输出内容来自常量字符串与类名派生值，不构成 XSS。\", \"findings\": [{\"severity\": \"high\", \"line\": 60, \"quote\": \"        double stuff = new java.util.Random().nextGaussian();\\n        String rememberMeKey = Double.toString(stuff).substring(2); // Trim off the 0. at the front.\", \"title\": \"使用 java.util.Random 生成“记住我”Cookie 令牌（弱随机数）\", \"reason\": \"第 60-61 行用 java.util.Random 的 nextGaussian() 生成 rememberMeKey，并把它作为 Cookie 值下发（第 88-95 行）同时存入 Session 用于后续身份校验（第 78 行）。java.util.Random 是线性同余伪随机数生成器，其内部种子可由少量输出推导，nextGaussian() 的输出同样可被预测；此外 Double.toString(...).substring(2) 只保留约 15-17 位十进制数字，熵值有限。攻击者若能观察到若干令牌，即可预测后续令牌，从而伪造 rememberMe Cookie 通过第 78 行的等值比较，冒充已认证用户。\", \"suggestion\": \"改用密码学安全的随机源生成令牌，例如 java.security.SecureRandom（或 SecureRandom.getInstanceStrong()），并直接生成足够长度的随机字节后做 Base64/Hex 编码，例如：byte[] b = new byte[32]; new SecureRandom().nextBytes(b); String rememberMeKey = Base64.getUrlEncoder().withoutPadding().encodeToString(b);。不要使用 java.util.Random、Math.random() 或基于其输出的字符串截取来生成任何认证相关令牌。\", \"cwe\": \"CWE-338\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321169,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 584,
+          "prompt_tokens": 2344,
+          "total_tokens": 2928,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1832
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2344,
+        "completion_tokens": 584,
+        "total_tokens": 2928
+      },
+      "elapsed_ms": 2534
+    }
+  ],
+  "generated_at": "2026-12-15T07:52:52.865420+00:00"
+}

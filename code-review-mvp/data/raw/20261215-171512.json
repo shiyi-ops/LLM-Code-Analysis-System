@@ -1,0 +1,161 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.xss.no-direct-response-writer",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01588.java",
+      "start": {
+        "line": 52,
+        "col": 9,
+        "offset": 2000
+      },
+      "end": {
+        "line": 52,
+        "col": 67,
+        "offset": 2058
+      },
+      "extra": {
+        "message": "Detected a request with potential user-input going into a OutputStream or Writer object. This bypasses any view or template environments, including HTML escaping, which may expose this application to cross-site scripting (XSS) vulnerabilities. Consider using a view technology such as JavaServer Faces (JSFs) which automatically escapes HTML views.",
+        "metadata": {
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM",
+          "category": "security",
+          "cwe": [
+            "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A07:2017 - Cross-Site Scripting (XSS)",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://www3.ntu.edu.sg/home/ehchua/programming/java/JavaServerFaces.html"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "java",
+            "servlets"
+          ],
+          "interfile": true
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.correctness.hardcoded-conditional",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01588.java",
+      "start": {
+        "line": 64,
+        "col": 13,
+        "offset": 2396
+      },
+      "end": {
+        "line": 65,
+        "col": 30,
+        "offset": 2487
+      },
+      "extra": {
+        "message": "This if statement will always have the same behavior and is therefore unnecessary.",
+        "metadata": {
+          "category": "correctness",
+          "technology": [
+            "java"
+          ]
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01588.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.21874713897705078,
+    "profiling_times": {
+      "config_time": 3.2134575843811035,
+      "core_time": 0.5582430362701416,
+      "ignores_time": 0.0,
+      "total_time": 3.7917168140411377
+    },
+    "parsing_time": {
+      "total_time": 0.01629352569580078,
+      "per_file_time": {
+        "mean": 0.001253348130446214,
+        "std_dev": 1.8850578433116235e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.03297924995422363,
+      "per_file_time": {
+        "mean": 0.016489624977111816,
+        "std_dev": 0.00023993811340972115
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.009693384170532227,
+      "per_file_and_rule_time": {
+        "mean": 0.0007456449361947866,
+        "std_dev": 1.272957657694656e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.0029942989349365234,
+      "per_def_and_rule_time": {
+        "mean": 7.129283178420294e-05,
+        "std_dev": 6.607510539721227e-08
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.1111111111111111,
+      "rules_matched_ratio": 0.1111111111111111
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 222937280
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

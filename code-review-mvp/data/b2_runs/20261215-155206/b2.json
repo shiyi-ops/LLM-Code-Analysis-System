@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155206",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00179.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-00/BenchmarkTest00179）。审查确认：rememberMe 令牌由 SecureRandom.getInstance(\"SHA1PRNG\").nextDouble() 生成，属于可预测的弱随机源，且令牌值被直接回显到 HTTP 响应中，构成会话/记住我令牌可预测风险（CWE-330/CWE-338）。此外，请求头参数经 URLDecoder 解码后仅做 HTML 转义即被赋值给 bar 且未被使用，未发现注入类 sink；Cookie 已设置 Secure 与 HttpOnly，路径取自 request.getRequestURI()，未发现直接可利用的注入点。整体风险集中在弱随机数生成与令牌泄露。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 54,
+      "quote": "double rand = java.security.SecureRandom.getInstance(\"SHA1PRNG\").nextDouble();",
+      "title": "使用 SHA1PRNG 与 nextDouble() 生成 rememberMe 令牌，随机性不足",
+      "reason": "第 54 行通过 SecureRandom.getInstance(\"SHA1PRNG\") 获取随机数生成器并调用 nextDouble()，第 56-57 行将其转换为字符串作为 rememberMe 令牌值。SHA1PRNG 是弱/可预测的伪随机实现（在部分 JDK 中若未显式 setSeed 会使用可预测的种子），且 nextDouble() 只提供约 53 位有效随机位，远低于安全令牌所需的熵，攻击者可对令牌进行预测或暴力枚举，从而伪造“记住我”身份。",
+      "suggestion": "改用 java.security.SecureRandom 的默认强实现（new SecureRandom()）并调用 nextBytes 生成至少 128 位随机字节，再以 Base64/Hex 编码作为令牌；不要使用 nextDouble() 或 SHA1PRNG 这类弱随机源。",
+      "cwe": "CWE-338"
+    },
+    {
+      "severity": "medium",
+      "line": 94,
+      "quote": "response.getWriter()\n                        .println(\n                                user\n                                        + \" has been remembered with cookie: \"\n                                        + rememberMe.getName()\n                                        + \" whose value is: \"\n                                        + rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "将 rememberMe 令牌值直接回显到 HTTP 响应",
+      "reason": "第 94-101 行把 rememberMe.getValue()（即弱随机生成的令牌）直接输出到响应体中。令牌属于敏感凭据，回显到页面会使其暴露给浏览器缓存、代理日志、Referer 及 XSS 等渠道，进一步降低令牌保密性，与第 54 行的弱随机问题叠加后显著提高会话伪造风险。",
+      "suggestion": "不要在响应中输出令牌值；如需调试信息，仅输出 Cookie 名称或使用日志脱敏。同时确保令牌仅通过 Set-Cookie 传输。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 19632,
+  "generated_at": "2026-12-15T07:52:26.805005+00:00"
+}

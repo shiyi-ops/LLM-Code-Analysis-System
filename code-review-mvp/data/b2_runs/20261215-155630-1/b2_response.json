@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2521,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "ffee21f3-d4c0-440a-a53e-71328e819055",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_K4KDjnb3QwFzYrqQ26YE2288",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的弱随机数测试用例（weakrand-03）。核心问题在于第 52-53 行使用 java.util.Random 生成 rememberMe 令牌值，属于可预测的伪随机数，被用作会话/记住我凭据，攻击者可预测令牌从而伪造身份。此外，第 89-96 行将令牌值直接回显到 HTTP 响应中，扩大了凭据泄露面。其余逻辑（Cookie 的 Secure/HttpOnly 设置、参数读取）未发现可直接确认的注入类缺陷。\", \"findings\": [{\"severity\": \"high\", \"line\": 52, \"quote\": \"        float rand = new java.util.Random().nextFloat();\\n        String rememberMeKey = Float.toString(rand).substring(2); // Trim off the 0. at the front.\", \"title\": \"使用 java.util.Random 生成“记住我”令牌，随机性可预测\", \"reason\": \"第 52-53 行用 java.util.Random 的 nextFloat() 生成 rememberMeKey，并把它作为 Cookie 值（第 81 行）和会话属性（第 87 行）用于识别已登录用户。java.util.Random 是线性同余伪随机数生成器，其内部种子可由少量输出推算，且 nextFloat() 只有约 24 位有效随机性，攻击者可以枚举/预测令牌值，从而伪造 Cookie 冒充用户（第 70 行仅以字符串相等比较来判定身份）。\", \"suggestion\": \"改用密码学安全的随机源生成令牌，例如 java.security.SecureRandom（或 SecureRandom 生成 128 位以上随机字节后做 Base64/Hex 编码），并保证令牌长度足够、不可预测；同时为令牌设置合理的过期时间。\", \"cwe\": \"CWE-330\"}, {\"severity\": \"medium\", \"line\": 89, \"quote\": \"            response.getWriter()\\n                    .println(\\n                            user\\n                                    + \\\" has been remembered with cookie: \\\"\\n                                    + rememberMe.getName()\\n                                    + \\\" whose value is: \\\"\\n                                    + rememberMe.getValue()\\n                                    + \\\"<br/>\\\");\", \"title\": \"将“记住我”令牌值直接输出到 HTTP 响应\", \"reason\": \"第 89-96 行把 rememberMe.getValue()（即 rememberMeKey）明文写入响应体。该值同时是身份凭据，回显到页面会使其暴露给浏览器缓存、代理日志、Referer 以及任何能读取响应的第三方脚本，显著扩大凭据泄露面。\", \"suggestion\": \"不要在响应中输出令牌明文；如需调试信息，仅输出 Cookie 名称或掩码后的值，并确保生产环境关闭此类调试输出。\", \"cwe\": \"CWE-200\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321390,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 659,
+          "prompt_tokens": 2411,
+          "total_tokens": 3070,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1899
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2411,
+        "completion_tokens": 659,
+        "total_tokens": 3070
+      },
+      "elapsed_ms": 2520
+    }
+  ],
+  "generated_at": "2026-12-15T07:56:34.022031+00:00"
+}

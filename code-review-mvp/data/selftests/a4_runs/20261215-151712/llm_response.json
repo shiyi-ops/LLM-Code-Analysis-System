@@ -1,0 +1,82 @@
+[
+  {
+    "call": 1,
+    "stage": "initial",
+    "requested_model": "deepseek-chat",
+    "status": "ok",
+    "error": null,
+    "result": {
+      "summary": "本次审查未提供任何静态分析证据（证据条数为 0），因此无可裁决项，也无法基于证据生成代码审查发现。按输出契约，verdicts 与 findings 均为空数组。需要说明的是，从源码本身看，第 46-48 行将请求参数直接拼接进 SQL 调用语句并在第 54 行 prepareCall 执行，存在 SQL 注入风险，但该判断不属于本次静态分析证据范围，故未作为 finding 输出。",
+      "verdicts": [],
+      "findings": []
+    },
+    "attempts": [
+      {
+        "stage": "initial",
+        "attempt": 1,
+        "ok": true,
+        "error": null,
+        "response_model": "deepseek-flash",
+        "response": {
+          "id": "b4399426-cba9-450d-bfab-9cbc949b842b",
+          "choices": [
+            {
+              "finish_reason": "tool_calls",
+              "index": 0,
+              "logprobs": null,
+              "message": {
+                "content": "",
+                "refusal": null,
+                "role": "assistant",
+                "annotations": null,
+                "audio": null,
+                "function_call": null,
+                "tool_calls": [
+                  {
+                    "id": "call_00_KkB0EqEU5z4vweOMLCIC7884",
+                    "function": {
+                      "arguments": "{\"summary\": \"本次审查未提供任何静态分析证据（证据条数为 0），因此无可裁决项，也无法基于证据生成代码审查发现。按输出契约，verdicts 与 findings 均为空数组。需要说明的是，从源码本身看，第 46-48 行将请求参数直接拼接进 SQL 调用语句并在第 54 行 prepareCall 执行，存在 SQL 注入风险，但该判断不属于本次静态分析证据范围，故未作为 finding 输出。\", \"verdicts\": [], \"findings\": []}",
+                      "name": "ReviewResult"
+                    },
+                    "type": "function",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "created": 1797319032,
+          "model": "deepseek-flash",
+          "object": "chat.completion",
+          "moderation": null,
+          "service_tier": null,
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "usage": {
+            "completion_tokens": 168,
+            "prompt_tokens": 2008,
+            "total_tokens": 2176,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": 0,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cache_write_tokens": null,
+              "cached_tokens": 1792
+            },
+            "prompt_cache_hit_tokens": 1792,
+            "prompt_cache_miss_tokens": 216
+          }
+        },
+        "usage": {
+          "prompt_tokens": 2008,
+          "completion_tokens": 168,
+          "total_tokens": 2176
+        },
+        "elapsed_ms": 872
+      }
+    ]
+  }
+]

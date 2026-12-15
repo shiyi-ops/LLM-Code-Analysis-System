@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.security.audit.cookie-missing-secure-flag",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00169.java",
+    "start_line": 80,
+    "end_line": 80,
+    "snippet": "        cookie.setSecure(false);",
+    "message": "A cookie was detected without setting the 'secure' flag. The 'secure' flag for cookies prevents the client from transmitting the cookie over insecure channels such as HTTP. Set the 'secure' flag by calling 'cookie.setSecure(true);'",
+    "fingerprint": "47fa74da0901ecfb",
+    "cwe": "CWE-614"
+  }
+]

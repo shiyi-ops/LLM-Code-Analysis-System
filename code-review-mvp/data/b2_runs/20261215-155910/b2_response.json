@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3345,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "f02ae6a2-a000-46f4-be26-e86987f2f863",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_Fw3XZuTGgBc9YEub8fCI5265",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 将 HTTP 请求头 Referer 的值经 URLDecoder 解码后，通过 doSomething 方法仅做末尾字符替换（把最后一个字符替换为 \\\"Z\\\"），随后在第 53 行显式关闭浏览器 XSS 过滤器（X-XSS-Protection: 0），并在第 54 行用 response.getWriter().println(bar) 将未做任何 HTML 编码/转义的用户可控数据直接写入响应体，构成典型的反射型跨站脚本（XSS）漏洞。攻击者可通过构造 Referer 头注入脚本，在受害者浏览器中执行任意 JavaScript。此外，第 49 行对不可信输入调用 URLDecoder.decode 时未处理 IllegalArgumentException（非法 % 转义序列），可能导致未捕获异常。建议对输出进行上下文相关的 HTML 编码，移除禁用 XSS 防护的响应头，并对解码异常做安全处理。\", \"findings\": [{\"severity\": \"high\", \"line\": 54, \"quote\": \"response.getWriter().println(bar);\", \"title\": \"未编码的用户可控数据直接写入 HTML 响应导致反射型 XSS\", \"reason\": \"bar 来源于第 45 行 request.getHeader(\\\"Referer\\\")，经第 49 行 URLDecoder.decode 解码后，在 doSomething 中仅将最后一个字符替换为 \\\"Z\\\"（第 63 行），绝大部分内容仍由攻击者控制。第 54 行将该字符串未经任何 HTML 实体编码直接 println 到 text/html 响应体中，攻击者可在 Referer 头中注入 <script> 等标签，在受害者浏览器中执行任意脚本，属于反射型 XSS。\", \"suggestion\": \"在输出前对不可信数据进行上下文相关的编码，例如使用 OWASP Java Encoder 的 Encode.forHtml(bar) 或对 <、>、&、\\\"、' 做 HTML 实体转义；更稳妥的做法是使用模板引擎的自动转义机制，避免直接拼接响应体。\", \"cwe\": \"CWE-79\"}, {\"severity\": \"medium\", \"line\": 53, \"quote\": \"response.setHeader(\\\"X-XSS-Protection\\\", \\\"0\\\");\", \"title\": \"显式关闭浏览器 XSS 过滤器\", \"reason\": \"该行主动将 X-XSS-Protection 设置为 0，禁用了浏览器内置的反射型 XSS 过滤保护，与第 54 行未编码输出叠加后显著放大了 XSS 的可利用性，属于削弱安全防护的缺陷配置。\", \"suggestion\": \"删除该响应头设置；如需兼容旧浏览器，可设置为 \\\"1; mode=block\\\"，但根本修复仍是对输出进行正确的 HTML 编码。\", \"cwe\": \"CWE-79\"}, {\"severity\": \"low\", \"line\": 49, \"quote\": \"param = java.net.URLDecoder.decode(param, \\\"UTF-8\\\");\", \"title\": \"对不可信输入解码未处理非法转义异常\", \"reason\": \"Referer 头内容完全由客户端控制，若其中包含非法的百分号转义序列（如单独的 \\\"%\\\" 或 \\\"%zz\\\"），URLDecoder.decode 会抛出 IllegalArgumentException，而此处未捕获，可能导致请求处理异常中断并暴露堆栈信息。\", \"suggestion\": \"对 decode 调用使用 try/catch 捕获 IllegalArgumentException，在异常时回退到原始值或返回 400 错误，避免异常信息泄露。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321550,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 804,
+          "prompt_tokens": 1800,
+          "total_tokens": 2604,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1288
+        }
+      },
+      "usage": {
+        "prompt_tokens": 1800,
+        "completion_tokens": 804,
+        "total_tokens": 2604
+      },
+      "elapsed_ms": 3344
+    }
+  ],
+  "generated_at": "2026-12-15T07:59:15.141359+00:00"
+}

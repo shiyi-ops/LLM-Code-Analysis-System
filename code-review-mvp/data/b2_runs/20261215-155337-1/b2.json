@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155337-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00475.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest00475 中读取用户输入，经一个恒为真的条件分支赋值给 bar 后，未做任何 HTML 编码或过滤即通过 response.getWriter().println(bar) 直接写入响应体，构成反射型跨站脚本（XSS）漏洞；同时第 57 行显式将 X-XSS-Protection 响应头置为 0，主动关闭了浏览器的 XSS 过滤保护，进一步放大了风险。此外第 47 行直接取 values[0] 未校验数组长度，存在潜在的数组越界风险（低危）。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 58,
+      "quote": "response.getWriter().println(bar);",
+      "title": "未编码的用户输入直接写入 HTTP 响应导致反射型 XSS",
+      "reason": "第 43-48 行通过 request.getParameterMap() 读取请求参数 BenchmarkTest00475 的值并赋给 param，第 54 行在恒为真的条件 ((500 / 42) + num > 200) 下把 param 赋给 bar，第 58 行将 bar 原样 println 到响应体。整个链路没有任何 HTML 实体编码、白名单过滤或输出转义，攻击者可通过参数注入 <script> 等标签在受害者浏览器中执行任意脚本。",
+      "suggestion": "在输出前对用户数据进行上下文相关的编码，例如使用 OWASP Java Encoder 的 Encode.forHtml(bar)，或使用框架自带的转义机制；更稳妥的做法是采用模板引擎自动转义，并对输入做白名单校验。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 57,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤保护",
+      "reason": "该行将 X-XSS-Protection 响应头设置为 0，明确指示浏览器禁用内置的 XSS 过滤器，使第 58 行存在的反射型 XSS 缺陷失去一层纵深防御，攻击载荷更容易生效。",
+      "suggestion": "移除该响应头设置，或改为设置 X-XSS-Protection: 1; mode=block，并配合 Content-Security-Policy 等安全响应头；根本修复仍应是对输出进行编码。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 47,
+      "quote": "if (values != null) param = values[0];",
+      "title": "未校验参数值数组长度即取首元素",
+      "reason": "第 46-47 行从参数 Map 中取出 String[] 后仅判断了数组引用非空，未判断 values.length > 0 就访问 values[0]。若请求中存在该参数名但对应数组为空，将抛出 ArrayIndexOutOfBoundsException，导致请求处理异常并可能泄露堆栈信息。",
+      "suggestion": "在访问前增加长度判断，例如 if (values != null && values.length > 0) param = values[0];，并在异常处理中避免向客户端返回详细堆栈。",
+      "cwe": "CWE-129"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2700,
+  "generated_at": "2026-12-15T07:53:41.144454+00:00"
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155432-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00697.java",
+  "summary": "该 Servlet 将 HTTP 请求参数（BenchmarkTest00697）经 Base64 编码再解码后直接作为 java.io.File 的路径构造，并对该路径执行 exists() 探测，属于典型的路径遍历（Path Traversal）缺陷：攻击者可通过 ../ 等序列访问或探测服务器上任意文件的存在性，进而泄露文件系统信息。Base64 编解码只是可逆变换，不构成任何安全过滤。此外，代码将文件路径回显到响应中，虽使用了 ESAPI 的 encodeForHTML 进行输出编码，但路径本身仍来自不可信输入，建议同时做白名单校验。未发现其他可直接确认的问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 57,
+      "quote": "java.io.File fileTarget = new java.io.File(bar);",
+      "title": "未校验的用户输入直接用于构造文件路径（路径遍历）",
+      "reason": "bar 来源于第 43 行 request.getParameterValues(\"BenchmarkTest00697\") 取得的请求参数，仅经过第 50-54 行的 Base64 编码后再解码的可逆变换，未做任何规范化、白名单或目录约束校验，就被直接传入 java.io.File 构造函数。攻击者提交形如 ../../../../etc/passwd 的值即可让 fileTarget 指向应用目录之外的任意路径，配合第 67 行的 exists() 判断与第 68/70 行的响应输出，可被用来探测服务器文件系统上任意文件是否存在，造成信息泄露。",
+      "suggestion": "对用户可控的文件名做严格白名单校验（例如仅允许 [A-Za-z0-9._-]+ 且禁止包含 .. 与路径分隔符），或使用 Paths.get(baseDir).resolve(name).normalize() 后校验结果仍位于预定的基准目录之内（startsWith(baseDir)），否则拒绝请求；不要依赖 Base64 等可逆编码作为安全过滤。",
+      "cwe": "CWE-22"
+    },
+    {
+      "severity": "medium",
+      "line": 67,
+      "quote": "if (fileTarget.exists()) {\n            response.getWriter().println(\" And file already exists.\");\n        } else {\n            response.getWriter().println(\" But file doesn't exist yet.\");\n        }",
+      "title": "文件存在性探测结果回显给用户（信息泄露）",
+      "reason": "代码根据 fileTarget.exists() 的返回值向响应输出不同的提示文本，而 fileTarget 的路径完全由请求参数决定。这使得攻击者可以逐个猜测路径并依据响应差异判断服务器上文件是否存在，形成文件系统枚举/存在性预言机，与第 57 行的路径遍历缺陷叠加后危害更大。",
+      "suggestion": "不要向客户端回显文件是否存在等内部状态信息；对非法或越界的路径统一返回相同的通用错误响应，并将详细诊断信息仅记录到服务端日志中。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3917,
+  "generated_at": "2026-12-15T07:54:37.361546+00:00"
+}

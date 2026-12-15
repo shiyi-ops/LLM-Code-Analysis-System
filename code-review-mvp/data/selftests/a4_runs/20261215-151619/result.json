@@ -1,0 +1,73 @@
+{
+  "run_id": "20261215-151619",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00021.java",
+  "review_result": {
+    "summary": "本次审查仅依据静态分析证据 EV-0001 进行裁决。证据显示 HTTP 请求参数 param 未经任何净化即被拼接进 LDAP 搜索过滤器 filter，并在第 58 行传入 ctx.search(...)，构成典型的 LDAP 注入风险（攻击者可注入 LDAP 过滤器语法，改变查询语义、枚举或绕过认证条件）。虽然第 90 行对 filter 做了 encodeForHTML 输出编码，但该编码发生在查询之后且仅用于响应输出，无法阻止注入。因此该证据判定为 confirmed，并生成一条 high 级别发现。",
+    "verdicts": [
+      {
+        "evidence_id": "EV-0001",
+        "verdict": "confirmed",
+        "reason": "第 44 行从 request.getParameter(\"BenchmarkTest00021\") 获取外部可控输入 param，第 45 行仅做 null 置空处理，第 54 行直接以字符串拼接方式将其嵌入 LDAP 过滤器 \"(&(objectclass=person))(|(uid=\" + param + \")(street={0}))\"，第 58 行将该 filter 传入 ctx.search(base, filter, filters, sc)。证据中不存在任何针对 LDAP 过滤器元字符（如 * ( ) \\ 等）的转义或白名单校验；第 90 行的 encodeForHTML 仅作用于响应输出且发生在查询之后，不能阻断注入。因此污点从 HTTP 请求流向 LDAP 查询的路径成立，证据有效。"
+      }
+    ],
+    "findings": [
+      {
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "severity": "high",
+        "line": 58,
+        "quote": "ctx.search(base, filter, filters, sc);",
+        "title": "HTTP 请求参数未净化即拼接进 LDAP 搜索过滤器，存在 LDAP 注入",
+        "reason": "param 来自 request.getParameter(\"BenchmarkTest00021\")，属于完全外部可控输入；第 54 行通过字符串拼接将其直接嵌入 LDAP 过滤器表达式，第 58 行传入 ctx.search 执行。攻击者可注入 LDAP 过滤器语法（如 *、)(、|、& 等）改变查询逻辑，从而绕过过滤条件、枚举目录树中的对象或读取未授权条目。代码中未见任何针对 LDAP 过滤器元字符的转义或白名单校验，第 90 行的 encodeForHTML 只用于响应输出且位于查询之后，无法防护注入。",
+        "suggestion": "不要用字符串拼接构造 LDAP 过滤器。应使用 JNDI 的参数化占位符（如 \"(&(objectclass=person)(|(uid={0})(street={1})))\" 并通过 filters 数组传参），或对 param 进行严格的 LDAP 过滤器元字符转义（转义 \\ * ( ) \\0 等字符）后再拼接；同时可对输入做白名单校验（如仅允许字母数字），并在拼接前拒绝包含过滤器元字符的输入。",
+        "tier": "A"
+      }
+    ]
+  },
+  "validation_report": {
+    "complete": true,
+    "needs_retry": false,
+    "retry_feedback": null,
+    "missing_verdict_ids": [],
+    "unknown_verdict_ids": [],
+    "duplicate_verdict_ids": [],
+    "finding_reports": [
+      {
+        "index": 0,
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "original_line": 58,
+        "final_line": 58,
+        "failures": [],
+        "action": "kept"
+      }
+    ],
+    "dropped_finding_indices": [],
+    "rewritten_finding_indices": [],
+    "unreviewed_evidence_ids": [],
+    "raw_hallucination": {
+      "finding_total": 1,
+      "finding_failed": 0,
+      "verdict_total": 1,
+      "verdict_failed": 0,
+      "total_conclusions": 2,
+      "failed_conclusions": 0,
+      "rate": 0.0
+    }
+  },
+  "initial_validation_report": null,
+  "retries": {
+    "semantic_retried": false,
+    "semantic_retry_count": 0,
+    "initial_needs_retry": false,
+    "initial_feedback": null,
+    "schema_attempts": 1
+  },
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15"
+}

@@ -1,0 +1,19 @@
+{
+  "run_id": "20261215-155812",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01732.java",
+  "summary": "本次审查对象为 OWASP Benchmark 的 BenchmarkTest01732 示例 Servlet。虽然第 72 行将外部可控数据拼接进 SQL 语句并执行（典型的 SQL 注入形态），但第 96 行的三元表达式条件 (7 * 18) + num > 200 恒为真（126 + 106 = 232 > 200），因此 bar 始终被赋值为常量 \"This_should_always_happen\"，来自请求的 param 永远不会流入 SQL 语句，实际不存在可利用的注入路径。除此之外，源码中未发现其他可直接确认的安全缺陷（SQLException 分支已按 hideSQLErrors 决定是否回显，未泄露堆栈细节）。",
+  "findings": [],
+  "finding_count": 0,
+  "hallucination_checks": [],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": null,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 1178,
+  "generated_at": "2026-12-15T07:58:15.450250+00:00"
+}

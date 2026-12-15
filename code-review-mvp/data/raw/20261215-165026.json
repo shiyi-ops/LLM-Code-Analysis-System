@@ -1,0 +1,135 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.cookie-missing-secure-flag",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00403.java",
+      "start": {
+        "line": 70,
+        "col": 9,
+        "offset": 2756
+      },
+      "end": {
+        "line": 70,
+        "col": 33,
+        "offset": 2780
+      },
+      "extra": {
+        "message": "A cookie was detected without setting the 'secure' flag. The 'secure' flag for cookies prevents the client from transmitting the cookie over insecure channels such as HTTP. Set the 'secure' flag by calling 'cookie.setSecure(true);'",
+        "metadata": {
+          "cwe": [
+            "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"
+          ],
+          "owasp": [
+            "A05:2021 - Security Misconfiguration",
+            "A02:2025 - Security Misconfiguration"
+          ],
+          "source-rule-url": "https://find-sec-bugs.github.io/bugs.htm#INSECURE_COOKIE",
+          "asvs": {
+            "control_id": "3.4.1 Missing Cookie Attribute",
+            "control_url": "https://github.com/OWASP/ASVS/blob/master/4.0/en/0x12-V3-Session-management.md#v34-cookie-based-session-management",
+            "section": "V3: Session Management Verification Requirements",
+            "version": "4"
+          },
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A05_2021-Security_Misconfiguration"
+          ],
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "LOW",
+          "confidence": "LOW"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00403.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.14938688278198242,
+    "profiling_times": {
+      "config_time": 5.94868540763855,
+      "core_time": 0.6045446395874023,
+      "ignores_time": 0.0,
+      "total_time": 6.575483560562134
+    },
+    "parsing_time": {
+      "total_time": 0.017189502716064453,
+      "per_file_time": {
+        "mean": 0.0009549723731146918,
+        "std_dev": 1.5503527968009207e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.04271650314331055,
+      "per_file_time": {
+        "mean": 0.021358251571655273,
+        "std_dev": 0.00045617491019811496
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.016814708709716797,
+      "per_file_and_rule_time": {
+        "mean": 0.0009341504838731552,
+        "std_dev": 1.5287850986023391e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.005205392837524414,
+      "per_def_and_rule_time": {
+        "mean": 0.00018590688705444336,
+        "std_dev": 1.6005456109675317e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.15384615384615385,
+      "rules_matched_ratio": 0.15384615384615385
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 191026624
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155958",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02109.java",
+  "summary": "该 Servlet 将 HTTP 请求参数 BenchmarkTest02109 经 Base64 编解码（无任何净化效果）后直接拼接到 Utils.TESTFILES_DIR 之后，用于构造 java.io.File 并创建 FileOutputStream，属于典型的路径穿越/任意文件写入漏洞（CWE-22）。攻击者可通过 ../ 序列或绝对路径逃逸出测试文件目录，覆盖或创建任意可写文件。此外，异常处理中把包含完整路径的 fileName 直接打印到标准输出，存在敏感信息泄露风险；异常被吞掉也使攻击行为难以审计。建议对文件名做白名单校验与规范化路径前缀校验。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 52,
+      "quote": "fileName = org.owasp.benchmark.helpers.Utils.TESTFILES_DIR + bar;",
+      "title": "未校验的用户输入拼接文件路径导致路径穿越与任意文件写入",
+      "reason": "bar 来源于第 43 行 request.getParameter(\"BenchmarkTest02109\")，经 doSomething 中的 Base64 编码再解码（第 80-84 行）后原样返回，该变换不构成任何安全净化。第 52 行将 bar 直接与 TESTFILES_DIR 字符串拼接，第 54 行据此创建 FileOutputStream。攻击者提交形如 ../../../../etc/cron.d/x 或绝对路径的值即可逃逸出测试目录，在进程有写权限的位置创建或覆盖任意文件，造成任意文件写入/覆盖。",
+      "suggestion": "不要用字符串拼接构造路径。应使用 java.nio.file.Path 的 resolve 后调用 normalize()，并校验结果仍以 TESTFILES_DIR 的规范化路径为前缀（startsWith 检查），否则拒绝请求；同时对文件名做白名单校验（如仅允许 [A-Za-z0-9._-]+ 且禁止 ..、路径分隔符与绝对路径），必要时使用随机生成的文件名而非用户输入。",
+      "cwe": "CWE-22"
+    },
+    {
+      "severity": "medium",
+      "line": 61,
+      "quote": "System.out.println(\"Couldn't open FileOutputStream on file: '\" + fileName + \"'\");",
+      "title": "异常处理将完整文件路径输出到标准输出",
+      "reason": "第 61 行在捕获异常后把包含用户可控内容的完整 fileName 打印到 System.out，属于敏感信息（服务器文件系统路径）泄露，且日志未做任何编码或过滤，可能被日志注入利用；同时第 60-62 行将异常完全吞掉，未记录异常类型与堆栈，导致路径穿越尝试无法被审计发现。",
+      "suggestion": "移除对完整路径的直接打印，或仅记录经过脱敏的相对文件名；改用统一的日志框架记录异常对象（含堆栈）以便审计，避免使用 System.out 输出用户可控数据。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2882,
+  "generated_at": "2026-12-15T08:00:01.926604+00:00"
+}

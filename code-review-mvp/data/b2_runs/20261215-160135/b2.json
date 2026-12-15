@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-160135",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02518.java",
+  "summary": "该文件是 OWASP Benchmark 的命令注入测试用例（/cmdi-03/BenchmarkTest02518）。审查发现：虽然 doSomething 中的 switch 分支看似对参数做了\"净化\"，但 switchTarget 由常量 guess=\"ABC\" 的 charAt(1) 得到，恒为 'B'，因此 bar 恒为常量 \"bob\"，用户可控的 param 实际上不会流入 Runtime.exec，命令注入路径在当前代码下不可达。真正可确认的问题是：第 56 行以 System.getProperty(\"user.dir\") 作为子进程工作目录，属于依赖外部可配置系统属性的不可信路径；此外第 59 行将异常信息直接打印到标准输出，第 61 行虽做了 HTML 编码但异常消息仍回显给客户端，属于信息泄露面。整体风险较低，未发现可直接利用的命令注入。",
+  "findings": [
+    {
+      "severity": "low",
+      "line": 56,
+      "quote": "Process p = r.exec(cmd, argsEnv, new java.io.File(System.getProperty(\"user.dir\")));",
+      "title": "子进程工作目录取自可外部配置的系统属性",
+      "reason": "Runtime.exec 的第三个参数直接使用 System.getProperty(\"user.dir\") 构造 File 作为子进程工作目录。该属性可由启动参数（-Duser.dir=...）或运行环境改变，属于不可信输入；若被指向攻击者可控目录，子进程将在该目录下解析相对路径并执行，可能加载到非预期的可执行文件或脚本，扩大命令执行的影响面。",
+      "suggestion": "使用固定的、应用自身可控的绝对路径作为工作目录（例如基于应用部署目录常量或配置白名单校验后的路径），并在使用前校验该目录存在且位于预期根目录之内，避免直接信任 user.dir 系统属性。",
+      "cwe": "CWE-426"
+    },
+    {
+      "severity": "low",
+      "line": 59,
+      "quote": "System.out.println(\"Problem executing cmdi - TestCase\");",
+      "title": "异常处理中向标准输出打印信息",
+      "reason": "catch 块中直接向 System.out 输出固定字符串，未记录异常对象与堆栈，既丢失了排查所需的上下文，也把运行期错误信息暴露到标准输出（可能被日志采集或容器日志对外可见）。同时第 60-61 行把 e.getMessage() 回显给客户端，异常消息可能包含命令、路径等内部信息。",
+      "suggestion": "改用结构化日志框架记录异常（包含堆栈），日志中避免输出敏感路径与命令细节；对返回给客户端的错误信息使用固定的通用提示文案，不要回显 e.getMessage()。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3854,
+  "generated_at": "2026-12-15T08:01:40.099371+00:00"
+}

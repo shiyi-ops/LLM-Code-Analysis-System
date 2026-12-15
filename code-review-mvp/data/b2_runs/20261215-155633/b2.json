@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155633",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01364.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest01364 读取用户输入，经内部类 Test.doSomething 处理后作为外部进程的环境变量/参数传入 Runtime.exec，构成典型的 OS 命令注入风险。虽然 doSomething 中的 if 条件 (7*42)-86 > 200 恒为真，使 bar 被赋值为常量 \"This_should_always_happen\"，从而在当前代码路径上阻断了污点传播（属于 Benchmark 的“安全”变体），但该保护依赖一个可被误改的魔法常量表达式，且 exec 调用本身缺乏任何白名单校验或参数转义，一旦条件被修改即立刻变为可利用的命令注入。此外，异常信息直接回显给客户端，存在信息泄露风险。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 60,
+      "quote": "Process p = r.exec(cmd, argsEnv);",
+      "title": "外部进程执行缺乏输入校验（OS 命令注入风险）",
+      "reason": "第 56 行将 bar 放入 argsEnv 数组，第 60 行直接传给 Runtime.exec 执行外部命令。bar 的来源是第 43-47 行从 request.getParameterMap() 中取出的用户可控参数，经第 50 行 Test.doSomething 传递。当前之所以未形成实际注入，仅因为第 79 行 (7 * 42) - num > 200 恒为真而把 bar 覆盖为常量；这一保护是脆弱的魔法表达式，一旦条件被改动或 num 被调整，用户输入就会直接进入进程参数，形成命令注入。同时 exec 调用处没有任何白名单、参数转义或字符过滤，属于纵深防御缺失。",
+      "suggestion": "不要将用户可控数据传入 Runtime.exec。若必须执行外部命令，应使用固定的命令与参数白名单，对参数做严格校验（如仅允许 [A-Za-z0-9_-] 字符），并优先使用 ProcessBuilder 以参数数组方式调用；同时移除依赖常量表达式判断的“伪保护”，改为显式的输入校验逻辑。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "medium",
+      "line": 79,
+      "quote": "if ((7 * 42) - num > 200) bar = \"This_should_always_happen\";\n            else bar = param;",
+      "title": "依赖恒真魔法表达式阻断污点，保护逻辑脆弱",
+      "reason": "第 78-80 行通过 (7 * 42) - num > 200 这一恒为真的条件把 bar 赋值为常量，使 else 分支中的 param（用户输入）永远不会被使用。这种写法把安全性建立在算术常量上，可读性差且极易在后续维护中被误改（例如调整 num 或常量），届时用户输入将直接流向第 60 行的进程执行点。",
+      "suggestion": "删除该恒真条件分支，改为显式的输入校验或白名单过滤，使安全控制意图清晰可审计；若确实需要忽略用户输入，应直接使用常量并注释说明原因，而不是用算术表达式伪装成条件判断。",
+      "cwe": "CWE-480"
+    },
+    {
+      "severity": "low",
+      "line": 64,
+      "quote": "response.getWriter()\n                    .println(org.owasp.esapi.ESAPI.encoder().encodeForHTML(e.getMessage()));",
+      "title": "异常信息回显给客户端造成信息泄露",
+      "reason": "第 62-66 行捕获 IOException 后，将 e.getMessage() 直接输出到响应体。虽然使用了 ESAPI 的 encodeForHTML 做了 HTML 编码（可防止 XSS），但异常消息中可能包含命令路径、文件系统结构等内部实现细节，向客户端暴露有助于攻击者进一步探测环境。",
+      "suggestion": "向客户端返回通用的错误提示，将详细异常信息仅记录到服务端日志（如使用日志框架记录完整堆栈），避免将底层异常消息直接回显。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3887,
+  "generated_at": "2026-12-15T07:56:38.850855+00:00"
+}

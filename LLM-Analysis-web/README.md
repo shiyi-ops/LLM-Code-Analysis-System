@@ -10,18 +10,20 @@ LLM-Analysis-web/
 ├── src/
 │   ├── api/                 # axios 实例与接口封装
 │   │   ├── http.ts
-│   │   └── review.ts
+│   │   ├── review.ts
+│   │   └── eval.ts
 │   ├── assets/styles/main.css
 │   ├── components/SourceViewer.vue   # Monaco 源码查看 + 行高亮
 │   ├── layouts/AppLayout.vue         # 顶栏导航布局
 │   ├── router/index.ts
-│   ├── types/review.ts               # 与后端响应对应的 TS 类型
+│   ├── types/review.ts               # 审查相关 TS 类型
+│   ├── types/eval.ts                 # 评测相关 TS 类型
 │   ├── utils/                        # 格式化、Monaco worker 配置
 │   └── views/
-│       ├── HomeView.vue              # 上传 / 路径提交审查
-│       ├── HistoryView.vue           # 审查历史
-│       ├── ReviewDetailView.vue      # 摘要、结论、源码定位、证据链、产物
-│       └── EvalView.vue              # 批量评测占位页
+│       ├── HomeView.vue              # 上传 / 路径（含目录批次）提交审查、规则开关、离线回放
+│       ├── HistoryView.vue           # 审查历史（状态 + 批次过滤）
+│       ├── ReviewDetailView.vue      # 摘要、运行留痕、结论、源码定位、证据链、Tier B、产物
+│       └── EvalView.vue              # 批量评测（创建、历史、逐样本明细、指标卡、CSV、续跑）
 ├── vite.config.ts           # /api 代理到 127.0.0.1:8000
 ├── tsconfig.json
 └── .env.example
@@ -60,15 +62,15 @@ npm run build
 
 | 页面 | 接口 |
 | --- | --- |
-| 提交审查 | `POST /api/review`（multipart `file` 或 JSON `{"path": ...}`） |
+| 提交审查 | `POST /api/review`（multipart `file` 或 JSON `{"path": ...}`，支持 `disabled_rule_ids`；目录展开为批次） |
+| 离线回放 | `POST /api/review/replay`（`run_id`/`run_dir`，展示 replay 标记） |
 | 审查详情 | `GET /api/review/{task_id}`、`GET /api/review/{task_id}/source` |
-| 源码查看 | 提交成功后从详情读取源码，在 Monaco 中按结论行号高亮 |
-| 审查历史 | `GET /api/reviews?limit=&offset=&status=` |
+| 源码查看 | 提交成功后从详情读取源码，在 Monaco 中按结论行号高亮并点击打开证据溯源 |
+| 审查历史 | `GET /api/reviews?limit=&offset=&status=&batch_id=` |
 | 原始产物 | `GET /api/review/{task_id}/artifacts/{name}` |
-| 批量评测 | 占位页，对应后端预留的 `/api/eval/*` 路由 |
+| 批量评测 | `POST /api/eval/run`、`GET /api/eval/runs`、`GET /api/eval/{id}`、`GET /api/eval/{id}/samples`、`GET /api/eval/{id}/csv`、`POST /api/eval/{id}/resume` |
 
 ## 后续扩展点
 
-- **Tier B 展示**：后端补充第二个模型的独立结果后，在详情页增加折叠区。
-- **批量评测**：`EvalView.vue` 接入 `POST /api/eval/run`、轮询任务、展示指标表格与 CSV 下载。
 - **状态管理**：页面增多后可引入 Pinia 管理任务轮询与用户设置。
+- **认证与多用户**：当前为单机单用户 MVP。

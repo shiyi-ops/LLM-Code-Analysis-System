@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3630,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "9a9fdbd3-6e1b-4b37-8f1b-4e0c95df14aa",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_nbhA6FiQzqFxP21anpmJ5126",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 的 doPost 从 Cookie 中读取 BenchmarkTest01006 的值，经 URLDecoder 解码后传入内部类 Test.doSomething，该方法仅把参数放入 HashMap 再取出（无任何净化），随后直接字符串拼接进 SQL 语句并交给 JDBCtemplate.queryForObject 执行，构成典型的 SQL 注入（CWE-89）。此外，异常分支把完整 SQL 语句回显到响应中，泄露查询结构；doGet 中 Cookie 的 Path/Domain 直接取自请求 URI/URL，存在被请求头影响的风险。建议使用参数化查询（PreparedStatement 占位符）并避免在响应中输出 SQL 原文。\", \"findings\": [{\"severity\": \"critical\", \"line\": 68, \"quote\": \"        String sql = \\\"SELECT userid from USERS where USERNAME='foo' and PASSWORD='\\\" + bar + \\\"'\\\";\", \"title\": \"SQL 注入：用户可控 Cookie 值直接拼接进 SQL 语句\", \"reason\": \"bar 来源于第 60 行对 Cookie 值 java.net.URLDecoder.decode(theCookie.getValue(), \\\"UTF-8\\\") 的解码结果，经第 66 行 Test.doSomething 原样返回（第 93-100 行仅做 HashMap 存取，未做任何校验或转义），随后在第 68 行以字符串拼接方式嵌入 SQL 的 PASSWORD 字面量中，并在第 72-74 行通过 JDBCtemplate.queryForObject 执行。攻击者只需构造形如 ' OR '1'='1 的 Cookie 值即可改变查询语义，读取任意用户数据或绕过认证。\", \"suggestion\": \"改用参数化查询，例如使用 JdbcTemplate 的 queryForObject(sql, Long.class, bar) 或 PreparedStatement 的 ? 占位符，把 bar 作为绑定参数传入，禁止将外部输入拼接进 SQL 文本；同时可对输入做长度与字符白名单校验作为纵深防御。\", \"cwe\": \"CWE-89\"}, {\"severity\": \"medium\", \"line\": 80, \"quote\": \"                                    + org.owasp.esapi.ESAPI.encoder().encodeForHTML(sql));\", \"title\": \"异常处理中向响应回显完整 SQL 语句，泄露查询结构\", \"reason\": \"在 EmptyResultDataAccessException 分支中，程序把包含用户输入 bar 的完整 SQL 语句（第 68 行构造）经 encodeForHTML 编码后直接输出到响应。虽然做了 HTML 编码避免了 XSS，但仍向客户端暴露了数据库表名、列名与查询逻辑，为后续注入攻击提供信息；同时该输出内容受攻击者输入影响，属于不必要的信息泄露。\", \"suggestion\": \"不要在响应中输出 SQL 语句原文，改为输出固定的通用提示信息（如 \\\"No results returned.\\\"），并将详细 SQL 与异常信息仅记录到服务端日志中。\", \"cwe\": \"CWE-209\"}, {\"severity\": \"low\", \"line\": 41, \"quote\": \"        userCookie.setPath(request.getRequestURI());\\n        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\", \"title\": \"Cookie 的 Path/Domain 直接取自请求内容\", \"reason\": \"第 41-42 行使用 request.getRequestURI() 与由 request.getRequestURL() 解析出的 host 设置 Cookie 的 Path 和 Domain，这些值受请求头（如 Host）影响。若前置代理或容器未严格校验 Host，攻击者可通过伪造 Host 头影响 Cookie 的作用域，导致 Cookie 被发送到非预期域或路径，扩大泄露面。\", \"suggestion\": \"使用服务端配置的固定值或白名单校验后的域名/路径来设置 Cookie 的 Domain 与 Path，不要直接采用请求中的 URI 与 Host；如必须动态设置，应先对 Host 做严格白名单校验。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321326,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 916,
+          "prompt_tokens": 2404,
+          "total_tokens": 3320,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1892
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2404,
+        "completion_tokens": 916,
+        "total_tokens": 3320
+      },
+      "elapsed_ms": 3629
+    }
+  ],
+  "generated_at": "2026-12-15T07:55:31.247263+00:00"
+}

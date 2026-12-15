@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     ]
     max_concurrent_reviews: int = 2
     max_upload_mb: int = 5
+    batch_max_files: int = 100
 
     @model_validator(mode="after")
     def _complete_paths(self) -> "Settings":

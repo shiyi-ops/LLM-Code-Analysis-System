@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2946,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "1788f7e1-f66d-4066-b332-3296c6597db7",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_7FHE608O6T9gnHmaRuhV7801",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从请求参数 BenchmarkTest02243 读取用户输入，经 doSomething 中的 HashMap 中转后原样返回，随后被拼接到 \\\"echo \\\" + bar 并作为 sh -c / cmd.exe /c 的参数交给 ProcessBuilder 执行，构成典型的 OS 命令注入。用户可控数据未做任何白名单校验或转义，攻击者可通过 ;、&&、|、$() 等 shell 元字符执行任意系统命令。建议改为不经过 shell 的固定命令调用，或对输入做严格白名单校验。\", \"findings\": [{\"severity\": \"critical\", \"line\": 62, \"quote\": \"argList.add(\\\"echo \\\" + bar);\", \"title\": \"OS 命令注入：用户输入直接拼入 shell 命令字符串\", \"reason\": \"bar 来源于第 43-48 行从 request.getParameterMap() 中取出的请求参数 BenchmarkTest02243，经 doSomething（第 76-87 行）仅通过 HashMap 存取后原样返回，未做任何过滤、转义或白名单校验。第 62 行将其直接拼接为 \\\"echo \\\" + bar，并在第 56-60 行以 cmd.exe /c 或 sh -c 方式执行，即整串内容会被 shell 解析。攻击者提交如 `; whoami`、`&& cat /etc/passwd`、`$(id)` 等载荷即可执行任意系统命令，属于完全可控的命令注入。\", \"suggestion\": \"避免使用 shell 解释器：去掉 \\\"cmd.exe /c\\\"、\\\"sh -c\\\" 前缀，直接以可执行文件加独立参数的形式构造 ProcessBuilder（例如 new ProcessBuilder(\\\"echo\\\", bar)），使参数不被 shell 解析；同时对 bar 做严格白名单校验（如仅允许字母数字），或改用不涉及外部进程的 Java API 实现同等功能。\", \"cwe\": \"CWE-78\"}, {\"severity\": \"medium\", \"line\": 47, \"quote\": \"if (values != null) param = values[0];\", \"title\": \"未校验的请求参数直接进入危险执行路径\", \"reason\": \"第 43-48 行从参数映射中取出 BenchmarkTest02243 的第一个值并直接赋给 param，未做长度、字符集或业务白名单校验，也未处理 values 为空数组的情况（values[0] 可能抛出 ArrayIndexOutOfBoundsException）。该值随后成为命令注入的污染源，缺少输入校验使风险无法在入口处被阻断。\", \"suggestion\": \"在入口处对参数做白名单校验（例如仅允许 [A-Za-z0-9_-]{1,32}），校验失败时直接返回 400 并终止处理；同时判断 values.length > 0 后再取 values[0]，避免数组越界异常。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321615,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 671,
+          "prompt_tokens": 2034,
+          "total_tokens": 2705,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1522
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2034,
+        "completion_tokens": 671,
+        "total_tokens": 2705
+      },
+      "elapsed_ms": 2946
+    }
+  ],
+  "generated_at": "2026-12-15T08:00:19.609786+00:00"
+}

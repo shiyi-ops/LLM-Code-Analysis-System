@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-160158",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02671.java",
+  "summary": "该 Servlet 从请求参数取值后经 doSomething 中转（仅放入 HashMap 再取出，未做任何净化），随后作为 MessageDigest 的输入进行 SHA1 哈希，并把哈希结果追加写入固定目录下的 passwordFile.txt，同时把原始输入经 encodeForHTML 回显到响应。整体上未发现命令注入、SQL 注入、路径穿越等可直接确认的高危缺陷：文件路径为常量拼接、输出经过 ESAPI 编码、哈希算法为固定常量。主要问题在于使用已被证明碰撞不安全的 SHA1 处理敏感口令类数据，以及哈希结果以明文追加写入文件且未做任何访问控制/异常安全处理（FileWriter 未在 finally 中关闭，异常路径会泄漏文件句柄）。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 55,
+      "quote": "md = java.security.MessageDigest.getInstance(\"SHA1\", provider[0]);",
+      "title": "使用不安全的 SHA1 算法处理敏感数据",
+      "reason": "第 55 行（以及第 57 行的回退分支）固定使用 \"SHA1\" 作为摘要算法，对来自请求参数的敏感值（第 45 行 scr.getTheValue 取得、第 47 行经 doSomething 返回的 bar）计算哈希。SHA1 已被证明存在碰撞攻击，且无盐、单轮迭代，不适合用于口令等敏感数据的保护，攻击者可利用碰撞或彩虹表还原/伪造摘要。",
+      "suggestion": "改用 PBKDF2WithHmacSHA256、bcrypt、scrypt 或 Argon2 等带盐、可调迭代次数的口令派生算法（如 SecretKeyFactory.getInstance(\"PBKDF2WithHmacSHA256\") 配合随机盐），若必须使用摘要则至少升级为 SHA-256/SHA-512 并加盐。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "medium",
+      "line": 80,
+      "quote": "java.io.FileWriter fw =\n                    new java.io.FileWriter(fileTarget, true); // the true will append the new data",
+      "title": "敏感哈希值明文追加写入文件且未做异常安全关闭",
+      "reason": "第 80-86 行将哈希结果以明文形式追加写入 TESTFILES_DIR 下的 passwordFile.txt，文件未设置任何访问权限限制，且 FileWriter 未使用 try-with-resources 或 finally 关闭；若第 82 行的 fw.write 抛出 IOException，文件句柄将泄漏。此外第 87-95 行把原始输入（new String(input)）回显到响应，虽经 encodeForHTML 编码，但仍将敏感值暴露给客户端。",
+      "suggestion": "使用 try-with-resources 管理 FileWriter 以确保异常路径下也能关闭；对存储文件设置最小权限（如 Files.setPosixFilePermissions）；避免把敏感原始值回显到响应，仅返回处理结果状态。",
+      "cwe": "CWE-532"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3119,
+  "generated_at": "2026-12-15T08:02:01.886694+00:00"
+}

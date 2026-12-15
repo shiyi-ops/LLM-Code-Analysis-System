@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155630",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01335.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest01335 读取用户输入，经内部类 Test 通过 HashMap 中转后原样返回，随后被直接拼入 HTML 响应（out.format 使用 %1$s/%2$s 格式化输出），且响应头显式设置 X-XSS-Protection: 0 关闭了浏览器端的 XSS 过滤。整个链路中没有任何 HTML 编码或白名单校验，构成反射型跨站脚本（XSS）漏洞。此外，代码对参数数组直接取 values[0] 未做长度判断，存在潜在的数组越界风险。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 56,
+      "quote": "out.format(java.util.Locale.US, \"Formatted like: %1$s and %2$s.\", obj);",
+      "title": "未编码的用户输入直接写入 HTML 响应导致反射型 XSS",
+      "reason": "第 43-48 行从 request.getParameterMap() 中取出请求参数 BenchmarkTest01335 的值赋给 param，第 50 行经内部类 Test.doSomething 通过 HashMap 中转后原样返回为 bar（第 65-72 行未做任何过滤或编码），第 53 行将 bar 放入 Object[] obj，第 56 行用 out.format 以 %2$s 的形式直接拼入 HTML 响应体。攻击者只需构造含 <script> 或事件属性的参数值即可在受害者浏览器中执行脚本，属于典型的反射型 XSS。",
+      "suggestion": "在输出前对用户数据做上下文相关的 HTML 编码（如 OWASP Java Encoder 的 Encode.forHtml(bar)），或使用模板引擎的自动转义；同时避免使用 out.format 直接拼接不可信数据，改为先编码再格式化。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 52,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 防护响应头",
+      "reason": "第 52 行将 X-XSS-Protection 设置为 0，主动禁用了浏览器内置的反射型 XSS 过滤器，削弱了客户端侧的纵深防御，使第 56 行未编码输出的 XSS 载荷更容易被成功执行。",
+      "suggestion": "移除该响应头设置，或改为 response.setHeader(\"X-XSS-Protection\", \"1; mode=block\")；更根本的修复是对输出做 HTML 编码，并配合 Content-Security-Policy 响应头。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 47,
+      "quote": "if (values != null) param = values[0];",
+      "title": "未校验参数数组长度即取首元素",
+      "reason": "第 46-47 行通过 map.get(\"BenchmarkTest01335\") 取得 String[] 后仅判断了 null，未判断 length > 0 就访问 values[0]。若请求中存在该参数名但值数组为空，将抛出 ArrayIndexOutOfBoundsException，导致请求处理异常并可能泄露堆栈信息。",
+      "suggestion": "在取值前增加长度判断，例如 if (values != null && values.length > 0) { param = values[0]; }，并对异常情况做统一处理。",
+      "cwe": "CWE-129"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2913,
+  "generated_at": "2026-12-15T07:56:33.970436+00:00"
+}

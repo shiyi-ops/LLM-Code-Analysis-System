@@ -1,0 +1,91 @@
+{
+  "run_id": "20261215-160001",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02119.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest02119 读取用户输入，经 doSomething 中的 HashMap 中转后作为 MessageDigest 的输入，并将哈希结果追加写入固定文件 passwordFile.txt，同时把原始输入经 encodeForHTML 编码后回显到响应。整体上：哈希计算本身不构成注入风险，回显处使用了 ESAPI 的 HTML 编码，文件路径为常量拼接，未发现路径穿越；但存在若干安全弱点：使用弱/不推荐的哈希算法（SHA-512 无盐、无迭代，用于口令类敏感数据）、硬编码指定加密提供者 \"SUN\"、文件写入未使用 try-with-resources 且未做异常处理导致资源泄漏、以及将敏感值（哈希与原始输入）写入响应与磁盘日志。未发现 SQL 注入、命令注入、XXE、反序列化等可直接确认的高危漏洞。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 50,
+      "quote": "java.security.MessageDigest.getInstance(\"SHA-512\", \"SUN\");",
+      "title": "使用无盐单次哈希处理敏感数据（弱口令哈希）",
+      "reason": "代码对来自请求参数的敏感值仅做一次 SHA-512 摘要，未使用随机盐、未做迭代（如 PBKDF2/bcrypt/scrypt），且结果被写入名为 passwordFile.txt 的文件，属于典型的快速哈希用于口令类敏感数据的做法，攻击者获得文件后可进行离线暴力破解或彩虹表攻击。",
+      "suggestion": "改用带盐且计算代价可调的算法，例如 PBKDF2WithHmacSHA256（配合 SecureRandom 生成的每用户随机盐与足够迭代次数）、bcrypt 或 Argon2；不要使用单次 SHA-512 存储口令类敏感数据。",
+      "cwe": "CWE-916"
+    },
+    {
+      "severity": "low",
+      "line": 50,
+      "quote": "java.security.MessageDigest.getInstance(\"SHA-512\", \"SUN\");",
+      "title": "硬编码指定加密提供者名称",
+      "reason": "getInstance 的第二个参数硬编码为 \"SUN\"，将实现绑定到特定 JDK 提供者，降低可移植性；在部分运行环境（如非 Oracle/OpenJDK 发行版或受限安全配置）下会抛出 NoSuchProviderException，且硬编码提供者名称不利于后续安全策略调整。",
+      "suggestion": "移除提供者参数，使用 MessageDigest.getInstance(\"SHA-512\") 由 JCA 按优先级选择提供者；如确需指定，应通过配置项注入而非硬编码。",
+      "cwe": "CWE-321"
+    },
+    {
+      "severity": "medium",
+      "line": 72,
+      "quote": "java.io.FileWriter fw =\n                    new java.io.FileWriter(fileTarget, true); // the true will append the new data",
+      "title": "文件写入未使用 try-with-resources，异常时资源泄漏",
+      "reason": "FileWriter 在 try 块内创建，但仅在正常路径第 78 行调用 fw.close()。若第 74-77 行的 write 抛出 IOException，或后续语句异常，fw 不会被关闭，造成文件句柄泄漏；同时该 IOException 未被捕获，会以未处理异常形式向上抛出。",
+      "suggestion": "使用 try-with-resources 声明 FileWriter（例如 try (java.io.FileWriter fw = new java.io.FileWriter(fileTarget, true)) { ... }），确保任何路径下都能正确关闭流，并对 IOException 做显式处理。",
+      "cwe": "CWE-404"
+    },
+    {
+      "severity": "low",
+      "line": 74,
+      "quote": "fw.write(\n                    \"hash_value=\"\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\n                            + \"\\n\");",
+      "title": "敏感数据（哈希值）以明文追加写入固定文件",
+      "reason": "哈希结果被追加写入 Utils.TESTFILES_DIR 下的 passwordFile.txt，文件未设置访问权限控制，且以追加方式持续累积，任何能读取该目录的用户都可获得全部哈希值用于离线破解；同时第 79-87 行还将原始输入回显给客户端，扩大了敏感数据暴露面。",
+      "suggestion": "避免将口令类敏感数据写入可被广泛读取的明文文件；如必须持久化，应限制文件权限（如 POSIX 600）、使用受控的存储目录，并避免在响应中回显原始敏感输入。",
+      "cwe": "CWE-312"
+    },
+    {
+      "severity": "low",
+      "line": 86,
+      "quote": ".encodeForHTML(new String(input))",
+      "title": "使用平台默认字符集将字节转换为字符串",
+      "reason": "new String(input) 未指定字符集，依赖 JVM 默认编码，在不同部署环境下可能产生不一致的字符解码结果，导致回显内容与原始输入不符，也可能在编码转换中丢失或替换字符。",
+      "suggestion": "显式指定字符集，例如 new String(input, java.nio.charset.StandardCharsets.UTF_8)，并在读取请求参数时同样统一使用 UTF-8。",
+      "cwe": "CWE-838"
+    }
+  ],
+  "finding_count": 5,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 4,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 5212,
+  "generated_at": "2026-12-15T08:00:07.323536+00:00"
+}

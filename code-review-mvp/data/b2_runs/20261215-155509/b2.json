@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155509",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00885.java",
+  "summary": "该 Servlet 从请求参数中取值（经 SeparateClassRequest 包装），仅做了一次字符串尾部替换后，直接作为 printf 的格式字符串输出到响应体，且显式关闭了浏览器 XSS 防护头。由于格式字符串完全由用户输入控制，攻击者可注入 %s、%n 等格式说明符，导致格式化字符串漏洞（可引发异常、信息泄露或输出被篡改），同时用户输入未经 HTML 编码即写入 text/html 响应，构成反射型 XSS。共发现 2 个问题：格式化字符串注入（high）与反射型 XSS（high）。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 55,
+      "quote": "response.getWriter().printf(java.util.Locale.US, bar, obj);",
+      "title": "用户可控数据作为 printf 格式字符串导致格式化字符串漏洞",
+      "reason": "bar 来源于第 45 行 scr.getTheValue(\"BenchmarkTest00885\") 读取的请求参数，第 47-51 行仅对字符串尾部做了替换（把最后一个字符替换为 \"Z\"），并未改变其作为格式字符串的性质。第 55 行把 bar 直接作为 printf 的 format 参数传入，而 obj 只提供了两个参数。攻击者可通过参数注入 %s、%d、%n、%x 等格式说明符：参数不足时抛出 MissingFormatArgumentException 造成异常/拒绝服务，%n 可写入内部缓冲区，%x/%s 可泄露栈上对象信息，也可篡改输出内容。",
+      "suggestion": "不要把用户输入当作格式字符串。改为固定格式串并作为参数传入，例如 response.getWriter().printf(java.util.Locale.US, \"%s\", bar)；或直接使用 response.getWriter().write(bar) 输出。若必须使用格式化，应先对 bar 中的 '%' 进行转义或使用非格式化拼接方式。",
+      "cwe": "CWE-134"
+    },
+    {
+      "severity": "high",
+      "line": 55,
+      "quote": "response.getWriter().printf(java.util.Locale.US, bar, obj);",
+      "title": "未编码的用户输入直接写入 HTML 响应导致反射型 XSS",
+      "reason": "第 41 行将响应类型设置为 text/html，第 53 行又显式设置 X-XSS-Protection: 0 关闭浏览器端的 XSS 过滤，而第 55 行把来自请求参数（第 45 行）的 bar 未经任何 HTML 实体编码直接写入响应体。攻击者可在参数中提交 <script> 等标签或事件属性，使响应在受害者浏览器中被解析执行，形成反射型跨站脚本。",
+      "suggestion": "输出到 HTML 上下文前对用户数据进行 HTML 实体编码（如使用 OWASP Java Encoder 的 Encode.forHtml(bar) 或 Apache Commons Text 的 StringEscapeUtils.escapeHtml4），并移除第 53 行关闭 X-XSS-Protection 的语句；同时可考虑设置 Content-Security-Policy 等响应头作为纵深防御。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3068,
+  "generated_at": "2026-12-15T07:55:13.134850+00:00"
+}

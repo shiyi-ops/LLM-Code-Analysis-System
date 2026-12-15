@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3588,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "2767187a-f212-4bbf-b515-373eb93daa84",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_8S9LZBOjCYP33TXQRIoX3220",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-00/BenchmarkTest00247）。审查确认：第 68 行使用 SecureRandom.getInstance(\\\"SHA1PRNG\\\") 生成 rememberMe 令牌，SHA1PRNG 属于可预测的弱伪随机算法，且未显式设置种子，生成的会话令牌强度不足，可被预测从而伪造“记住我”Cookie（CWE-330/CWE-338）。此外，第 88-89 行将 Cookie 值与 session 属性做 equals 比较时未做空值判断，若 session 中不存在该属性会抛出 NullPointerException；第 104 行将 Cookie 的 Path 直接设置为 request.getRequestURI()，把用户可控的请求 URI 写入响应头，存在响应头/路径注入风险。第 43-58 行从请求头名称中提取参数并最终未参与敏感操作，仅作为死代码存在，不构成可利用漏洞。\", \"findings\": [{\"severity\": \"high\", \"line\": 68, \"quote\": \"double rand = java.security.SecureRandom.getInstance(\\\"SHA1PRNG\\\").nextDouble();\", \"title\": \"使用弱伪随机算法 SHA1PRNG 生成“记住我”令牌\", \"reason\": \"第 68 行通过 SecureRandom.getInstance(\\\"SHA1PRNG\\\") 获取随机数生成器，SHA1PRNG 是确定性伪随机算法，其输出可被预测；第 70-71 行直接用该随机数派生 rememberMeKey，并在第 101 行写入 Cookie、第 106 行存入 session。攻击者若能预测或推断该值，即可伪造 rememberMe Cookie 绕过身份校验（第 87-91 行的校验逻辑仅比对 Cookie 值与 session 属性）。同时该实例未显式调用 setSeed，依赖默认种子来源，进一步降低不可预测性。\", \"suggestion\": \"改用强随机源，例如 new java.security.SecureRandom()（默认使用系统提供的强算法）或 SecureRandom.getInstanceStrong()，并生成足够长度的随机字节（如 16 字节以上）后做 Base64/Hex 编码作为令牌，避免使用 nextDouble() 这类低熵取值方式。\", \"cwe\": \"CWE-338\"}, {\"severity\": \"medium\", \"line\": 88, \"quote\": \"if (cookie.getValue()\\n                                .equals(request.getSession().getAttribute(cookieName))) {\", \"title\": \"Cookie 值与 session 属性比较缺少空值校验\", \"reason\": \"第 88-89 行调用 cookie.getValue().equals(request.getSession().getAttribute(cookieName))，当 session 中尚未设置该属性时 getAttribute 返回 null，equals(null) 虽返回 false 不会抛异常，但若 cookie.getValue() 为 null 则会抛出 NullPointerException；此外该比较使用普通 equals 而非恒定时间比较，存在时序侧信道风险。异常会中断整个 doPost 流程并返回 500，影响可用性。\", \"suggestion\": \"先取出 session 属性并做非空判断，再使用 java.security.MessageDigest.isEqual 等恒定时间比较方法比对令牌；对 cookie.getValue() 也做空值保护。\", \"cwe\": \"CWE-476\"}, {\"severity\": \"medium\", \"line\": 104, \"quote\": \"rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet\", \"title\": \"Cookie 的 Path 直接取自用户可控的请求 URI\", \"reason\": \"第 104 行将 request.getRequestURI() 的返回值直接写入 Cookie 的 Path 属性，而请求 URI 由客户端请求行控制，可包含攻击者构造的字符（如分号、逗号、换行等）。该值最终通过第 107 行 response.addCookie 输出到 Set-Cookie 响应头，可能导致响应头注入或 Cookie 作用域被异常扩大/缩小，影响会话安全。\", \"suggestion\": \"不要使用原始请求 URI 设置 Cookie 路径，改为硬编码的固定上下文路径（如 request.getContextPath() 加固定 servlet 路径常量），并对写入 Cookie 属性的值做白名单校验与非法字符过滤。\", \"cwe\": \"CWE-113\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321149,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 971,
+          "prompt_tokens": 2497,
+          "total_tokens": 3468,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1985
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2497,
+        "completion_tokens": 971,
+        "total_tokens": 3468
+      },
+      "elapsed_ms": 3588
+    }
+  ],
+  "generated_at": "2026-12-15T07:52:33.883089+00:00"
+}

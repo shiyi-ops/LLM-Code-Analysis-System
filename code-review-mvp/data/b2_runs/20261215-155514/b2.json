@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155514",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00915.java",
+  "summary": "该文件是 OWASP Benchmark 的 weakrand-02 测试用例，核心逻辑使用 java.security.SecureRandom 生成 rememberMe 令牌，随机源本身是密码学安全的，未发现弱随机数问题。但审查发现两处可确认的缺陷：一是第 51 行每次请求都通过 SecureRandom.getInstance(\"SHA1PRNG\") 新建实例，未复用单例，且 SHA1PRNG 属于可预测性相对较弱的算法选择，同时该实例未显式设置种子，存在性能与随机性质量隐患；二是第 71-72 行将用户可控 Cookie 值与 session 属性做 equals 比较时，未对 session 属性为 null 做判空，可能抛出 NullPointerException 导致请求异常。此外第 80、91-98 行将 Cookie 值直接拼接到 HTML 响应中输出，缺少输出编码，存在反射型 XSS 风险。整体风险等级为中低。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 51,
+      "quote": "double rand = java.security.SecureRandom.getInstance(\"SHA1PRNG\").nextDouble();",
+      "title": "每次请求新建 SecureRandom 实例且使用 SHA1PRNG 算法",
+      "reason": "代码在每次请求处理时都调用 SecureRandom.getInstance(\"SHA1PRNG\") 创建新的随机数生成器实例，而不是复用静态单例。频繁创建 SecureRandom 实例开销较大，且在部分 JDK 实现中新建实例的初始种子熵不足，可能导致生成的 rememberMe 令牌可预测。同时 SHA1PRNG 是基于 SHA-1 的算法，其输出可预测性相对较弱，不适合作为会话令牌的随机源。",
+      "suggestion": "将 SecureRandom 声明为类的静态 final 字段并只初始化一次（例如 private static final SecureRandom RANDOM = new SecureRandom();），使用默认的强算法（NativePRNG/DRBG），避免每次请求重复创建实例；令牌生成建议使用 SecureRandom.nextBytes 生成足够长度的随机字节并做 Base64/Hex 编码，而不是 nextDouble 的十进制字符串。",
+      "cwe": "CWE-338"
+    },
+    {
+      "severity": "medium",
+      "line": 71,
+      "quote": "if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "session 属性未判空即参与 equals 比较，可能抛出 NullPointerException",
+      "reason": "request.getSession().getAttribute(cookieName) 在首次访问或会话属性被清除时返回 null，此处直接将其作为 equals 的参数传入。虽然 cookie.getValue() 通常非 null，但若 Cookie 值为 null 或 session 属性为 null，比较逻辑会因空值处理不当而抛出 NullPointerException，导致请求以 500 错误结束，属于未处理的异常路径。",
+      "suggestion": "先取出 session 属性并判空，例如 Object stored = request.getSession().getAttribute(cookieName); if (stored != null && stored.equals(cookie.getValue())) { foundUser = true; }，同时使用常量时间比较（如 MessageDigest.isEqual）来比较令牌，避免时序侧信道。",
+      "cwe": "CWE-476"
+    },
+    {
+      "severity": "low",
+      "line": 91,
+      "quote": "response.getWriter()\n                        .println(\n                                user\n                                        + \" has been remembered with cookie: \"\n                                        + rememberMe.getName()\n                                        + \" whose value is: \"\n                                        + rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "Cookie 值直接拼接输出到 HTML 响应，缺少输出编码",
+      "reason": "第 91-98 行将 rememberMe.getName() 与 rememberMe.getValue() 直接拼接到 text/html 响应中输出，未做 HTML 实体编码。虽然当前值来源于 SecureRandom，但该模式一旦被复用到包含用户可控数据的场景，就会形成反射型 XSS。第 80 行同样将 user 直接拼接输出。",
+      "suggestion": "对输出到 HTML 的所有动态内容使用 HTML 编码（如 OWASP Java Encoder 的 Encode.forHtml），或改用模板引擎的自动转义；同时避免在响应中回显 Cookie 值本身。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3788,
+  "generated_at": "2026-12-15T07:55:18.846314+00:00"
+}

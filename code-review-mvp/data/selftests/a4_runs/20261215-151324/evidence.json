@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java-system-out",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00179.java",
+    "start_line": 104,
+    "end_line": 104,
+    "snippet": "            System.out.println(\"Problem executing SecureRandom.nextDouble() - TestCase\");",
+    "message": "Direct System.out usage; use a logging framework instead",
+    "fingerprint": "37dc1aeb91b7f7ee",
+    "cwe": "CWE-532"
+  }
+]

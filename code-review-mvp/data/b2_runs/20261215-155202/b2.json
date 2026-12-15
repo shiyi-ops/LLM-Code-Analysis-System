@@ -1,0 +1,51 @@
+{
+  "run_id": "20261215-155202",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00176.java",
+  "summary": "该 Servlet（/cmdi-00/BenchmarkTest00176）将 HTTP 请求头 BenchmarkTest00176 的值经 URLDecoder 解码后直接拼接到操作系统命令字符串中，并交给 Runtime.exec 执行，构成典型的 OS 命令注入（CWE-78）。用户输入未做任何白名单校验、转义或参数化处理，攻击者可通过在请求头中注入命令分隔符（如 &、|、;）执行任意系统命令。此外，命令字符串在非 Windows 环境下为空串，逻辑上依赖 os.name 判断，属于脆弱的环境相关实现；异常信息虽经 ESAPI 编码输出，但命令注入本身未被缓解。建议改用固定命令 + 参数数组形式调用 exec，并对用户输入做严格白名单校验。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 64,
+      "quote": "Process p =\n                    r.exec(cmd + bar, argsEnv, new java.io.File(System.getProperty(\"user.dir\")));",
+      "title": "请求头参数直接拼接进 Runtime.exec 导致 OS 命令注入",
+      "reason": "第 44-46 行从请求头 BenchmarkTest00176 读取 param，第 49 行仅做 URL 解码，第 51 行赋给 bar，第 64 行将 cmd + bar 作为单个字符串传给 Runtime.exec。整个链路没有任何白名单校验、转义或参数化，攻击者只需在请求头中放入如 \"& whoami\"、\"| dir\"、\"; cat /etc/passwd\" 之类的内容即可在服务器上执行任意系统命令。URLDecoder.decode 只是解码，不构成任何安全过滤，反而使编码后的注入载荷（如 %26）能够还原为命令分隔符。",
+      "suggestion": "不要将用户输入拼接进命令字符串。应使用 Runtime.exec(String[] cmdarray, ...) 或 ProcessBuilder 的固定命令加独立参数形式，例如 new String[]{\"echo\", bar}，使 bar 作为单个参数传递而不会被 shell 解析；同时对 bar 做严格白名单校验（如仅允许字母数字），并避免依赖 shell 元字符。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "medium",
+      "line": 55,
+      "quote": "if (osName.indexOf(\"Windows\") != -1) {\n            cmd = org.owasp.benchmark.helpers.Utils.getOSCommandString(\"echo\");\n        }",
+      "title": "命令字符串依赖运行环境判断，非 Windows 下为空导致行为不可控",
+      "reason": "cmd 初始化为空串，仅当 os.name 包含 \"Windows\" 时才赋值。在非 Windows 环境下 cmd 保持为空，第 64 行实际执行的是 bar 本身，即把完全由用户控制的字符串当作可执行命令交给 Runtime.exec，攻击面比预期更大（用户可直接指定任意可执行文件路径）。这种基于 os.name 字符串匹配的分支也容易被环境差异绕过。",
+      "suggestion": "移除基于 os.name 的脆弱分支，改为显式、固定的命令白名单（例如始终使用固定的 echo 可执行文件路径），并确保用户输入只作为参数而非命令本身；若必须区分平台，应使用明确的配置项而非字符串包含判断。",
+      "cwe": "CWE-78"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": false,
+      "failures": [
+        "R1: 第 64 行附近找不到 quote"
+      ]
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 1,
+  "raw_hallucination_rate": 0.5,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3253,
+  "generated_at": "2026-12-15T07:52:06.571618+00:00"
+}

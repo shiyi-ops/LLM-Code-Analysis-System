@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-160111",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02450.java",
+  "summary": "本次审查对象为 OWASP Benchmark 的 BenchmarkTest02450.java。该 Servlet 从请求中读取参数 BenchmarkTest02450，经 doSomething 处理后拼接到 SQL 语句中，再交给 PreparedStatement 执行。虽然使用了 PreparedStatement，但 SQL 文本本身是通过字符串拼接构造的（第 50 行），参数化占位符只用于 USERNAME，而 PASSWORD 部分直接拼接了外部可控字符串，因此参数化并未起到防护作用，存在 SQL 注入风险。此外，doSomething 中的条件 (7 * 42) - num > 200 恒为真（294 - 86 = 208 > 200），bar 始终被赋值为常量 \"This_should_always_happen\"，导致当前代码路径下注入实际不可达，属于死代码/误导性逻辑，会掩盖真实的数据流。异常处理分支在 hideSQLErrors 为 false 时抛出 ServletException，可能向调用方泄露数据库错误细节。综合判定：存在一处 SQL 注入缺陷（当前被常量赋值逻辑掩盖），建议按参数化查询方式修复。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 50,
+      "quote": "String sql = \"SELECT * from USERS where USERNAME=? and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造导致 SQL 注入",
+      "reason": "第 50 行将变量 bar 直接拼接进 SQL 文本，随后在第 56 行用 connection.prepareStatement(sql, ...) 执行。PreparedStatement 只能对占位符（第 57 行 setString(1, \"foo\") 绑定的 USERNAME）进行参数化，而 PASSWORD 部分已经是拼接完成的字面量，无法被参数化保护。bar 来源于第 45 行 scr.getTheParameter(\"BenchmarkTest02450\") 读取的请求参数（经第 48 行 doSomething 传递），属于外部可控输入，攻击者可通过单引号等字符改变 SQL 语义，造成 SQL 注入。",
+      "suggestion": "将 PASSWORD 也改为占位符，使用完全参数化的 SQL：String sql = \"SELECT * from USERS where USERNAME=? and PASSWORD=?\"; 然后依次 statement.setString(1, \"foo\"); statement.setString(2, bar); 禁止任何形式的字符串拼接构造 SQL。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "low",
+      "line": 74,
+      "quote": "if ((7 * 42) - num > 200) bar = \"This_should_always_happen\";\n        else bar = param;",
+      "title": "恒真条件导致分支逻辑失效并掩盖真实数据流",
+      "reason": "第 73 行 num = 86，第 74 行条件 (7 * 42) - num > 200 即 294 - 86 = 208 > 200 恒为真，因此 bar 永远被赋值为常量 \"This_should_always_happen\"，第 75 行的 else 分支（bar = param）为不可达代码。这使得第 50 行的 SQL 拼接在当前实现下实际接收的是常量而非用户输入，掩盖了真实的数据流，容易让审查者或工具误判该处不存在注入风险；一旦条件被修改或 num 变化，注入缺陷会立即暴露。",
+      "suggestion": "移除这种恒真/恒假的条件分支，直接明确数据来源；若确实需要保留参数传递，应让 bar 直接来自 param 并配合参数化查询，避免用无意义的常量赋值掩盖污点数据流。",
+      "cwe": "CWE-561"
+    },
+    {
+      "severity": "low",
+      "line": 63,
+      "quote": "} else throw new ServletException(e);",
+      "title": "数据库异常细节可能被抛给调用方",
+      "reason": "第 60-64 行的 catch 分支在 DatabaseHelper.hideSQLErrors 为 false 时，将 SQLException 包装为 ServletException 直接抛出。异常信息中通常包含 SQL 语句文本与数据库错误细节，可能被容器错误页或日志暴露给攻击者，为 SQL 注入的探测与利用提供反馈信息。",
+      "suggestion": "统一在服务端记录详细异常（使用日志框架），对外仅返回通用错误提示，不要将原始 SQLException 及其消息直接抛给客户端或写入响应。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4821,
+  "generated_at": "2026-12-15T08:01:16.681511+00:00"
+}

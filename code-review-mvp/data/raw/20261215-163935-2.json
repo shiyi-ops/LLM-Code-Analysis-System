@@ -1,0 +1,113 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "rules.java-system-out",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00248.java",
+      "start": {
+        "line": 111,
+        "col": 13,
+        "offset": 4856
+      },
+      "end": {
+        "line": 111,
+        "col": 87,
+        "offset": 4930
+      },
+      "extra": {
+        "message": "Direct System.out usage; use a logging framework instead",
+        "metadata": {
+          "cwe": [
+            "CWE-532: Insertion of Sensitive Information into Log File"
+          ],
+          "confidence": "HIGH",
+          "defect": "D6"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00248.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.2912178039550781,
+    "profiling_times": {
+      "config_time": 7.803901195526123,
+      "core_time": 0.8261446952819824,
+      "ignores_time": 0.0,
+      "total_time": 8.65416955947876
+    },
+    "parsing_time": {
+      "total_time": 0.018003463745117188,
+      "per_file_time": {
+        "mean": 0.0005807568950037804,
+        "std_dev": 1.0118357132832957e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.09840655326843262,
+      "per_file_time": {
+        "mean": 0.04920327663421631,
+        "std_dev": 0.0024209624315432166
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.04830813407897949,
+      "per_file_and_rule_time": {
+        "mean": 0.0015583269057735324,
+        "std_dev": 5.032854648630715e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.021544694900512695,
+      "per_def_and_rule_time": {
+        "mean": 0.0005386173725128174,
+        "std_dev": 7.692829120387046e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.26495726495726496,
+      "rules_matched_ratio": 0.26495726495726496
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 205318976
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

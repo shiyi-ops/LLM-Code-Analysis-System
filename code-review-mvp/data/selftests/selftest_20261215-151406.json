@@ -1,0 +1,238 @@
+{
+  "generated_at": "2026-12-15T07:10:42.803733+00:00",
+  "snapshot_date": "2026-12-15",
+  "model": "deepseek-chat",
+  "prompt_version": "m2-v1",
+  "checks": {
+    "A1": {
+      "owasp_scan": {
+        "passed": true,
+        "sample_count": 300,
+        "missing_files": 0,
+        "scanned_count": 300,
+        "finding_count": 404,
+        "semgrep_version": "1.189.0",
+        "elapsed_seconds": 21.44,
+        "scan_errors": []
+      },
+      "buggy_a_level": {
+        "passed": false,
+        "matched_defect_ids": [
+          "D1",
+          "D2",
+          "D3",
+          "D7"
+        ],
+        "required_defect_ids": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D6",
+          "D7"
+        ],
+        "finding_total": 6
+      },
+      "passed": false
+    },
+    "A2": {
+      "passed": true,
+      "evidence_count": 6,
+      "verdict_count": 6,
+      "finding_count": 6,
+      "missing_verdict_ids": [],
+      "unknown_verdict_ids": [],
+      "dropped_finding_indices": [],
+      "citations_ok": true,
+      "snippets_match_source": true,
+      "quotes_locate": true
+    },
+    "A3": {
+      "passed": true,
+      "injected": 5,
+      "c3_hits": 5,
+      "c4_hits": 5,
+      "c1_hits": 5,
+      "c3_rate": 1.0,
+      "c4_rate": 1.0,
+      "c1_rate": 1.0
+    },
+    "A5": {
+      "passed": true,
+      "tier_a_seconds": 14.73,
+      "tier_b_seconds": 6.02,
+      "total_seconds": 20.76,
+      "tier_a_limit_seconds": 30,
+      "total_limit_seconds": 60,
+      "tier_b_observation_count": 9,
+      "d5_mentioned": true
+    },
+    "A4": {
+      "passed": true,
+      "sample_count": 20,
+      "success_count": 20,
+      "success_rate": 1.0,
+      "semantic_retry_total": 0,
+      "failures": [],
+      "elapsed_seconds": 117.54
+    },
+    "A6": {
+      "passed": true,
+      "jaccard_pairwise": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min_jaccard": 1.0,
+      "triples": [
+        [
+          [
+            "samples/BuggyService.java",
+            "CWE-209",
+            38
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-328",
+            22
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-390",
+            12
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-532",
+            31
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-798",
+            7
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-89",
+            18
+          ]
+        ],
+        [
+          [
+            "samples/BuggyService.java",
+            "CWE-209",
+            38
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-328",
+            22
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-390",
+            12
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-532",
+            31
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-798",
+            7
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-89",
+            18
+          ]
+        ],
+        [
+          [
+            "samples/BuggyService.java",
+            "CWE-209",
+            38
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-328",
+            22
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-390",
+            12
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-532",
+            31
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-798",
+            7
+          ],
+          [
+            "samples/BuggyService.java",
+            "CWE-89",
+            18
+          ]
+        ]
+      ],
+      "run_ids": [
+        "20261215-151117",
+        "20261215-151334",
+        "20261215-151346"
+      ]
+    },
+    "A7": {
+      "passed": true,
+      "completed": 1,
+      "failed": 0,
+      "csv_path": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\selftests\\a7_b3_single\\metrics.csv",
+      "metrics_complete": true,
+      "metadata_complete": true,
+      "metadata": {
+        "model": "deepseek-chat",
+        "prompt_version": "m2-v1",
+        "rule_commit": "87b6a2f76e76855d9fc16e0a69840a4ffd37cc78a26d25e4402695bab4f2d5bd",
+        "semgrep_version": "1.189.0",
+        "tier_b_model": "deepseek-chat",
+        "sample_count": "1",
+        "timestamp": "2026-12-15T07:14:03.850699+00:00"
+      },
+      "recompute_mismatches": [],
+      "sample_row_count": 1,
+      "aggregate_metrics": {
+        "precision": "0.666667",
+        "recall": "0.571429",
+        "f1": "0.615385",
+        "line_hit_rate": "1.0",
+        "raw_hallucination_rate": "0.0",
+        "grounded_rate": "1.0",
+        "residual_hallucination_rate": "0.333333",
+        "dismissal_error_rate": ""
+      }
+    },
+    "A8": {
+      "passed": true,
+      "returncode": 0,
+      "stdout": ".                                                                        [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\n  F:\\desktop\\Graduation Project\\LLM-Analysis-server\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 11 deselected, 1 warning in 1.45s\n",
+      "stderr": "",
+      "note": "server replay test loads cached artifacts without running semgrep/LLM"
+    }
+  },
+  "passed_count": 7,
+  "all_passed": false,
+  "run_ids": {
+    "a1_a2_a3_a5_first": "20261215-151117",
+    "a6_three": [
+      "20261215-151117",
+      "20261215-151334",
+      "20261215-151346"
+    ]
+  }
+}

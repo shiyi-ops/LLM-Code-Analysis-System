@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3969,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "b7eb11e8-ff2b-4e3a-9efd-16778996ec37",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_RC5UoacNa2LUoblu1Ohs6864",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从 queryString 中手工解析参数并 URL 解码后，直接作为 Cookie 值写入响应（第 87-93 行）。虽然代码已设置 setSecure(true) 与 setHttpOnly(true)，但 Cookie 值完全来自未校验的用户输入，且未做任何编码/白名单过滤，存在 Cookie 注入（CRLF/属性注入）与不安全 Cookie 内容的风险；同时第 95-99 行将同一用户输入拼接到 HTML 响应中，虽经 ESAPI encodeForHTML 编码，但该编码用于 HTML 上下文而非 Cookie 上下文，不能替代对 Cookie 值的校验。此外，第 43-68 行手工解析 queryString 的方式对参数边界处理脆弱（如参数值中含 '&' 或重复参数），可能导致解析结果与预期不符。整体上，Cookie 的 Secure/HttpOnly 属性设置正确，主要问题集中在 Cookie 值缺乏输入校验与编码。\", \"findings\": [{\"severity\": \"high\", \"line\": 87, \"quote\": \"javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie(\\\"SomeCookie\\\", str);\", \"title\": \"未校验的用户输入直接作为 Cookie 值（Cookie 注入风险）\", \"reason\": \"str 来源于第 43-68 行从 request.getQueryString() 手工截取并 URLDecoder.decode 得到的 param（第 74-75 行将其赋给 str），全程没有任何白名单校验、长度限制或针对 Cookie 值语法的编码。攻击者可通过查询串控制 Cookie 值内容，若容器/下游组件对 Cookie 值中的分隔符、引号、分号等字符处理不当，可能造成 Cookie 属性注入或会话数据污染；同时该值还会被回显到响应中（第 95-99 行），形成不可信数据进入响应头的路径。\", \"suggestion\": \"对 Cookie 值实施严格白名单校验（例如仅允许 [A-Za-z0-9_-] 并限制长度），或使用 ESAPI 的 encodeForHTMLAttribute/专用 Cookie 编码后再写入；对非法输入直接拒绝并返回错误，而不是原样写入 Cookie。\", \"cwe\": \"CWE-614\"}, {\"severity\": \"medium\", \"line\": 68, \"quote\": \"param = java.net.URLDecoder.decode(param, \\\"UTF-8\\\");\", \"title\": \"手工解析 queryString 且解码后未做任何校验\", \"reason\": \"第 43-68 行通过 indexOf 手工定位参数名并截取子串，再调用 URLDecoder.decode 解码。该方式对参数位于中间、参数值包含 '&'、参数重复出现、参数名作为其他参数值子串等情形处理不严谨，可能解析出与容器实际参数语义不一致的值；解码结果随后未经任何校验即用于 Cookie 值（第 87 行）与响应输出（第 95-99 行），使不可信数据进入敏感 sink。\", \"suggestion\": \"改用 request.getParameter(\\\"BenchmarkTest01684\\\") 获取参数，避免手工字符串截取；对取到的值进行长度与字符集白名单校验后再使用。\", \"cwe\": \"CWE-20\"}, {\"severity\": \"low\", \"line\": 98, \"quote\": \"                                + org.owasp.esapi.ESAPI.encoder().encodeForHTML(str)\", \"title\": \"HTML 编码被用于非 HTML 上下文的同一不可信数据\", \"reason\": \"第 95-99 行将 str 拼接到 text/html 响应中，虽然使用了 ESAPI encodeForHTML 进行编码，但同一份未校验数据同时被写入 Cookie（第 87 行），而 encodeForHTML 并不适用于 Cookie 值上下文，无法防护 Cookie 注入；此外该编码调用发生在 Cookie 已写入之后，对 Cookie 路径没有任何保护作用。\", \"suggestion\": \"将输入校验/编码前移到数据进入 sink 之前，针对 Cookie 上下文使用合适的编码或白名单校验；HTML 输出继续保留 encodeForHTML，但不应依赖它来保护 Cookie。\", \"cwe\": \"CWE-116\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321476,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 944,
+          "prompt_tokens": 2399,
+          "total_tokens": 3343,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1887
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2399,
+        "completion_tokens": 944,
+        "total_tokens": 3343
+      },
+      "elapsed_ms": 3969
+    }
+  ],
+  "generated_at": "2026-12-15T07:58:02.090214+00:00"
+}

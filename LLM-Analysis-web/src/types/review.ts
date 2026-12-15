@@ -1,15 +1,21 @@
 export type ReviewStatus = 'pending' | 'running' | 'completed' | 'failed'
+export type TierBStatus = 'pending' | 'running' | 'completed' | 'failed'
 
 export interface ReviewCreated {
   task_id: string
   status: ReviewStatus
   filename: string
+  batch_id: string | null
+  task_ids: string[]
+  total: number
 }
 
 export interface ReviewTaskSummary {
   id: string
   filename: string
   source_kind: string
+  batch_id: string | null
+  replay: boolean
   status: ReviewStatus
   model: string | null
   run_id: string | null
@@ -17,6 +23,12 @@ export interface ReviewTaskSummary {
   finding_count: number
   duration_ms: number | null
   error: string | null
+  tier_b_status: TierBStatus | null
+  tier_b_model: string | null
+  tier_b_error: string | null
+  tier_b_duration_ms: number | null
+  tier_b_started_at: string | null
+  tier_b_finished_at: string | null
   created_at: string
   started_at: string | null
   finished_at: string | null
@@ -79,12 +91,73 @@ export interface Evidence {
   snippet: string
   message: string
   fingerprint: string
+  cwe?: string | null
+}
+
+export interface TierBObservation {
+  severity: string
+  cwe: string
+  title: string
+  reason: string
+  suggestion: string
+}
+
+export interface TierBResult {
+  run_id?: string
+  status?: string
+  summary: string
+  observations: TierBObservation[]
+  requested_model?: string
+  response_models?: string[]
+  snapshot_date?: string
+  prompt_version?: string
+  elapsed_ms?: number
+  observation_count?: number
+  token_usage?: {
+    prompt_tokens: number
+    completion_tokens: number
+    total_tokens: number
+  } | null
+  generated_at?: string
+}
+
+export interface TokenUsage {
+  prompt_tokens: number
+  completion_tokens: number
+  total_tokens: number
+}
+
+export interface PromptSource {
+  windowed: boolean
+  kept_lines: number
+  omitted_lines: number
+}
+
+export interface ReviewMeta {
+  run_id?: string
+  file?: string
+  source_path?: string
+  total_lines?: number
+  evidence_count?: number
+  prompt_version?: string
+  requested_model?: string
+  response_models?: string[]
+  snapshot_date?: string
+  generated_at?: string
+  semgrep_version?: string | null
+  rule_commit?: string | null
+  raw_output_path?: string | null
+  disabled_rule_ids?: string[]
+  prompt_source?: PromptSource
+  token_usage?: TokenUsage | null
 }
 
 export interface ReviewTaskDetail extends ReviewTaskSummary {
   result: ReviewResult | null
   validation: ValidationReport | null
-  meta: Record<string, unknown> | null
+  meta: ReviewMeta | null
+  tier_b: TierBResult | null
+  disabled_rule_ids: string[]
   evidence: Evidence[]
   artifacts: string[]
 }

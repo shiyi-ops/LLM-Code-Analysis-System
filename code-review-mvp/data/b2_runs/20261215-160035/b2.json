@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-160035",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02305.java",
+  "summary": "该 Servlet 从请求参数名中提取用户可控输入（param），经 doSomething 中转后直接拼接进 LDAP 搜索过滤器字符串（第 68 行），随后用于 idc.search(...)，构成典型的 LDAP 注入（CWE-90）。虽然 street 条件使用了 {0} 参数化占位符，但 uid 部分仍是字符串拼接，攻击者可通过参数名注入 LDAP 过滤器语法（如 *)(uid=*))(|(uid=* 等）绕过或扩大查询范围。输出侧对查询结果与过滤器使用了 ESAPI encodeForHTML，缓解了 XSS，但未解决注入本身。此外第 99 行 attr2.get() 未做 null 判断，若 street 属性缺失将抛出 NamingException/NPE 类异常，属于健壮性缺陷。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 68,
+      "quote": "String filter = \"(&(objectclass=person))(|(uid=\" + bar + \")(street={0}))\";",
+      "title": "LDAP 搜索过滤器拼接用户可控输入导致 LDAP 注入",
+      "reason": "bar 来源于 doSomething(request, param)，而 param 取自 request.getParameterNames() 返回的参数名（第 45-58 行），完全由外部请求控制。第 68 行将 bar 直接字符串拼接进 LDAP 过滤器，第 76 行 idc.search(base, filter, filters, sc) 使用该过滤器执行查询。攻击者可通过构造参数名注入 LDAP 过滤器元字符（如 *、)(、|、& 等），改变过滤逻辑，实现认证绕过或读取目录中任意条目（例如注入 \"*)(uid=*))(|(uid=*\" 使条件恒真）。虽然 street 条件使用了 {0} 占位符参数化，但 uid 部分未参数化，整体仍不安全。",
+      "suggestion": "不要拼接过滤器字符串。将 uid 条件也改为占位符参数化，例如 filter = \"(&(objectclass=person))(|(uid={0})(street={1}))\"，并把 bar 与固定字符串一起放入 Object[] filters 传入 idc.search；同时对 bar 做白名单校验（如仅允许字母数字）或使用 ESAPI/OWASP Encoder 对 LDAP 过滤器元字符进行转义（encodeForLDAP）。",
+      "cwe": "CWE-90"
+    },
+    {
+      "severity": "low",
+      "line": 99,
+      "quote": "                                                    .encodeForHTML(attr2.get().toString())",
+      "title": "未判空即调用 attr2.get() 可能抛出异常",
+      "reason": "第 84 行仅对 attr 做了 null 判断，而第 83 行获取的 attr2（street 属性）未做判空，第 99 行直接调用 attr2.get().toString()。若查询结果条目缺少 street 属性，attr2 为 null，将抛出 NullPointerException；若属性存在但无值，attr.get() 也可能返回 null。该异常未被捕获（catch 仅捕获 NamingException），会导致请求以 500 错误结束，属于健壮性/可用性缺陷。",
+      "suggestion": "在拼接输出前对 attr2 及其取值做判空，例如先判断 attr2 != null && attr2.get() != null，否则输出占位文本（如 \"N/A\"）；或将属性读取逻辑封装为安全取值方法。",
+      "cwe": "CWE-476"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3353,
+  "generated_at": "2026-12-15T08:00:39.009423+00:00"
+}

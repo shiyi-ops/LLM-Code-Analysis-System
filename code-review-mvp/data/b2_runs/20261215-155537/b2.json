@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155537",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01030.java",
+  "summary": "该 Servlet 从 HTTP 请求头 BenchmarkTest01030 读取参数并做 URL 解码，随后经内部类 Test.doSomething 的 switch 分支赋值给 bar，最终把 bar 直接拼接到 Utils.TESTFILES_DIR 之后构造 java.net.URI 并生成 java.io.File，用于判断文件是否存在。虽然 switch 的 switchTarget 由常量 \"ABC\".charAt(1) 得到（恒为 'B'，实际走 bar = \"bob\" 分支），但代码路径上仍存在把未校验的请求头值直接作为文件路径片段使用的写法，属于典型的路径遍历（CWE-22）模式；此外第 57-59 行的 if/else 嵌套缺少花括号，导致 else 与内层 if 绑定，逻辑与注释意图不符，属于可维护性/逻辑缺陷。输出处已使用 ESAPI encodeForHTML 编码，未发现 XSS 问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 70,
+      "quote": "                                    + bar,",
+      "title": "未校验的请求头参数拼接进文件路径，存在路径遍历风险",
+      "reason": "param 直接来自 request.getHeader(\"BenchmarkTest01030\")（第 45 行）并仅做 URLDecoder.decode（第 49 行），随后在 Test.doSomething 中通过 case 'A'/'C'/'D' 分支原样赋给 bar（第 105、112 行），最终在第 70 行被直接拼接到 Utils.TESTFILES_DIR 之后用于构造 java.net.URI 与 java.io.File（第 62-73 行）。攻击者可在请求头中注入 \"../\" 或绝对路径片段，使 fileTarget 指向测试目录之外的文件，从而探测/访问任意路径。虽然当前 switchTarget 由常量 \"ABC\".charAt(1) 得到（恒为 'B'，实际取值为 \"bob\"），但该数据流在源码中真实存在，一旦条件变化即成为可利用的路径遍历。",
+      "suggestion": "对 bar 做白名单校验（例如仅允许 [A-Za-z0-9._-]+ 且禁止 \".\"、\"..\"、路径分隔符），或使用文件名规范化后校验：先 new File(baseDir, bar).getCanonicalPath()，再断言其以 baseDir 的规范路径为前缀；也可改用 ESAPI 的 Encoder.encodeForFilename 或直接使用固定文件名映射表，避免把用户输入作为路径片段。",
+      "cwe": "CWE-22"
+    },
+    {
+      "severity": "low",
+      "line": 57,
+      "quote": "        if (System.getProperty(\"os.name\").indexOf(\"Windows\") != -1)\n            if (System.getProperty(\"os.name\").indexOf(\"Windows\") != -1) startURIslashes = \"/\";\n            else startURIslashes = \"//\";",
+      "title": "if/else 缺少花括号导致 else 绑定到内层 if，逻辑与注释意图不符",
+      "reason": "第 57 行外层 if 没有花括号，第 58-59 行的 if/else 整体成为其唯一语句，因此 else 分支绑定到内层 if 而非外层。当 os.name 不含 \"Windows\" 时，外层 if 为假，整个内层 if/else 都不执行，startURIslashes 保持空字符串，与第 53-55 行注释中“Mac 需要额外斜杠”的意图相反；同时重复判断同一条件也说明此处逻辑混乱。这属于可维护性与逻辑正确性缺陷，可能影响 URI 构造结果。",
+      "suggestion": "为外层 if 补上花括号并去掉重复判断，例如：if (System.getProperty(\"os.name\").indexOf(\"Windows\") != -1) { startURIslashes = \"/\"; } else { startURIslashes = \"//\"; }；更稳妥的做法是使用 java.nio.file.Paths.get(...).toUri() 或 File.toURI() 生成 URI，避免手工拼接平台相关斜杠。",
+      "cwe": "CWE-670"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3658,
+  "generated_at": "2026-12-15T07:55:42.059628+00:00"
+}

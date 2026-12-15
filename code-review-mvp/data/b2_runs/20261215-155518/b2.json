@@ -1,0 +1,51 @@
+{
+  "run_id": "20261215-155518",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00934.java",
+  "summary": "本次审查针对 BenchmarkTest00934.java（87 行）。该 Servlet 从请求中通过 SeparateClassRequest 读取参数 param，经 switch 分支赋值给 bar，随后在第 68 行以字符串拼接方式构造 SQL 语句并交给 DatabaseHelper.JDBCtemplate.queryForObject 执行。虽然当前 switchTarget 由常量 guess=\"ABC\" 的 charAt(1) 得到 'B'，实际走 case 'B' 分支使 bar 被赋值为常量 \"bob\"，因此本次执行路径上不存在注入；但代码结构上 case 'A'、'C'、'D' 分支会把未净化的用户输入 param 直接拼入 SQL，属于典型的不可信数据拼接 SQL 的缺陷模式，一旦条件变化即形成 SQL 注入。此外，异常分支将完整 SQL 语句回显给客户端，存在信息泄露风险。建议改为参数化查询并避免回显 SQL 文本。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 68,
+      "quote": "String sql = \"SELECT userid from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造，存在 SQL 注入风险",
+      "reason": "第 45 行从请求中取得不可信输入 param，第 54 行与第 61 行在 case 'A'、'C'、'D' 分支中将其直接赋给 bar，第 68 行再把 bar 拼接进 SQL 语句并交由第 73 行的 JDBCtemplate.queryForObject 执行，全程没有任何参数化或转义处理。虽然当前 switchTarget 由常量 guess=\"ABC\" 的 charAt(1) 得到 'B'，实际走 case 'B' 分支使 bar 为常量 \"bob\"，本次执行路径不构成注入，但该拼接模式本身即为不可信数据进入 SQL 解释器的缺陷结构，条件一旦变化（如 guess 改变或分支被调整）即可被利用进行 SQL 注入。",
+      "suggestion": "改用参数化查询，例如使用 JDBCtemplate.queryForObject(\"SELECT userid from USERS where USERNAME=? and PASSWORD=?\", Long.class, \"foo\", bar) 或 PreparedStatement 占位符绑定参数，禁止将用户输入以字符串拼接方式写入 SQL 文本。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 80,
+      "quote": "\"No results returned for query: \"\n                                    + org.owasp.esapi.ESAPI.encoder().encodeForHTML(sql));",
+      "title": "异常分支将完整 SQL 语句回显给客户端",
+      "reason": "第 76-80 行在捕获 EmptyResultDataAccessException 后，把包含 bar 值的完整 SQL 语句 sql 输出到响应中。虽然使用了 ESAPI.encoder().encodeForHTML 做了 HTML 编码，避免了直接的 XSS，但向客户端暴露内部 SQL 结构与查询条件属于不必要的信息泄露，可为攻击者构造后续注入载荷提供帮助。",
+      "suggestion": "不要在响应中回显 SQL 语句，改为返回通用提示信息（如 \"No results returned.\"），并将 SQL 文本仅记录到服务端日志中。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": false,
+      "failures": [
+        "R1: 第 80 行附近找不到 quote"
+      ]
+    }
+  ],
+  "hallucination_failed": 1,
+  "raw_hallucination_rate": 0.5,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3156,
+  "generated_at": "2026-12-15T07:55:22.626883+00:00"
+}

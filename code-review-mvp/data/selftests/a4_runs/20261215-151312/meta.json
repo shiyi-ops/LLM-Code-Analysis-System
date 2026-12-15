@@ -1,0 +1,31 @@
+{
+  "run_id": "20261215-151312",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00172.java",
+  "source_path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00172.java",
+  "total_lines": 76,
+  "evidence_count": 1,
+  "evidence_ids": [
+    "EV-0001"
+  ],
+  "prompt_version": "m2-v1",
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "generated_at": "2026-12-15T07:13:14.677299+00:00",
+  "semgrep_version": "1.189.0",
+  "rule_commit": "87b6a2f76e76855d9fc16e0a69840a4ffd37cc78a26d25e4402695bab4f2d5bd",
+  "raw_output_path": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\selftests\\raw\\20261215-151312.json",
+  "disabled_rule_ids": [],
+  "prompt_source": {
+    "windowed": false,
+    "kept_lines": 76,
+    "omitted_lines": 0
+  },
+  "token_usage": {
+    "prompt_tokens": 2243,
+    "completion_tokens": 453,
+    "total_tokens": 2696
+  }
+}

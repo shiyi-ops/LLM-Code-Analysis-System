@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-160011",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02215.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest02215 读取用户输入，经 doSomething 原样返回后作为 SHA-512 哈希的输入，并将哈希结果追加写入固定路径的 passwordFile.txt，同时把原始输入经 encodeForHTML 编码后回显到响应。整体上未发现 SQL 注入、命令注入、路径穿越或反序列化等典型漏洞：文件路径为常量拼接，输出经过 ESAPI 编码，哈希算法为 SHA-512。主要问题在于：使用弱/不合适的哈希方式存储口令类敏感数据（无盐、无迭代的快速哈希），敏感信息被写入明文可读的日志文件且未做访问控制，异常处理中把底层异常直接包装抛出可能泄露内部实现细节，以及读取 InputStream 时未关闭资源。此外，输入长度未做限制，存在资源消耗风险。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 53,
+      "quote": "java.security.MessageDigest md =\n                    java.security.MessageDigest.getInstance(\"SHA-512\", \"SUN\");",
+      "title": "使用无盐、无迭代的快速哈希处理敏感口令数据",
+      "reason": "第 53-71 行直接对用户提交的敏感值（响应中称之为 \"Sensitive value\"）做一次 SHA-512 摘要，未使用随机盐、未做密钥拉伸（如 PBKDF2/bcrypt/scrypt/Argon2）。SHA-512 属于为速度设计的通用摘要算法，攻击者获得第 78-82 行写入的哈希值后可用彩虹表或 GPU 暴力破解还原原始口令。",
+      "suggestion": "改用带随机盐和迭代次数的口令哈希算法（如 PBKDF2WithHmacSHA256、bcrypt、scrypt 或 Argon2），为每个口令生成独立盐值并与哈希一同存储，同时校验时使用恒定时间比较。",
+      "cwe": "CWE-916"
+    },
+    {
+      "severity": "medium",
+      "line": 78,
+      "quote": "fw.write(\n                    \"hash_value=\"\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\n                            + \"\\n\");",
+      "title": "敏感哈希值被追加写入固定文件且无访问控制",
+      "reason": "第 72-82 行将口令哈希以 Base64 形式追加写入 Utils.TESTFILES_DIR 下的 passwordFile.txt，文件以追加模式打开且未设置任何权限限制，也未对写入内容做完整性保护。该文件位于 Web 应用可访问的目录常量下，若被外部读取将直接暴露全部口令哈希，且文件持续增长无上限。",
+      "suggestion": "将敏感数据存储到 Web 根目录之外并设置严格的文件权限（如仅属主可读写）；避免在日志/文本文件中累积口令哈希；如需持久化应使用数据库并配合访问控制与审计。",
+      "cwe": "CWE-312"
+    },
+    {
+      "severity": "low",
+      "line": 96,
+      "quote": "throw new ServletException(e);",
+      "title": "异常信息直接包装抛出可能泄露内部实现细节",
+      "reason": "第 93-101 行捕获 NoSuchAlgorithmException 与 NoSuchProviderException 后，将原始异常对象直接包装为 ServletException 抛出，同时在第 94-95、98-99 行把包含具体算法与提供者名称的调试信息打印到标准输出。异常堆栈可能被容器错误页回显给用户，泄露算法、提供者（\"SUN\"）等内部实现信息。",
+      "suggestion": "向用户返回通用错误信息，不暴露底层异常细节；将详细日志写入服务端日志系统而非 System.out，并考虑在异常路径上记录审计信息。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 60,
+      "quote": "int i = ((java.io.InputStream) inputParam).read(strInput);",
+      "title": "InputStream 读取后未关闭且未限制输入长度",
+      "reason": "第 58-68 行在 inputParam 为 InputStream 时读取最多 1000 字节，但读取后未关闭该流，可能造成资源泄漏；同时第 57 行对 String 输入直接 getBytes() 未做长度限制，超大请求参数会被完整读入内存并参与哈希计算，存在资源消耗风险。",
+      "suggestion": "在 finally 块中关闭 InputStream（或使用 try-with-resources）；对请求参数长度设置上限并在超限时拒绝处理。",
+      "cwe": "CWE-404"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4341,
+  "generated_at": "2026-12-15T08:00:16.034370+00:00"
+}

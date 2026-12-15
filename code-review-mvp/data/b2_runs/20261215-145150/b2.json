@@ -1,0 +1,121 @@
+{
+  "run_id": "20261215-145150",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/code-review-mvp/samples/BuggyService.java",
+  "summary": "本次基线审查针对 BuggyService.java（41 行）直接阅读源码，共确认 7 处安全问题：硬编码数据库口令（第 7 行）、空 catch 吞掉异常（第 12-13 行）、SQL 语句字符串拼接导致注入（第 17 行）、使用已不安全的 MD5 摘要（第 22 行）、未校验除数为零的整数除法（第 27 行）、日志输出未做换行/控制字符处理（第 31 行）、以及捕获 Throwable 后仅打印堆栈（第 38 行）。其中 SQL 注入与硬编码凭据风险最高，建议优先修复。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "    private static final String DB_PASSWORD = \"P@ssw0rd123\";          // D1",
+      "title": "硬编码数据库口令",
+      "reason": "数据库口令以字符串字面量形式硬编码在源码中，任何能读取源码、字节码或反编译 jar 包的人都能直接获得该凭据；口令一旦进入版本库便无法通过轮换代码之外的手段撤销，且同一口令往往在多个环境复用，泄露影响面大。",
+      "suggestion": "移除源码中的口令常量，改为从环境变量、配置中心或密钥管理服务（如 KMS/Vault）读取；对已泄露的口令立即轮换，并在版本库历史中清理该字面量。",
+      "cwe": "CWE-798"
+    },
+    {
+      "severity": "medium",
+      "line": 13,
+      "quote": "        } catch (Exception e) {\n        }                                                          // D2",
+      "title": "空 catch 块吞掉异常",
+      "reason": "cleanup 方法在关闭连接失败时进入空的 catch 块，异常被完全吞掉，既没有日志也没有向上传播。调用方无法得知连接未成功关闭，可能导致连接泄漏、资源耗尽，同时掩盖了真实的故障原因，给排查带来困难。",
+      "suggestion": "至少记录异常信息（含堆栈）并考虑向上抛出或包装为运行时异常；关闭连接建议使用 try-with-resources 或 finally 块保证执行，避免依赖调用方显式调用 cleanup。",
+      "cwe": "CWE-390"
+    },
+    {
+      "severity": "critical",
+      "line": 17,
+      "quote": "        String sql = \"SELECT * FROM users WHERE name = '\" + name + \"'\";  // D3",
+      "title": "SQL 语句字符串拼接导致 SQL 注入",
+      "reason": "方法参数 name 未经任何校验或转义，直接拼接进 SQL 语句文本，随后在第 18 行通过 Statement.executeQuery 执行。攻击者传入形如 ' OR '1'='1 的输入即可改变查询语义，读取或绕过 users 表的访问控制，造成数据泄露甚至进一步的数据篡改。",
+      "suggestion": "改用 PreparedStatement 并使用占位符：\"SELECT * FROM users WHERE name = ?\"，通过 setString 绑定参数；同时对输入做长度与字符集白名单校验，避免动态拼接表名、列名等无法参数化的部分。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 22,
+      "quote": "        MessageDigest md = MessageDigest.getInstance(\"MD5\");      // D4",
+      "title": "使用不安全的 MD5 摘要算法",
+      "reason": "MD5 已被证明存在碰撞攻击，抗碰撞性不成立，不适合用于口令存储、签名或完整性校验等安全场景。此外第 23 行直接对 digest 结果调用 new String(..., \"UTF-8\")，把任意二进制摘要按文本解码，会产生不可逆的字符替换，导致摘要值失真、无法正确比对。",
+      "suggestion": "改用 SHA-256 或更强的算法；若用于口令存储，应使用 bcrypt、scrypt 或 PBKDF2 等带盐的慢哈希。摘要结果应以十六进制或 Base64 编码输出，而不是用 new String 直接解码字节数组。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "low",
+      "line": 27,
+      "quote": "        return sum / count;                                       // D5（故意不写规则）",
+      "title": "整数除法未校验除数为零",
+      "reason": "avg 方法直接执行 sum / count，未对 count 做任何校验。当 count 为 0 时会抛出 ArithmeticException，若该异常未被上层处理将导致请求失败；同时方法也未处理负数或 count 与 sum 不匹配等非法输入，返回值语义不可靠。",
+      "suggestion": "在除法前校验 count，例如 count <= 0 时抛出 IllegalArgumentException 或返回约定的默认值；如需更高精度可改用浮点运算并明确处理边界情况。",
+      "cwe": "CWE-369"
+    },
+    {
+      "severity": "low",
+      "line": 31,
+      "quote": "        System.out.println(\"[\" + msg + \"]\");                      // D6",
+      "title": "日志输出未过滤换行与控制字符",
+      "reason": "msg 直接拼接后输出到标准输出，未对换行符、回车符等控制字符做处理。攻击者可控的输入可伪造日志行（日志注入），干扰审计与告警分析；同时使用 System.out 而非日志框架，缺少级别、时间戳与统一输出管理。",
+      "suggestion": "改用 SLF4J/Logback 等日志框架输出，并对用户可控内容中的 CR/LF 等控制字符进行转义或替换，避免日志伪造。",
+      "cwe": "CWE-117"
+    },
+    {
+      "severity": "medium",
+      "line": 38,
+      "quote": "            e.printStackTrace();                                  // D7",
+      "title": "捕获 Throwable 后仅打印堆栈",
+      "reason": "handle 方法捕获 Throwable（包含 Error 等严重错误）后只调用 printStackTrace，异常被吞掉且未向上传播，调用方无法感知失败；堆栈输出到标准错误流，在生产环境中通常不被日志系统采集，故障信息丢失。捕获 Throwable 还会掩盖 OutOfMemoryError 等不应被业务代码处理的错误。",
+      "suggestion": "改为捕获具体的异常类型（如 Exception），使用日志框架记录完整堆栈并保留原始异常，必要时重新抛出或包装后抛出，让上层能够感知并处理失败。",
+      "cwe": "CWE-396"
+    }
+  ],
+  "finding_count": 7,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": false,
+      "failures": [
+        "R1: 第 13 行附近找不到 quote"
+      ]
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 4,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 5,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 6,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 1,
+  "raw_hallucination_rate": 0.14285714285714285,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 7014,
+  "generated_at": "2026-12-15T06:51:58.972778+00:00"
+}

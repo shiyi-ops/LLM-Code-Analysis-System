@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java-system-out",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00172.java",
+    "start_line": 70,
+    "end_line": 70,
+    "snippet": "            System.out.println(\"Problem executing cmdi - TestCase\");",
+    "message": "Direct System.out usage; use a logging framework instead",
+    "fingerprint": "c3c3a02c45469c04",
+    "cwe": "CWE-532"
+  }
+]

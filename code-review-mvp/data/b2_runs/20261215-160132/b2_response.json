@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3887,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "12ce3333-1740-40c1-b418-97153739cd17",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_N9eK42ptKM9q19rX2wpy7205",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-05/BenchmarkTest02503）。核心问题在于第 50 行使用 java.util.Random 生成用于“记住我”Cookie 的令牌值，属于可预测的伪随机数，攻击者可据此猜测/伪造会话标识（CWE-330/CWE-338）。此外，第 68 行将 Cookie 值与 Session 属性做 equals 比较时未做空值判断，存在潜在 NullPointerException；第 92 行将令牌值直接回显到响应页面，扩大了敏感值暴露面。doSomething 中的参数传播链最终被静态常量 g70407 覆盖，因此未发现由请求参数导致的注入类问题。\", \"findings\": [{\"severity\": \"high\", \"line\": 50, \"quote\": \"        int r = new java.util.Random().nextInt();\\n        String rememberMeKey = Integer.toString(r);\", \"title\": \"使用 java.util.Random 生成“记住我”令牌（弱随机数）\", \"reason\": \"第 50-51 行用 java.util.Random().nextInt() 生成 rememberMeKey，并在第 79 行作为 Cookie 值下发、第 84 行存入 Session 作为身份凭据。java.util.Random 是线性同余伪随机数生成器，其输出可被预测（仅 32 位熵，且可由少量输出反推种子），攻击者可枚举或推算该值从而伪造 rememberMe Cookie 绕过身份校验。\", \"suggestion\": \"改用密码学安全随机数生成器，例如 java.security.SecureRandom（如 new SecureRandom().nextLong() 或 SecureRandom 生成 128 位以上随机字节后做 Base64/Hex 编码），并保证令牌长度足够、不可预测。\", \"cwe\": \"CWE-338\"}, {\"severity\": \"medium\", \"line\": 68, \"quote\": \"                    if (cookie.getValue().equals(request.getSession().getAttribute(cookieName))) {\", \"title\": \"Cookie 值与 Session 属性比较缺少空值校验\", \"reason\": \"第 68 行直接调用 cookie.getValue().equals(...)，而 request.getSession().getAttribute(cookieName) 在首次访问或会话过期时为 null；同时 cookie.getValue() 也可能为 null。任一为 null 时 equals 调用会抛出 NullPointerException，导致请求异常中断（可被用于制造错误/拒绝服务）。\", \"suggestion\": \"先对两侧取值做 null 判断，或使用常量在前、可空安全的比较方式，例如：Object expected = request.getSession().getAttribute(cookieName); String actual = cookie.getValue(); if (expected != null && expected.equals(actual)) { ... }。\", \"cwe\": \"CWE-476\"}, {\"severity\": \"low\", \"line\": 92, \"quote\": \"                                    + rememberMe.getValue()\", \"title\": \"将“记住我”令牌明文回显到响应页面\", \"reason\": \"第 86-93 行把 rememberMe.getValue()（即身份凭据 rememberMeKey）直接拼接到 HTML 响应中输出。凭据出现在响应体里，容易被浏览器缓存、代理日志、Referer 或 XSS 场景窃取，扩大了敏感值的暴露面。\", \"suggestion\": \"不要在响应中回显令牌值，仅输出提示信息（如“已记住登录状态”）；如确需调试输出，应在生产构建中移除或做脱敏处理。\", \"cwe\": \"CWE-200\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321691,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 811,
+          "prompt_tokens": 2639,
+          "total_tokens": 3450,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 2127
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2639,
+        "completion_tokens": 811,
+        "total_tokens": 3450
+      },
+      "elapsed_ms": 3886
+    }
+  ],
+  "generated_at": "2026-12-15T08:01:36.751220+00:00"
+}

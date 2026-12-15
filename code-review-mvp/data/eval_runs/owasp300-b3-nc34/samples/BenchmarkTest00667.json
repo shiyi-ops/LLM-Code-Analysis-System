@@ -1,0 +1,25 @@
+{
+  "sample_id": "BenchmarkTest00667",
+  "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00667.java",
+  "is_vulnerable": false,
+  "mode": "B3-NC34",
+  "status": "failed",
+  "error": "semgrep produced no JSON (rc=2)\n",
+  "counts": {
+    "samples_completed": 0,
+    "samples_failed": 1,
+    "finding_total": 0,
+    "matched_findings": 0,
+    "defect_total": 0,
+    "line_hit": 0,
+    "line_applicable": 0,
+    "raw_total": 0,
+    "raw_failed": 0,
+    "grounded_total": 0,
+    "grounded_passed": 0,
+    "dismissed_total": 0,
+    "dismissed_errors": 0
+  },
+  "metrics": {},
+  "details": {}
+}

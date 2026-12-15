@@ -1,0 +1,141 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00118.java（共 103 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Nick Sanidas
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/xpathi-00/BenchmarkTest00118")
+ 28 | public class BenchmarkTest00118 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         response.setContentType("text/html;charset=UTF-8");
+ 36 |         javax.servlet.http.Cookie userCookie =
+ 37 |                 new javax.servlet.http.Cookie("BenchmarkTest00118", "2222");
+ 38 |         userCookie.setMaxAge(60 * 3); // Store cookie for 3 minutes
+ 39 |         userCookie.setSecure(true);
+ 40 |         userCookie.setHttpOnly(true);
+ 41 |         userCookie.setPath(request.getRequestURI());
+ 42 |         userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());
+ 43 |         response.addCookie(userCookie);
+ 44 |         javax.servlet.RequestDispatcher rd =
+ 45 |                 request.getRequestDispatcher("/xpathi-00/BenchmarkTest00118.html");
+ 46 |         rd.include(request, response);
+ 47 |     }
+ 48 | 
+ 49 |     @Override
+ 50 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 51 |             throws ServletException, IOException {
+ 52 |         response.setContentType("text/html;charset=UTF-8");
+ 53 | 
+ 54 |         javax.servlet.http.Cookie[] theCookies = request.getCookies();
+ 55 | 
+ 56 |         String param = "noCookieValueSupplied";
+ 57 |         if (theCookies != null) {
+ 58 |             for (javax.servlet.http.Cookie theCookie : theCookies) {
+ 59 |                 if (theCookie.getName().equals("BenchmarkTest00118")) {
+ 60 |                     param = java.net.URLDecoder.decode(theCookie.getValue(), "UTF-8");
+ 61 |                     break;
+ 62 |                 }
+ 63 |             }
+ 64 |         }
+ 65 | 
+ 66 |         String bar;
+ 67 | 
+ 68 |         // Simple if statement that assigns constant to bar on true condition
+ 69 |         int num = 86;
+ 70 |         if ((7 * 42) - num > 200) bar = "This_should_always_happen";
+ 71 |         else bar = param;
+ 72 | 
+ 73 |         try {
+ 74 |             java.io.FileInputStream file =
+ 75 |                     new java.io.FileInputStream(
+ 76 |                             org.owasp.benchmark.helpers.Utils.getFileFromClasspath(
+ 77 |                                     "employees.xml", this.getClass().getClassLoader()));
+ 78 |             javax.xml.parsers.DocumentBuilderFactory builderFactory =
+ 79 |                     javax.xml.parsers.DocumentBuilderFactory.newInstance();
+ 80 |             // Prevent XXE
+ 81 |             builderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+ 82 |             javax.xml.parsers.DocumentBuilder builder = builderFactory.newDocumentBuilder();
+ 83 |             org.w3c.dom.Document xmlDocument = builder.parse(file);
+ 84 |             javax.xml.xpath.XPathFactory xpf = javax.xml.xpath.XPathFactory.newInstance();
+ 85 |             javax.xml.xpath.XPath xp = xpf.newXPath();
+ 86 | 
+ 87 |             String expression = "/Employees/Employee[@emplid='" + bar + "']";
+ 88 |             String result = xp.evaluate(expression, xmlDocument);
+ 89 | 
+ 90 |             response.getWriter().println("Your query results are: " + result + "<br/>");
+ 91 | 
+ 92 |         } catch (javax.xml.xpath.XPathExpressionException
+ 93 |                 | javax.xml.parsers.ParserConfigurationException
+ 94 |                 | org.xml.sax.SAXException e) {
+ 95 |             response.getWriter()
+ 96 |                     .println(
+ 97 |                             "Error parsing XPath input: '"
+ 98 |                                     + org.owasp.esapi.ESAPI.encoder().encodeForHTML(bar)
+ 99 |                                     + "'");
+100 |             throw new ServletException(e);
+101 |         }
+102 |     }
+103 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

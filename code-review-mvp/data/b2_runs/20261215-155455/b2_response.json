@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2650,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "0e63d459-9452-4b75-b316-3bf20d89e072",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_KKvLhHP7EAeN3YWhhrBp6968",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从 queryString 中提取参数并直接作为 Cookie 值写入响应，存在两处可确认的安全问题：一是 Cookie 未设置 Secure 标志（cookie.setSecure(false)），导致会话/敏感 Cookie 可能通过明文 HTTP 传输而被窃听；二是用户可控的查询参数未经任何校验或编码即被写入 Cookie 值，攻击者可通过注入分号、换行等字符构造畸形 Cookie 或实施 Cookie 注入/响应头注入。此外，Cookie 的 Path 直接取自 request.getRequestURI()，虽影响有限但属于不必要的输入依赖。建议对 Cookie 值做白名单校验或编码，并强制启用 Secure 标志。\", \"findings\": [{\"severity\": \"medium\", \"line\": 89, \"quote\": \"cookie.setSecure(false);\", \"title\": \"Cookie 未启用 Secure 标志\", \"reason\": \"代码显式调用 cookie.setSecure(false)，使该 Cookie 在明文 HTTP 连接上也会被浏览器发送，攻击者可通过网络嗅探获取 Cookie 内容，造成会话或敏感数据泄露。虽然同处设置了 HttpOnly，但缺少 Secure 标志仍会显著降低传输层保护。\", \"suggestion\": \"改为 cookie.setSecure(true)，或根据 request.isSecure() 动态设置，确保 Cookie 仅在 HTTPS 下传输。\", \"cwe\": \"CWE-614\"}, {\"severity\": \"medium\", \"line\": 87, \"quote\": \"javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie(\\\"SomeCookie\\\", str);\", \"title\": \"用户可控输入未经校验直接写入 Cookie 值\", \"reason\": \"str 来源于 request.getQueryString() 中提取并 URLDecoder 解码后的参数（第 43-68 行），未做任何白名单校验或编码即作为 Cookie 值构造。攻击者可注入分号、逗号、换行等字符，构造畸形 Cookie 或实施 Cookie 注入/响应头注入，影响其他 Cookie 的解析或污染响应头。\", \"suggestion\": \"对 Cookie 值实施严格白名单校验（如仅允许字母数字及有限字符集），或使用 ESAPI 等库对值进行编码后再写入 Cookie；同时避免将原始请求参数直接作为 Cookie 值。\", \"cwe\": \"CWE-113\"}, {\"severity\": \"low\", \"line\": 91, \"quote\": \"cookie.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet\", \"title\": \"Cookie Path 直接取自请求 URI\", \"reason\": \"Cookie 的 Path 属性直接使用 request.getRequestURI()，该值受客户端请求影响，可能包含非预期路径或特殊字符，导致 Cookie 作用域被扩大或设置异常，属于不必要的输入依赖。\", \"suggestion\": \"使用固定的、服务端可控的路径常量（如 \\\"/\\\" 或明确的上下文路径）设置 Cookie Path，避免直接使用请求中的 URI。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321294,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 686,
+          "prompt_tokens": 2284,
+          "total_tokens": 2970,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1772
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2284,
+        "completion_tokens": 686,
+        "total_tokens": 2970
+      },
+      "elapsed_ms": 2649
+    }
+  ],
+  "generated_at": "2026-12-15T07:54:58.715522+00:00"
+}

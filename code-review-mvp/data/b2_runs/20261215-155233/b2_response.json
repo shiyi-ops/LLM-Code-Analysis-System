@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3340,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "5bcfa78a-7302-475b-bbbb-2f1788ed6754",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_Lc3YTcYf1LQrXxXR0Jrn5442",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从请求头名称中提取非标准头名作为参数，经 valuesList 处理后赋值给 bar，并直接作为 HttpSession.setAttribute 的属性名写入会话（第 74 行），构成典型的 Trust Boundary Violation（CWE-501）：攻击者可通过自定义请求头名控制会话属性键，覆盖或污染服务端会话状态。虽然第 79 行输出时使用了 Utils.encodeForHTML 进行 HTML 编码，缓解了响应端的 XSS 风险，但并未消除会话属性名被外部输入控制的问题。此外，第 70 行 valuesList.get(1) 的取值逻辑与注释不符（注释称取最后一个 safe 值，实际取到的是 param），使污染值确实流入 sink。未发现其他可直接确认的漏洞。\", \"findings\": [{\"severity\": \"high\", \"line\": 74, \"quote\": \"request.getSession().setAttribute(bar, \\\"10340\\\");\", \"title\": \"会话属性名由不可信请求头名控制（信任边界违规）\", \"reason\": \"bar 的值来源于第 54 行 param = name，即攻击者可完全控制的 HTTP 请求头名称（仅排除了 Utils.commonHeaders 中的标准头）。第 63-70 行的 valuesList 处理并未真正净化该值：remove(0) 后列表为 [param, \\\"moresafe\\\"]，get(1) 取到的正是 param，因此外部输入直接作为 HttpSession.setAttribute 的属性名写入会话。攻击者可以任意键名污染或覆盖会话状态，影响后续依赖会话属性的业务逻辑（如权限标记、流程状态），属于跨越信任边界将不可信数据写入会话的典型缺陷。\", \"suggestion\": \"不要使用外部输入作为会话属性名。改为使用代码中固定的常量键（例如 setAttribute(\\\"userItem\\\", value)），把外部输入仅作为属性值存放；若必须保留用户自定义键，应先通过白名单校验（如仅允许 [A-Za-z0-9_]{1,32}）并拒绝与内部保留键冲突的名称。同时修正第 70 行的取值逻辑，使其与注释意图一致，避免误以为已取到安全值。\", \"cwe\": \"CWE-501\"}, {\"severity\": \"low\", \"line\": 70, \"quote\": \"bar = valuesList.get(1); // get the last 'safe' value\", \"title\": \"取值索引与注释意图不一致，导致污染值流入 sink\", \"reason\": \"第 68 行 remove(0) 之后列表内容为 [param, \\\"moresafe\\\"]，索引 1 对应的是 \\\"moresafe\\\" 之外的元素，即 param 本身，而注释声称取的是最后一个 safe 值。该逻辑错误使原本意图被丢弃的不可信输入实际被赋给 bar 并传入第 74 行的 setAttribute，是上述信任边界违规能够成立的关键环节。\", \"suggestion\": \"明确取值意图：若希望使用安全常量，应直接赋值 bar = \\\"moresafe\\\" 或使用 valuesList.get(valuesList.size() - 1)；若确实需要使用 param，则应先对其进行严格白名单校验，并同步修正注释以免误导后续维护者。\", \"cwe\": \"CWE-501\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321153,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 749,
+          "prompt_tokens": 1961,
+          "total_tokens": 2710,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1449
+        }
+      },
+      "usage": {
+        "prompt_tokens": 1961,
+        "completion_tokens": 749,
+        "total_tokens": 2710
+      },
+      "elapsed_ms": 3339
+    }
+  ],
+  "generated_at": "2026-12-15T07:52:37.980129+00:00"
+}

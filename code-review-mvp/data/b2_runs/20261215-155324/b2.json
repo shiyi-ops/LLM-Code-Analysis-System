@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155324",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00389.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest00389 读取用户输入，经 org.apache.commons.lang.StringEscapeUtils.escapeHtml 转义后直接写入 HTTP 响应体（println），属于反射型 XSS 场景。escapeHtml 仅转义 & < > \" 等字符，未覆盖单引号等上下文相关字符，且第 48 行显式将 X-XSS-Protection 置为 0，主动关闭了浏览器的 XSS 过滤器，进一步削弱了客户端防护。整体风险为中等：转义提供了部分缓解，但依赖已废弃的 commons-lang 转义工具且缺少输出编码上下文与安全响应头，建议改用 OWASP Java Encoder 等上下文感知编码并移除禁用 XSS 防护的响应头。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 49,
+      "quote": "response.getWriter().println(bar);",
+      "title": "用户输入未做上下文感知编码即写入 HTML 响应（反射型 XSS）",
+      "reason": "第 43 行从 request.getParameter(\"BenchmarkTest00389\") 获取完全可控的用户输入，第 46 行仅使用 org.apache.commons.lang.StringEscapeUtils.escapeHtml 进行转义，第 49 行直接 println 到响应体。escapeHtml 只处理 & < > \" 等少量字符，不转义单引号，也不区分 HTML 文本、属性、JavaScript、URL 等输出上下文；若该值被放入属性或脚本上下文，仍可造成脚本注入。同时 commons-lang 的 StringEscapeUtils 已被标记为废弃，其转义语义不再被维护。",
+      "suggestion": "使用上下文感知的编码器（如 OWASP Java Encoder 的 Encode.forHtml / forHtmlAttribute / forJavaScript / forUriComponent）按实际输出位置进行编码；对纯文本输出可考虑 Encode.forHtml。避免使用已废弃的 StringEscapeUtils.escapeHtml。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 48,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤器",
+      "reason": "该行将 X-XSS-Protection 响应头设置为 0，主动禁用了浏览器内置的反射型 XSS 过滤机制，使第 49 行输出用户可控内容时的客户端纵深防御失效，放大了 XSS 风险。",
+      "suggestion": "移除该响应头设置；如需显式声明，应设置为 \"1; mode=block\"，并配合 Content-Security-Policy（如 default-src 'self'）等安全响应头进行纵深防御。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2703,
+  "generated_at": "2026-12-15T07:53:27.771064+00:00"
+}

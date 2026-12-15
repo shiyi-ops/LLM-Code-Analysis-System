@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155915-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01949.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-04/BenchmarkTest01949）。审查确认：rememberMe 令牌由 java.security.SecureRandom.getInstance(\"SHA1PRNG\").nextDouble() 生成，属于密码学安全随机源，且 Cookie 已设置 Secure 与 HttpOnly，未发现弱随机数、Cookie 泄露或注入类缺陷。存在两处可确认的次要问题：一是第 49 行对请求头值调用 URLDecoder.decode 时未捕获 IllegalArgumentException，畸形百分号编码会抛出未处理异常导致 500；二是第 74-75 行将 Cookie 值与 session 属性直接 equals 比较，若 session 中该属性为 null 会触发 NullPointerException。此外第 100 行将 rememberMe 令牌值直接回显到响应体，属于不必要的敏感值暴露，建议移除。整体风险较低。",
+  "findings": [
+    {
+      "severity": "low",
+      "line": 49,
+      "quote": "param = java.net.URLDecoder.decode(param, \"UTF-8\");",
+      "title": "URL 解码未处理非法编码导致的异常",
+      "reason": "param 直接来自请求头 BenchmarkTest01949，攻击者可提交包含非法百分号序列（如 \"%\"、\"%zz\"）的值。URLDecoder.decode 在遇到非法转义时会抛出 IllegalArgumentException，而此处未做任何捕获或校验，异常会沿 doPost 抛出，造成未处理的 500 错误响应，属于对不可信输入的健壮性缺陷。",
+      "suggestion": "将解码放入 try/catch 中捕获 IllegalArgumentException，对非法输入返回 400 或使用安全的默认值；或先校验输入格式再解码。",
+      "cwe": "CWE-20"
+    },
+    {
+      "severity": "low",
+      "line": 74,
+      "quote": "if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "Cookie 值与 session 属性比较存在空指针风险",
+      "reason": "request.getSession().getAttribute(cookieName) 在会话中尚未写入该属性时返回 null，而 Cookie.getValue() 作为接收者调用 equals(null) 虽不会抛异常，但若 cookie.getValue() 为 null（容器实现差异）则会抛出 NullPointerException；同时该比较使用普通 equals 而非恒定时间比较，用于令牌校验时存在时序侧信道隐患。",
+      "suggestion": "改为 Objects.equals(cookie.getValue(), sessionValue) 并显式判空；若用于安全令牌校验，应使用 MessageDigest.isEqual 等恒定时间比较方式。",
+      "cwe": "CWE-476"
+    },
+    {
+      "severity": "low",
+      "line": 100,
+      "quote": "+ rememberMe.getValue()",
+      "title": "响应体中回显 rememberMe 令牌值",
+      "reason": "第 94-101 行将 rememberMe Cookie 的值直接拼接到 HTML 响应中输出。该值是用于身份识别的持久化令牌，回显到响应体会使其暴露在浏览器历史、代理日志、页面缓存等位置，属于不必要的敏感信息泄露。",
+      "suggestion": "移除响应中对 rememberMe.getValue() 的输出，仅提示用户已设置记住我 Cookie。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2945,
+  "generated_at": "2026-12-15T07:59:20.063811+00:00"
+}

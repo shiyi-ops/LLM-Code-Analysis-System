@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3349,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "f019294c-8a08-4844-a917-8c19fc22cc0c",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_gdDwqKyZYNxzim5GDCGG9220",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 的 doPost 方法将来自 Cookie 的不可信数据（经 URLDecoder 解码后）直接作为 Cookie 值写回响应，未做任何白名单/编码校验，存在 Cookie 值注入（HTTP 响应头/Set-Cookie 注入）风险；同时 Cookie 的 Path 属性直接取自 request.getRequestURI()，属于不可信输入，可能造成 Cookie 作用域被异常扩大或污染。doGet 中 Cookie 的 Domain 由请求 URL 推导，同样依赖不可信输入。整体上该文件属于 OWASP Benchmark 的 securecookie 测试用例，主要问题集中在不可信输入直接进入 Cookie 属性与值。\", \"findings\": [{\"severity\": \"high\", \"line\": 88, \"quote\": \"javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie(\\\"SomeCookie\\\", str);\", \"title\": \"不可信 Cookie 值直接写入响应 Cookie（Cookie 值注入）\", \"reason\": \"str 来源于请求 Cookie 的值（第 60 行 URLDecoder.decode(theCookie.getValue(), \\\"UTF-8\\\")），属于完全不可信输入，且第 71 行 bar 的赋值逻辑最终仍取 param。该值未经任何白名单校验或编码即被构造为 Cookie 并通过第 94 行 response.addCookie(cookie) 写回响应。攻击者可控制 Cookie 值内容（如包含分号、逗号、换行等特殊字符），导致 Set-Cookie 头被注入或篡改，影响会话与客户端状态。\", \"suggestion\": \"对写入 Cookie 的值进行严格校验：使用白名单字符集（如仅允许字母数字与少量安全符号）或对值进行编码（如 URL 编码/Base64），并拒绝包含 CR/LF、分号、逗号等分隔符的输入；同时可考虑使用 ESAPI 的 validator 进行输入验证。\", \"cwe\": \"CWE-113\"}, {\"severity\": \"medium\", \"line\": 92, \"quote\": \"cookie.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet\", \"title\": \"Cookie 的 Path 属性取自不可信请求 URI\", \"reason\": \"setPath 的参数直接来自 request.getRequestURI()，该值由客户端请求行决定，属于不可信输入。若请求 URI 被构造为包含特殊字符或异常路径，可能导致 Cookie 的 Path 作用域被扩大或写入非法属性值，进而影响 Cookie 的可见范围与安全性。\", \"suggestion\": \"不要使用请求 URI 作为 Cookie 的 Path；应使用固定的、服务端可控的常量路径（如 \\\"/\\\" 或明确的上下文路径），或对 URI 做规范化与白名单校验后再使用。\", \"cwe\": \"CWE-20\"}, {\"severity\": \"medium\", \"line\": 42, \"quote\": \"userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\", \"title\": \"Cookie 的 Domain 属性由不可信请求 URL 推导\", \"reason\": \"Cookie 的 Domain 属性通过解析 request.getRequestURL() 得到，而请求 URL 的 Host 部分受客户端 Host 头影响，属于不可信输入。攻击者可通过伪造 Host 头影响 Cookie 的 Domain 设置，可能导致 Cookie 被设置到非预期域，扩大 Cookie 的暴露范围。\", \"suggestion\": \"Cookie 的 Domain 应使用服务端配置的固定域名常量，而不是从请求 URL 中解析；若必须动态获取，应对 Host 值做严格白名单校验。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321102,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 832,
+          "prompt_tokens": 2325,
+          "total_tokens": 3157,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1813
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2325,
+        "completion_tokens": 832,
+        "total_tokens": 3157
+      },
+      "elapsed_ms": 3348
+    }
+  ],
+  "generated_at": "2026-12-15T07:51:47.079797+00:00"
+}

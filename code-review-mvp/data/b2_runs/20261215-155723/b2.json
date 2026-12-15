@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155723",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01550.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest01550 读取用户可控输入，经 SeparateClassRequest、内部类 Test 中的 StringBuilder/HashMap/Base64/split 以及 ThingFactory 反射调用等多重传播链处理后，未做任何白名单校验或净化，直接作为 HttpSession 属性 \"userid\" 的值写入会话（第 51 行），构成典型的 Trust Boundary Violation（CWE-501）：不可信数据跨越信任边界进入会话状态，可被后续逻辑当作可信数据使用，导致会话固定/权限提升等风险。此外，第 76 行对 c86153 做 substring(0, length-1) 与第 82 行 split(\" \")[0] 在输入为空或极短时可能抛出 StringIndexOutOfBoundsException/ArrayIndexOutOfBoundsException，属于健壮性问题。第 56 行输出时已使用 Utils.encodeForHTML，未发现 XSS 问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 51,
+      "quote": "request.getSession().setAttribute(\"userid\", bar);",
+      "title": "用户可控数据未经校验直接写入 HttpSession（信任边界违规）",
+      "reason": "bar 来源于第 45 行 scr.getTheParameter(\"BenchmarkTest01550\") 读取的 HTTP 请求参数，随后仅经过 StringBuilder 拼接、HashMap 存取、Base64 编解码、split 与 ThingFactory 反射调用等数据变换（第 66-85 行），全程没有任何白名单校验、长度限制或净化处理，最终在第 51 行被直接写入会话属性 \"userid\"。攻击者可完全控制该会话属性的值，使不可信输入跨越信任边界进入服务端会话状态，后续若以该属性做权限判断或数据库/文件操作，将导致会话固定、权限提升或二次注入等风险。",
+      "suggestion": "在写入会话前对 bar 做严格校验：使用固定白名单（如仅允许已知用户标识集合）或强格式约束（如正则 ^[A-Za-z0-9_-]{1,32}$）进行匹配，不匹配则拒绝请求；更推荐的做法是不要把请求参数直接作为会话属性值，而是由服务端根据已认证主体生成会话标识（如从认证上下文取用户 ID），避免客户端数据进入会话信任域。",
+      "cwe": "CWE-501"
+    },
+    {
+      "severity": "low",
+      "line": 76,
+      "quote": "String d86153 = c86153.substring(0, c86153.length() - 1); // extract most of it",
+      "title": "对用户输入做定长截取缺少边界检查，可触发运行时异常",
+      "reason": "c86153 的值最终来源于请求参数 param。当 param 为空字符串（第 46 行在参数缺失时显式赋值为 \"\"）时，c86153.length() - 1 为 -1，substring(0, -1) 会抛出 StringIndexOutOfBoundsException；第 82 行 e86153.split(\" \")[0] 在结果数组为空时同样存在越界风险。异常未被捕获，会导致 500 错误，可被用于探测或造成服务不可用。",
+      "suggestion": "在截取前校验长度，例如 if (c86153.length() > 0) { ... }，或改用更安全的处理方式（如直接使用原始值而不做尾部截断）；对 split 结果先判断数组长度再取下标，并对整个处理链做异常兜底处理。",
+      "cwe": "CWE-129"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3664,
+  "generated_at": "2026-12-15T07:57:28.457137+00:00"
+}

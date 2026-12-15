@@ -1,0 +1,35 @@
+{
+  "run_id": "20261215-155551",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01133.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-02/BenchmarkTest01133）。审查确认存在一处可被直接验证的安全缺陷：第 63 行使用 java.util.Random().nextLong() 生成用于“记住我”Cookie 的 rememberMeKey，属于密码学不安全的伪随机数生成器，攻击者可预测该值从而伪造 Cookie 绕过身份校验。其余部分（请求头取值、Cookie 的 Secure/HttpOnly 设置、会话属性比对）未发现可直接确认的注入或越权问题；param 仅被 split 后赋值给 bar 且未参与任何敏感操作，不构成可利用的数据流。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 63,
+      "quote": "        long l = new java.util.Random().nextLong();\n        String rememberMeKey = Long.toString(l);",
+      "title": "使用 java.util.Random 生成“记住我”Cookie 令牌（弱随机数）",
+      "reason": "第 63-64 行用 java.util.Random 的 nextLong() 生成 rememberMeKey，并在第 93、98、99 行将其作为 Cookie 值下发、同时存入会话属性用于后续身份识别（第 81 行比对）。java.util.Random 是线性同余伪随机数生成器，其内部 48 位种子可由少量输出推导，且此处每次请求都新建实例（种子来自时间等低熵来源），因此令牌可被预测或枚举，攻击者据此可伪造 rememberMe Cookie 冒充已认证用户。该值属于安全敏感的认证凭据，必须使用密码学安全随机源。",
+      "suggestion": "改用 java.security.SecureRandom 生成令牌，例如：byte[] bytes = new byte[32]; new java.security.SecureRandom().nextBytes(bytes); String rememberMeKey = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); 并避免使用可预测的数值型令牌；同时建议为令牌设置合理的过期时间并在服务端校验。",
+      "cwe": "CWE-338"
+    }
+  ],
+  "finding_count": 1,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2034,
+  "generated_at": "2026-12-15T07:55:53.904098+00:00"
+}

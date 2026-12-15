@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.security.audit.sqli.jdbc-sqli",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00043.java",
+    "start_line": 54,
+    "end_line": 54,
+    "snippet": "            int count = statement.executeUpdate(sql, new int[] {1, 2});",
+    "message": "Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements (java.sql.PreparedStatement) instead. You can obtain a PreparedStatement using 'connection.prepareStatement'.",
+    "fingerprint": "456d9f03bcd244cb",
+    "cwe": "CWE-89"
+  }
+]

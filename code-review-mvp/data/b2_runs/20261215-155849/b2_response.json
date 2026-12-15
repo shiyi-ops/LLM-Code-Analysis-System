@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3496,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "6aa75411-d6d5-4b82-9818-34053a051825",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_V6Q58hHiqv9F6onadl804560",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的弱随机数测试用例（weakrand-04）。核心问题在于第 68 行使用 java.util.Random 生成用于“记住我”Cookie 的令牌值，属于可预测的伪随机数，攻击者可据此猜测/伪造认证令牌（CWE-330/CWE-338）。此外，第 86 行将 Cookie 值与 Session 属性做 equals 比较时，若 Session 属性为 null 会触发 NullPointerException（健壮性问题）；第 42 行用请求 URL 的主机名设置 Cookie 域，属于对不可信输入的信任，但影响有限。第 121 行对来自 Cookie 的 param 做了 HTML 转义，且该值未进入任何敏感 sink，未发现注入类问题。\", \"findings\": [{\"severity\": \"high\", \"line\": 68, \"quote\": \"        long l = new java.util.Random().nextLong();\\n        String rememberMeKey = Long.toString(l);\", \"title\": \"使用 java.util.Random 生成“记住我”令牌，随机性不足\", \"reason\": \"第 68-69 行用 java.util.Random().nextLong() 生成 rememberMeKey，并在第 98、103、104 行将其写入 Cookie 与 Session 作为用户身份凭据。java.util.Random 是线性同余伪随机数生成器，其内部种子（48 位）可由少量输出推导，攻击者观察到一个令牌后即可预测后续令牌，从而伪造“记住我”Cookie 冒充其他用户。该值属于安全敏感的安全令牌，必须使用密码学安全随机数。\", \"suggestion\": \"改用 java.security.SecureRandom 生成令牌，例如：byte[] bytes = new byte[32]; new SecureRandom().nextBytes(bytes); 再以 Base64/十六进制编码作为 rememberMeKey；不要使用 java.util.Random、Math.random() 或基于时间戳的种子。\", \"cwe\": \"CWE-338\"}, {\"severity\": \"low\", \"line\": 86, \"quote\": \"                    if (cookie.getValue().equals(request.getSession().getAttribute(cookieName))) {\", \"title\": \"Session 属性可能为 null 导致 NullPointerException\", \"reason\": \"第 86 行将 Cookie 值（String）与 request.getSession().getAttribute(cookieName) 的返回值直接调用 equals。当会话中尚未设置该属性（例如新会话、会话过期或属性被移除）时，getAttribute 返回 null，String.equals(null) 虽返回 false 不会抛异常，但此处调用顺序为 cookie.getValue().equals(...)，若 cookie.getValue() 为 null 则会抛出 NullPointerException；同时该比较未使用常量时间比较，存在时序侧信道风险。\", \"suggestion\": \"改为常量时间比较并做空值防护，例如：Object stored = request.getSession().getAttribute(cookieName); if (stored != null && MessageDigest.isEqual(cookie.getValue().getBytes(StandardCharsets.UTF_8), stored.toString().getBytes(StandardCharsets.UTF_8))) { foundUser = true; }\", \"cwe\": \"CWE-476\"}, {\"severity\": \"low\", \"line\": 42, \"quote\": \"        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\", \"title\": \"Cookie 域直接取自请求 URL 的主机名\", \"reason\": \"第 42 行用 request.getRequestURL() 解析出的 Host 作为 Cookie 的 Domain 属性。请求 URL 中的 Host 头由客户端控制，若容器未严格校验 Host，攻击者可通过伪造 Host 头影响 Cookie 的作用域，导致 Cookie 被发送到非预期域（Cookie 作用域污染/会话固定风险）。\", \"suggestion\": \"不要从请求中派生 Cookie 的 Domain；应使用服务端配置的固定域名白名单，或直接不设置 Domain（默认仅当前主机），并对 Host 头做严格校验。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321529,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 924,
+          "prompt_tokens": 2510,
+          "total_tokens": 3434,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1998
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2510,
+        "completion_tokens": 924,
+        "total_tokens": 3434
+      },
+      "elapsed_ms": 3496
+    }
+  ],
+  "generated_at": "2026-12-15T07:58:54.098219+00:00"
+}

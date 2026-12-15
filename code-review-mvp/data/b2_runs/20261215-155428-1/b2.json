@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155428-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00695.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest00695 读取用户输入，经 HashMap 中转后直接拼接进 LDAP 搜索过滤器字符串，并交给 DirContext.search 执行，构成典型的 LDAP 注入（CWE-90）。虽然输出到响应时使用了 ESAPI 的 encodeForHTML 进行编码，但那只防护 XSS，无法阻止过滤器注入；此外异常处理中直接抛出 ServletException 包装底层 NamingException，可能向客户端泄露内部目录服务信息。建议对用户输入做白名单校验或使用 ESAPI Encoder.encodeForLDAP 进行转义，并避免将底层异常细节直接暴露。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 62,
+      "quote": "String filter = \"(&(objectclass=person)(uid=\" + bar + \"))\";",
+      "title": "LDAP 搜索过滤器拼接用户可控输入导致 LDAP 注入",
+      "reason": "bar 来源于 request.getParameterValues(\"BenchmarkTest00695\") 的第一个元素（第 43-46 行），仅经过 HashMap 存取（第 49-53 行）后未做任何校验或转义，就被直接拼接进 LDAP 过滤器字符串。攻击者可通过传入如 \"*)(uid=*))(|(uid=*\" 之类的值改变过滤器语义，绕过认证或枚举目录中的全部条目，属于典型的 LDAP 注入。第 97 行把该 filter 回显到响应时使用了 encodeForHTML，但 HTML 编码只防 XSS，对过滤器注入毫无作用。",
+      "suggestion": "对 bar 做严格白名单校验（例如仅允许字母数字），或使用 ESAPI 的 Encoder.encodeForLDAP / encodeForLDAPDN 对输入进行转义后再拼接过滤器；更推荐使用参数化的过滤器构造方式，避免字符串拼接。",
+      "cwe": "CWE-90"
+    },
+    {
+      "severity": "low",
+      "line": 100,
+      "quote": "throw new ServletException(e);",
+      "title": "异常信息直接包装抛出可能泄露内部实现细节",
+      "reason": "捕获 javax.naming.NamingException 后直接以 ServletException(e) 抛出，容器默认错误页可能把底层目录服务的异常消息（如 DN、服务器地址、过滤器语法错误等）返回给客户端，为攻击者提供探测 LDAP 结构与构造注入载荷的信息。第 105 行对 closeDirContext 的异常同样直接包装抛出。",
+      "suggestion": "记录详细异常到服务端日志，向客户端返回通用错误信息；避免将底层 NamingException 的消息原样暴露，必要时对异常消息做脱敏处理。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3179,
+  "generated_at": "2026-12-15T07:54:32.732985+00:00"
+}

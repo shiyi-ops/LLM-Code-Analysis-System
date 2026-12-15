@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155856",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01883.java",
+  "summary": "该 Servlet 的 doPost 方法从 Cookie 中读取 BenchmarkTest01883 的值，经 URLDecoder 解码后通过 doSomething 原样返回，随后直接拼接进 SQL 语句并交给 JDBCtemplate.queryForRowSet 执行，构成典型的 SQL 注入（CWE-89）。此外，异常分支将包含完整 SQL 语句的内容回显到响应（虽经 encodeForHTML 编码，仍属信息泄露风险），且 doGet 中基于请求 URI 设置 Cookie 的 Path/Domain 存在 Cookie 作用域过宽的问题。核心风险为 SQL 注入，建议使用参数化查询修复。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 68,
+      "quote": "        String sql = \"SELECT  * from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "Cookie 来源的用户输入直接拼接进 SQL 语句导致 SQL 注入",
+      "reason": "第 60 行从 Cookie 中取出 BenchmarkTest01883 的值并做 URLDecoder 解码，第 66 行经 doSomething 原样返回（第 99 行 String bar = param;），第 68 行将 bar 直接字符串拼接进 SQL 语句，第 71 行通过 JDBCtemplate.queryForRowSet(sql) 执行。攻击者只需控制该 Cookie 值（例如传入 ' or '1'='1 之类的载荷）即可改变查询语义，绕过认证条件或读取任意数据，属于不可信数据未经净化进入 SQL 解释器的典型 SQL 注入。",
+      "suggestion": "改用参数化查询，例如使用 JdbcTemplate 的 queryForRowSet(sql, args) 或 PreparedStatement，将 SQL 写成 \"SELECT * from USERS where USERNAME=? and PASSWORD=?\" 并通过占位符绑定 bar；不要通过字符串拼接构造 SQL。若必须动态拼接，应使用白名单校验或 ESAPI 的 SQL 编码器，但参数化查询是首选方案。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 88,
+      "quote": "                                    + org.owasp.esapi.ESAPI.encoder().encodeForHTML(sql));",
+      "title": "异常分支将完整 SQL 语句回显给客户端",
+      "reason": "在 EmptyResultDataAccessException 分支中，程序把包含用户可控 bar 值的完整 SQL 语句拼接到响应输出中。虽然使用了 encodeForHTML 进行 HTML 编码，避免了直接的 XSS，但仍向客户端泄露了内部 SQL 结构与数据库表/字段信息，便于攻击者构造后续注入载荷，属于敏感信息泄露。",
+      "suggestion": "不要在响应中回显 SQL 语句，改为输出通用提示信息（如 \"No results returned.\"），并将详细 SQL 与异常信息仅记录到服务端日志中。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 41,
+      "quote": "        userCookie.setPath(request.getRequestURI());\n        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());",
+      "title": "Cookie 的 Path 与 Domain 由请求内容动态决定",
+      "reason": "doGet 中 Cookie 的 Path 取自 request.getRequestURI()，Domain 取自请求 URL 的 Host。若应用部署在反向代理或 Host 头可被客户端控制的环境中，攻击者可通过构造请求影响 Cookie 的作用域，导致 Cookie 被发送到非预期路径或域，扩大泄露面。",
+      "suggestion": "将 Cookie 的 Path 与 Domain 设置为固定的、由服务端配置决定的常量值（如应用上下文路径与固定域名），不要直接使用请求中的 URI 或 Host 头。",
+      "cwe": "CWE-565"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3340,
+  "generated_at": "2026-12-15T07:59:01.166173+00:00"
+}

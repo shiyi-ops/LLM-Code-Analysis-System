@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155752",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01627.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest01627 读取用户输入，经内部类 Test.doSomething 原样返回后，直接以字符串拼接方式构造 SQL 语句并交给 Statement.execute 执行，构成典型的 SQL 注入（CWE-89）。用户可控数据未做任何白名单校验、转义或参数化处理，攻击者可通过单引号闭合 PASSWORD 字面量并注入任意 SQL 片段。此外，异常处理分支在 hideSQLErrors 为 false 时把 SQLException 直接包装为 ServletException 抛出，可能向客户端暴露数据库错误细节。建议改用 PreparedStatement 参数化查询，并对异常信息做统一脱敏处理。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 50,
+      "quote": "String sql = \"SELECT * from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造，存在 SQL 注入",
+      "reason": "bar 来源于 request.getParameterValues(\"BenchmarkTest01627\") 取出的第一个值（第 43-46 行），经内部类 Test.doSomething 原样返回（第 69-71 行），未做任何校验、转义或白名单过滤，就被直接拼接到 SQL 语句的 PASSWORD 字面量中。攻击者提交形如 ' or '1'='1 的输入即可闭合引号并改变查询语义，读取或篡改 USERS 表中的任意数据。",
+      "suggestion": "使用 PreparedStatement 并以占位符绑定参数，例如：String sql = \"SELECT * FROM USERS WHERE USERNAME=? AND PASSWORD=?\"; PreparedStatement ps = conn.prepareStatement(sql); ps.setString(1, \"foo\"); ps.setString(2, bar); 若必须动态拼接，则应对输入做严格白名单校验（如仅允许字母数字）后再使用。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 60,
+      "quote": "} else throw new ServletException(e);",
+      "title": "数据库异常信息可能被直接暴露给客户端",
+      "reason": "当 DatabaseHelper.hideSQLErrors 为 false 时，代码将捕获到的 java.sql.SQLException 原样包装为 ServletException 抛出，容器默认错误页或日志可能把 SQL 语句片段、表名、列名等数据库内部信息返回给请求方，为后续注入利用提供信息泄露面。",
+      "suggestion": "统一在服务端记录详细异常（如使用日志框架），对客户端仅返回通用错误提示；避免将原始 SQLException 直接抛出到响应链路，必要时在全局异常处理器中做脱敏。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2877,
+  "generated_at": "2026-12-15T07:57:56.604877+00:00"
+}

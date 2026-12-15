@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155241",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00263.java",
+  "summary": "该 Servlet 从 HTTP 请求头 BenchmarkTest00263 读取参数并做 URL 解码，随后经 switch 分支赋值给 bar，最终拼接进文件路径并用于 new FileInputStream 打开文件。虽然 switch 的判定值来自常量 \"ABC\" 的第二个字符（'B'），当前实际执行的是 bar = \"bob\" 的安全分支，但代码结构上仍保留了将外部可控的 param 直接赋给 bar 的路径（case 'A'、case 'C'/'D'），一旦判定条件变化即形成典型的路径遍历/任意文件读取漏洞。此外，异常处理分支将 fileName 直接打印到标准输出，存在敏感信息泄露风险。建议对文件路径做白名单校验与规范化，并移除调试输出。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 78,
+      "quote": "fileName = org.owasp.benchmark.helpers.Utils.TESTFILES_DIR + bar;",
+      "title": "外部可控参数拼接文件路径导致路径遍历",
+      "reason": "bar 的值来源于请求头 BenchmarkTest00263（第 44-51 行读取并 URLDecoder 解码），在 switch 的 case 'A' 与 case 'C'/'D' 分支中被直接赋值为 param（第 60、67 行），随后在第 78 行与 TESTFILES_DIR 直接字符串拼接，并在第 79 行用于构造 FileInputStream。代码未对 bar 做任何规范化或白名单校验，攻击者可通过 ../ 序列或绝对路径逃逸出预期目录，读取服务器上任意可读文件。虽然当前 switchTarget 由常量 \"ABC\" 的第二个字符决定（'B'），实际走的是安全分支，但该数据流在源码中真实存在且极易因条件变更而被激活。",
+      "suggestion": "对拼接后的路径使用 java.nio.file.Path 的 normalize() 并校验其仍位于 TESTFILES_DIR 之下（如 startsWith 判断），或对 bar 采用严格白名单（仅允许已知文件名/字母数字字符），拒绝包含路径分隔符、\"..\" 或绝对路径的输入；同时避免直接字符串拼接路径。",
+      "cwe": "CWE-22"
+    },
+    {
+      "severity": "medium",
+      "line": 93,
+      "quote": "System.out.println(\"Couldn't open FileInputStream on file: '\" + fileName + \"'\");",
+      "title": "异常分支将文件路径写入标准输出造成信息泄露",
+      "reason": "在文件打开失败时，代码将包含完整路径的 fileName 直接输出到 System.out，未经任何编码或过滤。该日志会暴露服务器内部目录结构（TESTFILES_DIR 的实际路径）以及用户可控的输入内容，可能被用于后续攻击的侦察，且在生产环境中标准输出通常会被日志系统持久化。",
+      "suggestion": "移除该调试输出，或改用受控的日志框架并仅记录必要信息（如不记录完整路径、对用户输入做过滤/截断），避免泄露服务器文件系统结构。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3288,
+  "generated_at": "2026-12-15T07:52:45.452118+00:00"
+}

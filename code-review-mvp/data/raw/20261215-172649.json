@@ -1,0 +1,133 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.xss.no-direct-response-writer",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest02587.java",
+      "start": {
+        "line": 74,
+        "col": 9,
+        "offset": 3011
+      },
+      "end": {
+        "line": 74,
+        "col": 96,
+        "offset": 3098
+      },
+      "extra": {
+        "message": "Detected a request with potential user-input going into a OutputStream or Writer object. This bypasses any view or template environments, including HTML escaping, which may expose this application to cross-site scripting (XSS) vulnerabilities. Consider using a view technology such as JavaServer Faces (JSFs) which automatically escapes HTML views.",
+        "metadata": {
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM",
+          "category": "security",
+          "cwe": [
+            "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A07:2017 - Cross-Site Scripting (XSS)",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://www3.ntu.edu.sg/home/ehchua/programming/java/JavaServerFaces.html"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "java",
+            "servlets"
+          ],
+          "interfile": true
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest02587.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.19309067726135254,
+    "profiling_times": {
+      "config_time": 6.406486749649048,
+      "core_time": 0.8787631988525391,
+      "ignores_time": 0.0,
+      "total_time": 7.320136547088623
+    },
+    "parsing_time": {
+      "total_time": 0.02260446548461914,
+      "per_file_time": {
+        "mean": 0.001614604677472796,
+        "std_dev": 3.38903274387214e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.08684182167053223,
+      "per_file_time": {
+        "mean": 0.04342091083526611,
+        "std_dev": 0.001801138184319484
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.03673195838928223,
+      "per_file_and_rule_time": {
+        "mean": 0.002623711313520159,
+        "std_dev": 7.126451916058019e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.014495134353637695,
+      "per_def_and_rule_time": {
+        "mean": 0.0003623783588409424,
+        "std_dev": 7.988960515703524e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.11965811965811966,
+      "rules_matched_ratio": 0.11965811965811966
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 210192448
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

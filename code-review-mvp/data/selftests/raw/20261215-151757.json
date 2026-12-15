@@ -1,0 +1,205 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.correctness.hardcoded-conditional",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00118.java",
+      "start": {
+        "line": 70,
+        "col": 9,
+        "offset": 2898
+      },
+      "end": {
+        "line": 71,
+        "col": 26,
+        "offset": 2985
+      },
+      "extra": {
+        "message": "This if statement will always have the same behavior and is therefore unnecessary.",
+        "metadata": {
+          "category": "correctness",
+          "technology": [
+            "java"
+          ]
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.tainted-xpath-from-http-request",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00118.java",
+      "start": {
+        "line": 88,
+        "col": 29,
+        "offset": 3971
+      },
+      "end": {
+        "line": 88,
+        "col": 65,
+        "offset": 4007
+      },
+      "extra": {
+        "message": "Detected input from a HTTPServletRequest going into a XPath evaluate or compile command. This could lead to xpath injection if variables passed into the evaluate or compile commands are not properly sanitized. Xpath injection could lead to unauthorized access to sensitive information in XML documents. Instead, thoroughly sanitize user input or use parameterized xpath queries if you can.",
+        "metadata": {
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "cwe": [
+            "CWE-643: Improper Neutralization of Data within XPath Expressions ('XPath Injection')"
+          ],
+          "owasp": [
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A03_2021-Injection"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.xss.no-direct-response-writer",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00118.java",
+      "start": {
+        "line": 90,
+        "col": 13,
+        "offset": 4024
+      },
+      "end": {
+        "line": 90,
+        "col": 88,
+        "offset": 4099
+      },
+      "extra": {
+        "message": "Detected a request with potential user-input going into a OutputStream or Writer object. This bypasses any view or template environments, including HTML escaping, which may expose this application to cross-site scripting (XSS) vulnerabilities. Consider using a view technology such as JavaServer Faces (JSFs) which automatically escapes HTML views.",
+        "metadata": {
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM",
+          "category": "security",
+          "cwe": [
+            "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A07:2017 - Cross-Site Scripting (XSS)",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://www3.ntu.edu.sg/home/ehchua/programming/java/JavaServerFaces.html"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "java",
+            "servlets"
+          ],
+          "interfile": true
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest00118.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.31693291664123535,
+    "profiling_times": {
+      "config_time": 7.386029958724976,
+      "core_time": 0.9825766086578369,
+      "ignores_time": 0.0015079975128173828,
+      "total_time": 8.401116371154785
+    },
+    "parsing_time": {
+      "total_time": 0.029529333114624023,
+      "per_file_time": {
+        "mean": 0.0012303888797760012,
+        "std_dev": 3.248576311332129e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.1058964729309082,
+      "per_file_time": {
+        "mean": 0.0529482364654541,
+        "std_dev": 0.0026963483620079387
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.049768924713134766,
+      "per_file_and_rule_time": {
+        "mean": 0.0020737051963806157,
+        "std_dev": 1.0171899050466964e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.012706995010375977,
+      "per_def_and_rule_time": {
+        "mean": 0.00028879534114490855,
+        "std_dev": 2.0116893060820203e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.20512820512820512,
+      "rules_matched_ratio": 0.20512820512820512
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 206041280
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

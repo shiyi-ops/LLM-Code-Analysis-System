@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155152",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00167.java",
+  "summary": "该 Servlet 的核心缺陷是使用 java.util.Random 生成用于“记住我”Cookie 的令牌（第 60-61 行），属于可预测的弱随机数，攻击者可据此猜测/伪造会话令牌，绕过身份校验（第 78 行仅做字符串相等比较）。此外，第 97-104 行把该令牌明文回显到 HTTP 响应体中，进一步扩大了泄露面。请求头参数 param 经 URL 解码与 Base64 编解码后赋给 bar，但 bar 在本文件中未被使用，未构成注入类风险；Cookie 已设置 Secure/HttpOnly，但缺少 SameSite 等属性。整体风险集中在弱随机数导致的认证令牌可预测问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 60,
+      "quote": "long l = new java.util.Random().nextLong();\n        String rememberMeKey = Long.toString(l);",
+      "title": "使用 java.util.Random 生成“记住我”认证令牌（弱随机数）",
+      "reason": "rememberMeKey 直接由 java.util.Random().nextLong() 生成，并作为 Cookie 值写入客户端（第 89-96 行）同时存入会话属性用于后续身份校验（第 78 行 cookie.getValue().equals(request.getSession().getAttribute(cookieName))）。java.util.Random 是线性同余伪随机数生成器，其内部种子可被推断，输出序列可预测，且 nextLong() 仅提供 64 位熵；攻击者可通过观察到的令牌值推算后续/其他用户的令牌，从而伪造 rememberMe Cookie 通过 foundUser 校验，实现身份冒充。",
+      "suggestion": "改用密码学安全的随机源生成令牌，例如 java.security.SecureRandom（或 SecureRandom 生成 128 位以上随机字节后做 Base64/Hex 编码），不要使用 java.util.Random、Math.random() 或基于时间戳的种子；同时为令牌设置合理的有效期并在服务端校验过期与绑定信息。",
+      "cwe": "CWE-330"
+    },
+    {
+      "severity": "medium",
+      "line": 97,
+      "quote": "response.getWriter()\n                    .println(\n                            user\n                                    + \" has been remembered with cookie: \"\n                                    + rememberMe.getName()\n                                    + \" whose value is: \"\n                                    + rememberMe.getValue()\n                                    + \"<br/>\");",
+      "title": "认证令牌被明文回显到 HTTP 响应体",
+      "reason": "第 97-104 行将 rememberMe.getValue()（即认证令牌 rememberMeKey）直接拼接到响应页面输出。令牌一旦出现在响应体中，就可能被浏览器缓存、代理/日志记录、Referer 或 XSS 等方式获取，导致会话令牌泄露；结合第 60 行的弱随机数问题，泄露的令牌还可用于预测其他令牌。",
+      "suggestion": "不要在响应中输出 Cookie 的值（尤其是认证令牌），仅输出必要的提示信息；如需调试信息，应通过服务端日志以脱敏方式记录，并确保生产环境关闭调试输出。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 19560,
+  "generated_at": "2026-12-15T07:52:12.736168+00:00"
+}

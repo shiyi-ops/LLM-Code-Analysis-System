@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-155843",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01839.java",
+  "summary": "该 Servlet 的 doPost 从 Cookie 中读取 BenchmarkTest01839 的值，经 URLDecoder 解码后通过 doSomething 原样返回（三元表达式恒取 param 分支），随后直接拼接到 Utils.TESTFILES_DIR 之后作为文件名并创建 FileOutputStream，构成典型的路径遍历/任意文件写入漏洞（CWE-22）。攻击者只需控制该 Cookie 值（如 ../../ 序列）即可在服务器上任意位置创建或覆盖文件。此外，异常被吞掉且仅打印到标准输出，缺少对文件名的规范化与白名单校验。doGet 中 Cookie 的 Domain/Path 取自请求本身，属于次要的健壮性问题。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 72,
+      "quote": "fileName = org.owasp.benchmark.helpers.Utils.TESTFILES_DIR + bar;",
+      "title": "未校验的用户输入直接拼接为文件路径，导致路径遍历与任意文件写入",
+      "reason": "bar 来源于第 60 行从 Cookie 读取并 URLDecoder 解码的 param，经 doSomething（第 103 行三元表达式恒返回 param）原样传出，全程没有任何规范化、白名单或路径边界校验。第 72 行将其直接与 TESTFILES_DIR 字符串拼接，第 74 行据此创建 FileOutputStream，攻击者可通过 Cookie 值中的 ../ 序列逃逸出目标目录，在服务器任意可写位置创建或覆盖文件。",
+      "suggestion": "对用户输入的文件名做严格白名单校验（例如仅允许 [A-Za-z0-9._-]+ 且禁止路径分隔符），或使用 Paths.get(baseDir).resolve(name).normalize() 后校验结果仍以 baseDir 为前缀（startsWith），否则拒绝请求；同时避免使用字符串拼接构造路径。",
+      "cwe": "CWE-22"
+    },
+    {
+      "severity": "medium",
+      "line": 74,
+      "quote": "fos = new java.io.FileOutputStream(new java.io.File(fileName), false);",
+      "title": "以覆盖模式打开任意路径文件，缺少存在性与权限检查",
+      "reason": "FileOutputStream 以 append=false 打开文件，若路径已存在会直接截断覆盖其内容；结合上一条路径遍历问题，可造成对服务器上已有文件的破坏。代码也未检查目标是否为符号链接或是否位于允许目录内。",
+      "suggestion": "在打开文件前校验目标路径位于允许的基目录内且不是符号链接，必要时使用 java.nio.file.Files 的 CREATE_NEW 等更安全的打开选项，并对写入内容与文件大小做限制。",
+      "cwe": "CWE-22"
+    },
+    {
+      "severity": "low",
+      "line": 80,
+      "quote": "} catch (Exception e) {\n            System.out.println(\"Couldn't open FileOutputStream on file: '\" + fileName + \"'\");",
+      "title": "异常被吞掉且将文件路径输出到标准输出",
+      "reason": "捕获 Exception 后仅向 System.out 打印包含完整文件路径的信息，既未记录到日志系统也未向调用方反馈失败，掩盖了攻击行为（如路径遍历尝试）的痕迹；同时把服务器内部路径暴露到标准输出，可能被日志收集系统外泄。",
+      "suggestion": "使用统一的日志框架记录异常（含堆栈），避免直接输出内部绝对路径；对失败情况返回通用错误响应，不要吞掉异常。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 42,
+      "quote": "userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());",
+      "title": "Cookie 的 Domain 与 Path 直接取自请求，缺少校验",
+      "reason": "第 41-42 行将 Cookie 的 Path 设为 request.getRequestURI()、Domain 设为请求 URL 的主机名，二者均来自客户端可控的请求信息，且未做任何校验；若请求经过代理或 Host 头被伪造，可能导致 Cookie 被设置到非预期域/路径，影响会话隔离。",
+      "suggestion": "使用配置中固定的域名与路径设置 Cookie，或对取自主机名的值做白名单校验后再使用。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3978,
+  "generated_at": "2026-12-15T07:58:49.155022+00:00"
+}

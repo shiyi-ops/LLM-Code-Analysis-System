@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3515,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "9d9ce555-e799-40e4-811e-5c9600e751b2",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_qaunLcY3iU0mEffCiTKG3229",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 将 HTTP 请求头 BenchmarkTest01082 的值（经 URLDecoder 解码后）作为 HttpSession 的属性名写入会话（第 54 行 request.getSession().setAttribute(bar, \\\"10340\\\")），属于典型的 Trust Boundary Violation（信任边界违规）：不可信的用户输入被直接当作会话属性键，攻击者可通过构造属性名覆盖或污染会话中已有的安全相关属性（如认证标记、权限对象等），进而影响后续业务逻辑。虽然第 59 行在回显时使用了 Utils.encodeForHTML 进行 HTML 编码（缓解了 XSS），但并未对会话属性名做任何白名单或格式校验，因此该风险依然存在。此外，第 49 行对请求头值调用 URLDecoder.decode 时未捕获 IllegalArgumentException，畸形编码输入可能触发未处理异常。整体判定为存在一处高危的信任边界违规问题。\", \"findings\": [{\"severity\": \"high\", \"line\": 54, \"quote\": \"request.getSession().setAttribute(bar, \\\"10340\\\");\", \"title\": \"不可信请求头值直接用作 HttpSession 属性名（信任边界违规）\", \"reason\": \"bar 来源于第 45 行 request.getHeader(\\\"BenchmarkTest01082\\\") 的请求头值，经第 49 行 URLDecoder.decode 解码、第 51 行内部类 Test.doSomething 仅做截去末字符的简单处理后，在第 54 行被直接作为 session 属性名传入 setAttribute。整个链路没有任何白名单、长度或字符集校验，用户可控的字符串跨越了信任边界进入会话状态。攻击者可以构造与应用程序已有会话属性同名的键（例如认证/授权相关的属性名），覆盖或污染会话数据，从而影响后续依赖该会话属性的业务逻辑，造成权限提升或状态篡改。第 59 行的 Utils.encodeForHTML 只作用于响应输出，无法缓解会话属性名被污染的问题。\", \"suggestion\": \"不要将用户输入直接用作会话属性名。应使用固定的、服务端定义的常量键（如 setAttribute(\\\"userItem\\\", value)），把用户输入作为属性值存储；若业务确实需要用户自定义键，则必须对键做严格白名单校验（限定允许的字符集与长度，例如 ^[A-Za-z0-9_]{1,32}$），并拒绝与系统保留属性名冲突的输入。\", \"cwe\": \"CWE-501\"}, {\"severity\": \"low\", \"line\": 49, \"quote\": \"param = java.net.URLDecoder.decode(param, \\\"UTF-8\\\");\", \"title\": \"URLDecoder.decode 未处理非法编码导致的异常\", \"reason\": \"第 49 行对来自请求头的 param 调用 URLDecoder.decode，该方法在遇到非法的百分号转义序列时会抛出 IllegalArgumentException，而此处未做 try/catch 或输入合法性检查。攻击者可发送形如 \\\"%\\\" 或 \\\"%zz\\\" 的请求头值触发未捕获异常，导致请求处理中断并可能泄露堆栈信息或造成拒绝服务。\", \"suggestion\": \"在解码前校验输入格式，或使用 try/catch 捕获 IllegalArgumentException 并返回 400 错误响应；也可改用不会抛出该异常的宽松解码方式，并对解码结果做长度与字符集限制。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321341,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 774,
+          "prompt_tokens": 1885,
+          "total_tokens": 2659,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1373
+        }
+      },
+      "usage": {
+        "prompt_tokens": 1885,
+        "completion_tokens": 774,
+        "total_tokens": 2659
+      },
+      "elapsed_ms": 3515
+    }
+  ],
+  "generated_at": "2026-12-15T07:55:46.333581+00:00"
+}

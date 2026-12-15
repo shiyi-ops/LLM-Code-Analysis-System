@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3052,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "21e8629f-0b7f-40dd-9dab-8b6572aae90f",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_ZyfwrJoGGYdQ538YrZVa5123",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 的 doPost 方法从 Cookie 中读取 BenchmarkTest01005 的值，经 URLDecoder 解码后通过内部类 Test.doSomething 传递（仅做了一次列表元素搬移，未做任何净化），最终在第 69 行直接拼接进 SQL 语句并交给 Spring JDBCtemplate.batchUpdate 执行，构成典型的 SQL 注入（CWE-89）。此外，第 42 行使用请求 URL 的主机名设置 Cookie 的 Domain 属性，属于由不可信输入决定的安全属性配置，存在 Cookie 作用域被放宽的风险。建议改用参数化查询（PreparedStatement 占位符）并移除对请求派生值的 Cookie 域设置。\", \"findings\": [{\"severity\": \"critical\", \"line\": 69, \"quote\": \"String sql = \\\"SELECT * from USERS where USERNAME='foo' and PASSWORD='\\\" + bar + \\\"'\\\";\", \"title\": \"SQL 注入：Cookie 值直接拼接进 SQL 语句\", \"reason\": \"bar 来源于第 60 行对 Cookie 值 java.net.URLDecoder.decode(theCookie.getValue(), \\\"UTF-8\\\") 的解码结果，随后经第 66 行 Test.doSomething 传递；该方法（第 92-104 行）只是把 param 放入 ArrayList 再取出，未做任何白名单校验、转义或参数化处理。第 69 行将 bar 直接字符串拼接进 SQL 文本，并在第 71 行通过 JDBCtemplate.batchUpdate(sql) 执行，攻击者可通过构造 Cookie 值（如 ' OR '1'='1）改变查询语义，实现 SQL 注入。第 75 行对 sql 的 encodeForHTML 仅用于响应输出，无法阻止注入。\", \"suggestion\": \"改用参数化查询，例如使用 JDBCtemplate 的占位符形式：\\\"SELECT * from USERS where USERNAME='foo' and PASSWORD=?\\\" 并通过参数数组/PreparedStatement 传入 bar；不要用字符串拼接构造 SQL。同时对来自 Cookie 的输入做长度与字符集白名单校验。\", \"cwe\": \"CWE-89\"}, {\"severity\": \"low\", \"line\": 42, \"quote\": \"userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\", \"title\": \"Cookie 域属性由请求 URL 派生，作用域可能被放宽\", \"reason\": \"Cookie 的 Domain 属性取自 request.getRequestURL() 解析出的主机名，属于由客户端可控请求信息决定的安全属性。若请求经由 Host 头伪造或代理转发，可能导致 Cookie 被设置到非预期的域，扩大 Cookie 的发送范围，影响会话数据的隔离性。\", \"suggestion\": \"不要从请求 URL 动态推导 Cookie 的 Domain；应使用部署配置中固定的受信域名，或直接不设置 Domain（默认仅限当前主机），并确保前置代理对 Host 头做了校验。\", \"cwe\": \"CWE-15\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321322,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 698,
+          "prompt_tokens": 2362,
+          "total_tokens": 3060,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1850
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2362,
+        "completion_tokens": 698,
+        "total_tokens": 3060
+      },
+      "elapsed_ms": 3052
+    }
+  ],
+  "generated_at": "2026-12-15T07:55:26.999378+00:00"
+}

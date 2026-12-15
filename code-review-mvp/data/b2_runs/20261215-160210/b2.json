@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-160210",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02730.java",
+  "summary": "该文件是 OWASP Benchmark 的 SQL 注入测试用例。doPost 中从请求参数取值后经 doSomething 处理得到 bar，随后在第 49 行通过字符串拼接把 bar 直接拼进 SQL 语句，再交给 PreparedStatement 执行，属于典型的 SQL 注入（CWE-89）。虽然使用了 PreparedStatement 并对第 1 个占位符做了 setString，但拼接进 SQL 文本的 bar 不受参数化保护，占位符无法阻止注入。此外 doSomething 中第 80 行的 substring 与第 86 行的 split(\" \")[0] 在输入为空或长度不足时可能抛出 StringIndexOutOfBoundsException / ArrayIndexOutOfBoundsException，导致未处理的运行时异常。第 60-62 行的错误处理在 hideSQLErrors 为 false 时把 SQLException 包装为 ServletException 抛出，可能向调用方泄露数据库错误细节。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 49,
+      "quote": "String sql = \"SELECT * from USERS where USERNAME=? and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造，存在 SQL 注入",
+      "reason": "bar 来源于请求参数 param（第 45 行 scr.getTheValue(\"BenchmarkTest02730\")），经 doSomething 处理后返回，并在第 49 行被直接拼接进 SQL 文本的 PASSWORD 字面量中。第 54-56 行虽然使用了 PreparedStatement 并调用 setString(1, \"foo\")，但参数化只能保护占位符位置，拼接进 SQL 文本的 bar 不受保护，攻击者可通过单引号闭合等方式改变查询语义，构成 SQL 注入。",
+      "suggestion": "将 PASSWORD 也改为占位符，例如 \"SELECT * from USERS where USERNAME=? and PASSWORD=?\"，并使用 statement.setString(2, bar) 绑定参数；不要用字符串拼接把外部输入写入 SQL 文本。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 80,
+      "quote": "String d81593 = c81593.substring(0, c81593.length() - 1); // extract most of it",
+      "title": "对用户输入做 substring 截取，空输入时抛出运行时异常",
+      "reason": "c81593 由请求参数派生（第 70-79 行），当参数为空字符串时 c81593.length() - 1 为 -1，substring(0, -1) 会抛出 StringIndexOutOfBoundsException；该异常未被捕获，会导致请求处理失败并可能暴露堆栈信息。",
+      "suggestion": "在截取前校验长度，例如 if (c81593 != null && c81593.length() > 0) 再执行 substring，或使用更安全的截取逻辑并捕获异常返回受控错误。",
+      "cwe": "CWE-129"
+    },
+    {
+      "severity": "medium",
+      "line": 86,
+      "quote": "String f81593 = e81593.split(\" \")[0]; // split it on a space",
+      "title": "split 结果未做长度校验即取下标 0",
+      "reason": "e81593 由用户输入经 Base64 编解码派生，若其内容为空或无法按空格切分，split(\" \") 返回的数组可能为空数组，访问 [0] 会抛出 ArrayIndexOutOfBoundsException，属于未处理的运行时异常。",
+      "suggestion": "先判断 split 结果数组长度再取元素，例如 String[] parts = e81593.split(\" \"); String f81593 = parts.length > 0 ? parts[0] : \"\";。",
+      "cwe": "CWE-129"
+    },
+    {
+      "severity": "low",
+      "line": 62,
+      "quote": "} else throw new ServletException(e);",
+      "title": "SQL 异常被包装后抛出，可能泄露数据库错误细节",
+      "reason": "当 DatabaseHelper.hideSQLErrors 为 false 时，SQLException 被包装为 ServletException 抛出，异常信息可能包含 SQL 语句与数据库结构细节，若容器或上层未做统一处理，会向客户端暴露敏感信息。",
+      "suggestion": "统一捕获数据库异常并返回通用错误响应，仅在服务端日志中记录详细异常信息，避免将底层 SQL 错误直接传播给客户端。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3761,
+  "generated_at": "2026-12-15T08:02:14.737353+00:00"
+}

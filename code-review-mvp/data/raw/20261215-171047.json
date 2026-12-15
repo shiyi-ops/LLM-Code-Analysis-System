@@ -1,0 +1,131 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.crypto.weak-random",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01129.java",
+      "start": {
+        "line": 63,
+        "col": 26,
+        "offset": 2515
+      },
+      "end": {
+        "line": 63,
+        "col": 60,
+        "offset": 2549
+      },
+      "extra": {
+        "message": "Detected use of the functions `Math.random()` or `java.util.Random()`. These are both not cryptographically strong random number generators (RNGs). If you are using these RNGs to create passwords or secret tokens, use `java.security.SecureRandom` instead.",
+        "metadata": {
+          "functional-categories": [
+            "crypto::search::randomness::java.security"
+          ],
+          "owasp": [
+            "A02:2021 - Cryptographic Failures",
+            "A04:2025 - Cryptographic Failures"
+          ],
+          "cwe": [
+            "CWE-330: Use of Insufficiently Random Values"
+          ],
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A02_2021-Cryptographic_Failures"
+          ],
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "MEDIUM",
+          "confidence": "LOW"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01129.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.1591329574584961,
+    "profiling_times": {
+      "config_time": 3.168586254119873,
+      "core_time": 0.5304644107818604,
+      "ignores_time": 0.0010018348693847656,
+      "total_time": 3.71905779838562
+    },
+    "parsing_time": {
+      "total_time": 0.01632976531982422,
+      "per_file_time": {
+        "mean": 0.00074226205999201,
+        "std_dev": 1.1570012279775222e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.05693411827087402,
+      "per_file_time": {
+        "mean": 0.02846705913543701,
+        "std_dev": 0.0008103734558204678
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.02227020263671875,
+      "per_file_and_rule_time": {
+        "mean": 0.0010122819380326707,
+        "std_dev": 1.569809794940633e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.007984638214111328,
+      "per_def_and_rule_time": {
+        "mean": 0.00013307730356852215,
+        "std_dev": 1.482588443322028e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.18803418803418803,
+      "rules_matched_ratio": 0.18803418803418803
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 218218240
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

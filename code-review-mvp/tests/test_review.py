@@ -176,3 +176,63 @@ def test_c2_only_drop_does_not_trigger_semantic_retry(tmp_path):
     assert run.report.needs_retry is False
     assert run.report.complete is False
     assert run.result.findings == []
+
+
+def test_review_writes_raw_semgrep_json_and_provenance(monkeypatch, tmp_path):
+    from app import review as review_module
+
+    raw_payload = {
+        "version": "1.189.0",
+        "results": [{"check_id": "rules.x"}],
+        "errors": [],
+    }
+    monkeypatch.setenv("DISABLED_RULE_IDS", "")
+    monkeypatch.setattr(
+        review_module, "scan_with_raw",
+        lambda target, **kwargs: ([fake_finding()], raw_payload),
+    )
+    monkeypatch.setattr(review_module, "rules_commit", lambda: "abc123")
+
+    run = review_file(
+        SAMPLE, llm=FakeLLM([valid_result()]),
+        runs_root=tmp_path / "runs",
+    )
+
+    assert (run.run_dir / "semgrep_raw.json").exists()
+    raw_copy = tmp_path / "raw" / f"{run.run_id}.json"
+    assert raw_copy.exists()
+    meta = read_json(run.run_dir / "meta.json")
+    assert meta["semgrep_version"] == "1.189.0"
+    assert meta["rule_commit"] == "abc123"
+    assert meta["raw_output_path"] == str(raw_copy)
+    assert meta["disabled_rule_ids"] == []
+    assert meta["prompt_source"] == {
+        "windowed": False,
+        "kept_lines": meta["total_lines"],
+        "omitted_lines": 0,
+    }
+
+
+def test_review_rule_switch_filters_injected_findings(monkeypatch, tmp_path):
+    monkeypatch.setenv("DISABLED_RULE_IDS", "")
+    finding = fake_finding()
+    hidden = Finding(
+        rule_id="java-hardcoded-secret",
+        path=SAMPLE,
+        start_line=7,
+        end_line=7,
+        message="hidden",
+        severity="ERROR",
+        cwe="CWE-798",
+        raw={},
+    )
+    run = review_file(
+        SAMPLE, llm=FakeLLM([valid_result()]),
+        scan_fn=lambda target: [finding, hidden],
+        disabled_rule_ids=["java-hardcoded-secret"],
+        runs_root=tmp_path,
+    )
+    assert run.evidence_count == 1
+    meta = read_json(run.run_dir / "meta.json")
+    assert meta["evidence_ids"] == ["EV-0001"]
+    assert meta["disabled_rule_ids"] == ["java-hardcoded-secret"]

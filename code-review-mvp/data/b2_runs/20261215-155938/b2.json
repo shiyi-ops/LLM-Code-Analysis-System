@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155938",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02036.java",
+  "summary": "该 Servlet 从 HTTP 请求头 BenchmarkTest02036 读取参数，经 URLDecoder 解码后通过 doSomething 原样返回（仅做了列表增删的无效变换），随后直接拼接进 LDAP 搜索过滤器并交给 InitialDirContext.search 执行，构成典型的 LDAP 注入（CWE-90）。虽然第 62 行准备了参数化占位符 {0}，但用户可控的 bar 被拼在 uid= 位置而非占位符中，因此过滤条件可被注入的 LDAP 语法改写，可导致绕过认证条件、读取任意目录条目或引发拒绝服务。输出侧对结果与过滤器使用了 ESAPI encodeForHTML，属于正确的输出编码，但无法弥补查询构造阶段的注入缺陷。此外，第 51 行对可能为 null 的 param 调用 URLDecoder.decode 存在空指针风险（当请求未携带该头时 param 为空字符串，实际不会为 null，故风险较低）。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 61,
+      "quote": "String filter = \"(&(objectclass=person))(|(uid=\" + bar + \")(street={0}))\";",
+      "title": "LDAP 搜索过滤器拼接用户可控输入导致 LDAP 注入",
+      "reason": "bar 来源于请求头 BenchmarkTest02036（第 44-47 行读取，第 51 行 URLDecoder 解码，第 53 行经 doSomething 原样返回），属于完全用户可控数据。第 61 行将其直接字符串拼接进 LDAP 过滤器，未做任何转义或白名单校验，随后在第 69 行 idc.search(base, filter, filters, sc) 中执行。攻击者可通过注入如 *)(uid=*))(|(uid=* 之类的 LDAP 语法改变过滤条件语义，从而绕过查询限制、枚举目录中任意条目，或构造畸形过滤器造成异常与拒绝服务。注意第 62 行的 {0} 占位符只保护了 street 条件，uid 条件仍为拼接，因此参数化并未覆盖该注入点。",
+      "suggestion": "不要将用户输入拼接进过滤器字符串。改为使用占位符参数化，例如 filter = \"(&(objectclass=person))(|(uid={0})(street={1}))\" 并把 bar 放入 Object[] filters 中由 JNDI 绑定；同时对 bar 做严格白名单校验（如仅允许字母数字），或使用 ESAPI encoder().encodeForLDAP()/encodeForDN() 进行转义后再使用。",
+      "cwe": "CWE-90"
+    },
+    {
+      "severity": "low",
+      "line": 51,
+      "quote": "param = java.net.URLDecoder.decode(param, \"UTF-8\");",
+      "title": "URLDecoder 解码未处理非法转义序列异常",
+      "reason": "第 51 行对来自请求头的 param 调用 URLDecoder.decode，若请求头中包含非法的百分号转义（如单独的 % 或 %ZZ），decode 会抛出 IllegalArgumentException，该异常未被捕获，将导致请求以 500 错误结束。虽然不构成注入，但属于对不可信输入缺少健壮性处理。",
+      "suggestion": "将解码包裹在 try/catch 中，捕获 IllegalArgumentException 并返回 400 或使用安全的默认值；或改用不抛异常的宽松解码方式，并在解码后对长度与字符集做校验。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3757,
+  "generated_at": "2026-12-15T07:59:43.517879+00:00"
+}

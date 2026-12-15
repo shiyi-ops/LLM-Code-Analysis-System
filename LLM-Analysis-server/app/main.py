@@ -18,6 +18,7 @@ from app.api.routes import reviews as review_routes
 from app.core.config import settings
 from app.core.database import init_db
 from app.core.logging import setup_logging
+from app.services.eval_service import mark_interrupted_eval_runs
 from app.services.review_service import mark_interrupted_tasks
 
 
@@ -26,6 +27,7 @@ async def lifespan(_app: FastAPI):
     setup_logging(settings.debug)
     init_db()
     mark_interrupted_tasks()
+    mark_interrupted_eval_runs()
     logger.info("{} {} 启动，core_root={}", settings.app_name, settings.app_version, settings.core_root)
     yield
 

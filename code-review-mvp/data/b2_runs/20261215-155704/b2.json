@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155704",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01463.java",
+  "summary": "该 Servlet 存在典型的 SQL 注入风险：请求参数名（param）经内部类 Test.doSomething 原样返回为 bar，随后被直接拼接进存储过程调用语句 \"{call \" + bar + \"}\" 并交给 connection.prepareCall(sql, ...) 执行，全程无白名单校验、无参数化绑定。此外，异常处理分支在 hideSQLErrors 为 false 时把 SQLException 包装为 ServletException 抛出，可能向客户端泄露数据库错误细节。建议对存储过程名做严格白名单校验，并避免将用户可控数据拼入 SQL 文本。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 62,
+      "quote": "String sql = \"{call \" + bar + \"}\";",
+      "title": "SQL 注入：用户可控参数名直接拼接进存储过程调用语句",
+      "reason": "第 45-58 行通过 request.getParameterNames()/getParameterValues() 遍历请求参数，当某个参数值等于 \"BenchmarkTest01463\" 时，把该参数名赋给 param；第 60 行经内部类 Test.doSomething 原样返回为 bar（第 92 行的三元表达式恒取 param 分支）；第 62 行将 bar 直接字符串拼接进 \"{call \" + bar + \"}\"，第 68-73 行用该字符串调用 connection.prepareCall(sql, ...) 并 executeQuery()。攻击者可通过构造参数名（如包含引号、分号或额外 SQL 片段）控制存储过程调用语句的结构，从而执行任意 SQL，属于典型的 SQL 注入。",
+      "suggestion": "不要将用户可控数据拼接进 SQL 文本。存储过程名应来自服务端固定的白名单映射（例如 switch/Map 将逻辑名映射到硬编码的过程名），或使用 CallableStatement 的 {call proc(?)} 形式并通过 setXxx 绑定参数；同时对 bar 做严格白名单校验（仅允许 [A-Za-z0-9_]），校验失败直接拒绝请求。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 78,
+      "quote": "} else throw new ServletException(e);",
+      "title": "数据库异常信息可能泄露给客户端",
+      "reason": "第 75-79 行的 catch 分支在 DatabaseHelper.hideSQLErrors 为 false 时，将原始 SQLException 直接包装为 ServletException 抛出。容器默认错误页或上层处理可能把异常消息（含 SQL 语句片段、表/过程名、数据库版本等）返回给客户端，为攻击者提供注入探测所需的反馈信息，降低攻击成本。",
+      "suggestion": "统一在服务端记录详细异常（日志中保留堆栈），对客户端只返回通用错误提示；不要将原始 SQLException 直接抛出到响应链路，或确保容器错误页不输出异常细节。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2898,
+  "generated_at": "2026-12-15T07:57:08.392088+00:00"
+}

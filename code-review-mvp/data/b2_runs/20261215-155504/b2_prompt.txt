@@ -1,0 +1,177 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00856.java（共 139 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Nick Sanidas
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/crypto-01/BenchmarkTest00856")
+ 28 | public class BenchmarkTest00856 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         doPost(request, response);
+ 36 |     }
+ 37 | 
+ 38 |     @Override
+ 39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 40 |             throws ServletException, IOException {
+ 41 |         response.setContentType("text/html;charset=UTF-8");
+ 42 | 
+ 43 |         org.owasp.benchmark.helpers.SeparateClassRequest scr =
+ 44 |                 new org.owasp.benchmark.helpers.SeparateClassRequest(request);
+ 45 |         String param = scr.getTheValue("BenchmarkTest00856");
+ 46 | 
+ 47 |         // Chain a bunch of propagators in sequence
+ 48 |         String a98944 = param; // assign
+ 49 |         StringBuilder b98944 = new StringBuilder(a98944); // stick in stringbuilder
+ 50 |         b98944.append(" SafeStuff"); // append some safe content
+ 51 |         b98944.replace(
+ 52 |                 b98944.length() - "Chars".length(),
+ 53 |                 b98944.length(),
+ 54 |                 "Chars"); // replace some of the end content
+ 55 |         java.util.HashMap<String, Object> map98944 = new java.util.HashMap<String, Object>();
+ 56 |         map98944.put("key98944", b98944.toString()); // put in a collection
+ 57 |         String c98944 = (String) map98944.get("key98944"); // get it back out
+ 58 |         String d98944 = c98944.substring(0, c98944.length() - 1); // extract most of it
+ 59 |         String e98944 =
+ 60 |                 new String(
+ 61 |                         org.apache.commons.codec.binary.Base64.decodeBase64(
+ 62 |                                 org.apache.commons.codec.binary.Base64.encodeBase64(
+ 63 |                                         d98944.getBytes()))); // B64 encode and decode it
+ 64 |         String f98944 = e98944.split(" ")[0]; // split it on a space
+ 65 |         org.owasp.benchmark.helpers.ThingInterface thing =
+ 66 |                 org.owasp.benchmark.helpers.ThingFactory.createThing();
+ 67 |         String bar = thing.doSomething(f98944); // reflection
+ 68 | 
+ 69 |         // Code based on example from:
+ 70 |         // http://examples.javacodegeeks.com/core-java/crypto/encrypt-decrypt-file-stream-with-des/
+ 71 |         // 8-byte initialization vector
+ 72 |         //		byte[] iv = {
+ 73 |         //			(byte)0xB2, (byte)0x12, (byte)0xD5, (byte)0xB2,
+ 74 |         //			(byte)0x44, (byte)0x21, (byte)0xC3, (byte)0xC3033
+ 75 |         //		};
+ 76 |         java.security.SecureRandom random = new java.security.SecureRandom();
+ 77 |         byte[] iv = random.generateSeed(8); // DES requires 8 byte keys
+ 78 | 
+ 79 |         try {
+ 80 |             javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("DES/CBC/PKCS5Padding");
+ 81 | 
+ 82 |             // Prepare the cipher to encrypt
+ 83 |             javax.crypto.SecretKey key = javax.crypto.KeyGenerator.getInstance("DES").generateKey();
+ 84 |             java.security.spec.AlgorithmParameterSpec paramSpec =
+ 85 |                     new javax.crypto.spec.IvParameterSpec(iv);
+ 86 |             c.init(javax.crypto.Cipher.ENCRYPT_MODE, key, paramSpec);
+ 87 | 
+ 88 |             // encrypt and store the results
+ 89 |             byte[] input = {(byte) '?'};
+ 90 |             Object inputParam = bar;
+ 91 |             if (inputParam instanceof String) input = ((String) inputParam).getBytes();
+ 92 |             if (inputParam instanceof java.io.InputStream) {
+ 93 |                 byte[] strInput = new byte[1000];
+ 94 |                 int i = ((java.io.InputStream) inputParam).read(strInput);
+ 95 |                 if (i == -1) {
+ 96 |                     response.getWriter()
+ 97 |                             .println(
+ 98 |                                     "This input source requires a POST, not a GET. Incompatible UI for the InputStream source.");
+ 99 |                     return;
+100 |                 }
+101 |                 input = java.util.Arrays.copyOf(strInput, i);
+102 |             }
+103 |             byte[] result = c.doFinal(input);
+104 | 
+105 |             java.io.File fileTarget =
+106 |                     new java.io.File(
+107 |                             new java.io.File(org.owasp.benchmark.helpers.Utils.TESTFILES_DIR),
+108 |                             "passwordFile.txt");
+109 |             java.io.FileWriter fw =
+110 |                     new java.io.FileWriter(fileTarget, true); // the true will append the new data
+111 |             fw.write(
+112 |                     "secret_value="
+113 |                             + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)
+114 |                             + "\n");
+115 |             fw.close();
+116 |             response.getWriter()
+117 |                     .println(
+118 |                             "Sensitive value: '"
+119 |                                     + org.owasp
+120 |                                             .esapi
+121 |                                             .ESAPI
+122 |                                             .encoder()
+123 |                                             .encodeForHTML(new String(input))
+124 |                                     + "' encrypted and stored<br/>");
+125 | 
+126 |         } catch (java.security.NoSuchAlgorithmException
+127 |                 | javax.crypto.NoSuchPaddingException
+128 |                 | javax.crypto.IllegalBlockSizeException
+129 |                 | javax.crypto.BadPaddingException
+130 |                 | java.security.InvalidKeyException
+131 |                 | java.security.InvalidAlgorithmParameterException e) {
+132 |             response.getWriter()
+133 |                     .println(
+134 |                             "Problem executing crypto - javax.crypto.Cipher.getInstance(java.lang.String,java.security.Provider) Test Case");
+135 |             e.printStackTrace(response.getWriter());
+136 |             throw new ServletException(e);
+137 |         }
+138 |     }
+139 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

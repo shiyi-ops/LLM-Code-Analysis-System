@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155854",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01872.java",
+  "summary": "该文件是 OWASP Benchmark 的 Trust Boundary（信任边界）测试用例。doPost 中从 Cookie 读取参数并经 URLDecoder 解码后，通过 ThingFactory/ThingInterface 传递，最终作为 HttpSession.putValue 的键写入会话，属于典型的会话属性名污染（Trust Boundary Violation）。攻击者可通过 Cookie 控制写入会话的键名，从而覆盖或注入会话状态，影响后续依赖会话属性的业务逻辑。此外，doGet 中把请求 URI 直接用作 Cookie 的 Path、把请求 URL 的 host 用作 Cookie 的 Domain，属于由请求数据驱动的 Cookie 属性设置，存在作用域被放宽的风险。响应输出处已使用 Utils.encodeForHTML 进行编码，未发现 XSS 问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 69,
+      "quote": "request.getSession().putValue(bar, \"10340\");",
+      "title": "未校验的用户输入直接作为会话属性名写入（信任边界违规）",
+      "reason": "bar 来源于第 54-64 行从 Cookie 中读取并 URLDecoder 解码的值，经 doSomething 中的 ThingFactory/ThingInterface 传递后未做任何白名单校验或规范化，就直接作为 HttpSession.putValue 的键名。攻击者可通过构造 Cookie 值控制会话属性名，覆盖或注入会话状态，进而影响后续依赖该会话属性的授权/业务判断，属于信任边界违规（Trust Boundary Violation）。",
+      "suggestion": "不要把外部输入直接用作会话属性名。应使用固定的常量键名（如 session.setAttribute(\"item\", value)），把用户输入仅作为属性值存储；若确实需要动态键名，必须先用严格白名单（如 ^[A-Za-z0-9_]{1,32}$）校验并拒绝非法值。同时建议改用 setAttribute 替代已废弃的 putValue。",
+      "cwe": "CWE-501"
+    },
+    {
+      "severity": "medium",
+      "line": 41,
+      "quote": "userCookie.setPath(request.getRequestURI());\n        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());",
+      "title": "Cookie 的 Path/Domain 属性由请求数据直接决定",
+      "reason": "第 41 行把 request.getRequestURI() 直接作为 Cookie 的 Path，第 42 行把由 request.getRequestURL() 解析出的 host 直接作为 Cookie 的 Domain。这些属性完全由客户端可控的请求数据决定，可能使 Cookie 的作用域被放宽到非预期的路径或域，导致 Cookie 被发送到不应接收它的端点，扩大信息泄露面。",
+      "suggestion": "Cookie 的 Path 与 Domain 应使用服务端硬编码的固定值（如 setPath(\"/\") 或具体应用上下文路径），不要从请求 URI/URL 中派生；Domain 属性通常无需设置，省略即可保持与当前主机绑定。",
+      "cwe": "CWE-565"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3107,
+  "generated_at": "2026-12-15T07:58:58.658428+00:00"
+}

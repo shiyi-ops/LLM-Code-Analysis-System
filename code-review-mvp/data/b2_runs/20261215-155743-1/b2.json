@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155743-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01601.java",
+  "summary": "该 Servlet 将 HTTP 请求参数 BenchmarkTest01601 直接拼接到 shell 命令字符串中，并通过 ProcessBuilder 以 \"sh -c\" / \"cmd.exe /c\" 方式执行，构成典型的 OS 命令注入（CWE-78）。数据流为：request.getParameterValues → param → Test.doSomething 返回 bar（仅经过 List 增删的简单包装，未做任何净化）→ 拼接为 \"echo \" + bar → ProcessBuilder.start()。攻击者可通过 ;、&&、|、$() 等 shell 元字符执行任意系统命令。此外，命令执行结果被直接写回 HTTP 响应，便于攻击者获取命令输出。建议改为不经过 shell 的参数化执行方式，并对输入做严格白名单校验。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 60,
+      "quote": "argList.add(\"echo \" + bar);",
+      "title": "用户可控参数拼接进 shell 命令导致 OS 命令注入",
+      "reason": "bar 来源于第 43 行 request.getParameterValues(\"BenchmarkTest01601\") 取得的请求参数，经第 48 行 Test.doSomething 返回（第 79-91 行仅把 param 放入 ArrayList 再取出，未做任何过滤、转义或白名单校验），随后在第 60 行被直接字符串拼接为 \"echo \" + bar。第 57-58 行以 \"sh -c\"（Windows 下为第 54-55 行 \"cmd.exe /c\"）启动，意味着该字符串会被 shell 解析，攻击者只需在参数中注入 ;、&&、|、$()、反引号等元字符即可执行任意系统命令，属于典型的 OS 命令注入。",
+      "suggestion": "不要通过 shell 解释器执行命令：去掉 \"sh -c\"/\"cmd.exe /c\" 前缀，改为 ProcessBuilder 直接以参数列表形式调用目标可执行文件（例如 new ProcessBuilder(\"echo\", bar)），使参数不被 shell 解析；同时对 bar 做严格白名单校验（如仅允许 [A-Za-z0-9_-] 字符），或改用不涉及外部进程的 Java API 实现同等功能。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "medium",
+      "line": 66,
+      "quote": "org.owasp.benchmark.helpers.Utils.printOSCommandResults(p, response);",
+      "title": "命令执行输出直接回显给客户端",
+      "reason": "第 65-66 行启动进程后，将子进程的标准输出通过 Utils.printOSCommandResults 直接写入 HttpServletResponse。结合第 60 行的命令注入，攻击者可以借此读取任意命令的执行结果（信息泄露），也放大了注入漏洞的危害。",
+      "suggestion": "不要将外部命令的原始输出直接返回给客户端；如需返回结果，应仅返回受控的固定提示信息，并对输出做必要的编码与长度限制，同时记录审计日志。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2856,
+  "generated_at": "2026-12-15T07:57:48.314274+00:00"
+}

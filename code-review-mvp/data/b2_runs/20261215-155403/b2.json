@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155403",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00582.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-01/BenchmarkTest00582）。审查确认：第 68 行通过 SecureRandom.getInstance(\"SHA1PRNG\") 获取随机数生成器，但 SHA1PRNG 属于可预测的弱伪随机算法，且未显式设置种子，生成的 rememberMeKey 被用作会话/记住我凭据，存在可预测性风险（CWE-330/CWE-338）。此外，第 65 行的三元表达式恒为真，导致从请求参数收集到的 param 实际未被使用，因此不存在由该参数引入的注入类问题；第 104 行将 Cookie 路径设置为 request.getRequestURI()，虽受限于当前 servlet 路径，但直接使用未校验的请求 URI 作为 Cookie 属性仍属不良实践。未发现 SQL 注入、命令注入、路径穿越等其它可直接确认的漏洞。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 68,
+      "quote": "java.util.Random numGen = java.security.SecureRandom.getInstance(\"SHA1PRNG\");",
+      "title": "使用弱伪随机算法 SHA1PRNG 生成记住我凭据",
+      "reason": "第 68 行通过 SecureRandom.getInstance(\"SHA1PRNG\") 获取随机数生成器，SHA1PRNG 是基于 SHA-1 的可预测伪随机算法，且此处未显式提供强熵种子（未调用 setSeed 或使用 new SecureRandom()），其输出序列在种子可推测时可能被预测。第 69-72 行用该生成器的 nextDouble() 结果构造 rememberMeKey，并在第 101、106 行将其写入 Cookie 与会话属性，作为“记住我”身份凭据使用，凭据可预测将导致会话/身份被伪造。",
+      "suggestion": "改用强随机源，例如 new java.security.SecureRandom()（默认使用系统熵源）或 SecureRandom.getInstanceStrong()；生成凭据时应使用足够长度的随机字节（如 16 字节以上）并做 Base64/Hex 编码，而不是对 nextDouble() 的字符串做截取。",
+      "cwe": "CWE-338"
+    },
+    {
+      "severity": "low",
+      "line": 104,
+      "quote": "rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet",
+      "title": "直接使用未校验的请求 URI 设置 Cookie 路径",
+      "reason": "第 104 行将 request.getRequestURI() 的原始值直接作为 Cookie 的 Path 属性。该值来源于客户端请求行，未经任何规范化或白名单校验，若请求 URI 中包含异常字符或非预期路径，会被原样写入响应头 Set-Cookie，可能造成 Cookie 作用域被扩大或响应头内容异常。",
+      "suggestion": "不要直接使用请求 URI 设置 Cookie 路径；应使用固定的、服务端可控的上下文路径（如 request.getContextPath() 或硬编码的 servlet 路径常量），并在必要时对路径做白名单校验。",
+      "cwe": "CWE-20"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3328,
+  "generated_at": "2026-12-15T07:54:07.184101+00:00"
+}

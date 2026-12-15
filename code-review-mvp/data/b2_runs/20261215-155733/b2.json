@@ -1,0 +1,66 @@
+{
+  "run_id": "20261215-155733",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01563.java",
+  "summary": "该 Servlet 使用 AES/GCM 对用户输入进行加密，密钥由 KeyGenerator 在每次请求时随机生成，IV 由 SecureRandom 生成，未发现硬编码密钥、弱算法或可预测随机数等密码学缺陷；写入文件的目标路径为固定常量，不存在路径穿越；响应输出经过 ESAPI 的 encodeForHTML 编码，未发现 XSS。主要问题在于异常处理中把完整堆栈直接打印到 HTTP 响应（信息泄露），以及加密结果被追加写入固定文件 passwordFile.txt 且未做任何访问控制/清理（敏感数据落盘）。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 115,
+      "quote": "            e.printStackTrace(response.getWriter());",
+      "title": "异常堆栈直接输出到 HTTP 响应导致信息泄露",
+      "reason": "在 NoSuchAlgorithmException 等 6 个 catch 分支中（第 115、121、127、133、139、145 行）均调用 e.printStackTrace(response.getWriter())，将完整的异常类型、类名、方法名与调用栈直接写入响应体返回给客户端。攻击者可据此获知服务端实现细节、依赖库版本与内部类结构，为后续针对性攻击提供信息。",
+      "suggestion": "不要在响应中输出堆栈信息。应使用日志框架（如 SLF4J/Log4j）在服务端记录异常，向客户端仅返回通用错误提示或统一的错误页面。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "medium",
+      "line": 96,
+      "quote": "            fw.write(\n                    \"secret_value=\"\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\n                            + \"\\n\");",
+      "title": "加密结果以明文形式追加写入固定文件，缺少访问控制与清理",
+      "reason": "第 90-100 行将每次请求的加密结果以 \"secret_value=\" 前缀追加写入 Utils.TESTFILES_DIR 下的 passwordFile.txt，文件路径固定且无任何权限校验、大小限制或清理逻辑。该文件位于 Web 应用可访问的目录常量下，长期累积的密文与固定文件名可能被未授权读取，且文件句柄在异常路径下不会被关闭（fw.close() 不在 finally 中）。",
+      "suggestion": "避免将敏感数据写入 Web 可访问目录；如确需落盘，应使用受控的存储位置并设置严格的文件权限，限制写入大小与生命周期，并在 finally 或 try-with-resources 中确保流被关闭。",
+      "cwe": "CWE-538"
+    },
+    {
+      "severity": "low",
+      "line": 103,
+      "quote": "                            \"Sensitive value: '\"\n                                    + org.owasp\n                                            .esapi\n                                            .encoder()\n                                            .encodeForHTML(new String(input))",
+      "title": "响应中回显用户输入的敏感值",
+      "reason": "第 101-109 行将用户可控的输入（bar，来源于请求参数）以 \"Sensitive value: '\" 的形式回显到响应页面。虽然已使用 ESAPI 的 encodeForHTML 进行编码，未构成 XSS，但把敏感输入原样回显给客户端会扩大敏感数据的暴露面（例如被浏览器缓存、代理日志记录）。",
+      "suggestion": "不要在响应中回显敏感输入内容，仅返回操作结果状态；如必须回显，应做脱敏处理并确保响应头包含 Cache-Control: no-store。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": false,
+      "failures": [
+        "R1: 第 103 行附近找不到 quote",
+        "R2: quote 为空或无法在文件中定位"
+      ]
+    }
+  ],
+  "hallucination_failed": 1,
+  "raw_hallucination_rate": 0.3333333333333333,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3436,
+  "generated_at": "2026-12-15T07:57:38.091162+00:00"
+}

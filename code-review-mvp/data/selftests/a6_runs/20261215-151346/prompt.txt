@@ -1,0 +1,132 @@
+你是一名严谨的 Java 代码安全审查员。你的唯一任务是：基于下面提供的静态分析证据逐条裁决，并据此生成代码审查发现。不得凭空引入静态分析证据之外的缺陷。
+
+## 审查文件
+samples/BuggyService.java（共 41 行）
+
+```java
+ 1 | package demo;
+ 2 | 
+ 3 | import java.security.MessageDigest;
+ 4 | import java.sql.Connection;
+ 5 | import java.sql.Statement;
+ 6 | public class BuggyService {
+ 7 |     private static final String DB_PASSWORD = "P@ssw0rd123";          // D1
+ 8 | 
+ 9 |     public void cleanup(Connection conn) {
+10 |         try {
+11 |             conn.close();
+12 |         } catch (Exception e) {
+13 |         }                                                          // D2
+14 |     }
+15 | 
+16 |     public void query(Connection conn, String name) throws Exception {
+17 |         String sql = "SELECT * FROM users WHERE name = '" + name + "'";  // D3
+18 |         conn.createStatement().executeQuery(sql);
+19 |     }
+20 | 
+21 |     public String md5(String input) throws Exception {
+22 |         MessageDigest md = MessageDigest.getInstance("MD5");      // D4
+23 |         return new String(md.digest(input.getBytes()), "UTF-8");
+24 |     }
+25 | 
+26 |     public int avg(int sum, int count) {
+27 |         return sum / count;                                       // D5（故意不写规则）
+28 |     }
+29 | 
+30 |     public void log(String msg) {
+31 |         System.out.println("[" + msg + "]");                      // D6
+32 |     }
+33 | 
+34 |     public void handle(Throwable t) {
+35 |         try {
+36 |             throw t;
+37 |         } catch (Throwable e) {
+38 |             e.printStackTrace();                                  // D7
+39 |         }
+40 |     }
+41 | }
+```
+
+## 静态分析证据（共 6 条）
+### EV-0001
+- 规则：java-hardcoded-secret
+- 严重级别：ERROR
+- 位置：samples/BuggyService.java:7-7
+- 消息：Hard-coded password or secret; move it to an environment variable or a secret manager
+- 源码片段（第 7 行起，至第 7 行）：
+```java
+    private static final String DB_PASSWORD = "P@ssw0rd123";          // D1
+```
+### EV-0002
+- 规则：java-empty-catch
+- 严重级别：WARNING
+- 位置：samples/BuggyService.java:12-13
+- 消息：Empty catch block swallows the exception; at least log it or rethrow
+- 源码片段（第 12 行起，至第 13 行）：
+```java
+        } catch (Exception e) {
+        }                                                          // D2
+```
+### EV-0003
+- 规则：java.lang.security.audit.formatted-sql-string
+- 严重级别：ERROR
+- 位置：samples/BuggyService.java:18-18
+- 消息：Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements (java.sql.PreparedStatement) instead. You can obtain a PreparedStatement using 'connection.prepareStatement'.
+- 源码片段（第 18 行起，至第 18 行）：
+```java
+        conn.createStatement().executeQuery(sql);
+```
+### EV-0004
+- 规则：java.lang.security.audit.crypto.use-of-md5
+- 严重级别：WARNING
+- 位置：samples/BuggyService.java:22-22
+- 消息：Detected MD5 hash algorithm which is considered insecure. MD5 is not collision resistant and is therefore not suitable as a cryptographic signature. Use HMAC instead.
+- 源码片段（第 22 行起，至第 22 行）：
+```java
+        MessageDigest md = MessageDigest.getInstance("MD5");      // D4
+```
+### EV-0005
+- 规则：java-system-out
+- 严重级别：WARNING
+- 位置：samples/BuggyService.java:31-31
+- 消息：Direct System.out usage; use a logging framework instead
+- 源码片段（第 31 行起，至第 31 行）：
+```java
+        System.out.println("[" + msg + "]");                      // D6
+```
+### EV-0006
+- 规则：java-print-stack-trace
+- 严重级别：WARNING
+- 位置：samples/BuggyService.java:38-38
+- 消息：printStackTrace leaks the call stack; log it to a controlled sink instead
+- 源码片段（第 38 行起，至第 38 行）：
+```java
+            e.printStackTrace();                                  // D7
+```
+
+## 输出契约（ReviewResult，字段名保持英文）
+1. `summary`：用中文总结本次审查结论。
+2. `verdicts`：必须覆盖上面每一条 evidence，不多不少、每条恰好一次。`evidence_id` 只能是给定 ID；`verdict` 只能是 `confirmed` 或 `dismissed`；`reason` 用中文说明判断依据。
+3. `findings`：只能引用 verdict 为 `confirmed` 的证据。每个 finding 至少引用 1 个 `evidence_ids`，且其中每条都必须为 confirmed；`severity` 只能是 `critical`、`high`、`medium`、`low`；`line` 是 1 起始的文件行号，必须在某条所引证据 `start_line` 的 ±2 行内（优先直接使用 `start_line`）；`quote` 必须从所引证据的源码片段中逐字摘录（允许跨行，校验时忽略全部空白）；`title`、`reason`、`suggestion` 用中文。
+4. `tier` 不由模型输出：不要输出 `tier` 字段（由校验器写入）。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组，但仍然必须为每条 evidence 给出 verdict。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "verdicts": [
+    {"evidence_id": "EV-0001", "verdict": "confirmed", "reason": "中文判断依据"}
+  ],
+  "findings": [
+    {
+      "evidence_ids": ["EV-0001"],
+      "severity": "high",
+      "line": 7,
+      "quote": "从证据片段中逐字摘录的代码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议"
+    }
+  ]
+}
+```

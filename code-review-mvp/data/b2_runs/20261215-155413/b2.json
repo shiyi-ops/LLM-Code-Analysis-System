@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155413",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00649.java",
+  "summary": "该 Servlet 从请求中读取参数 BenchmarkTest00649，经 ESAPI 的 encodeForHTML 编码后写入响应体，输出路径本身已做 HTML 实体编码，未发现可直接确认的 XSS 注入点。但第 50 行显式将 X-XSS-Protection 响应头设置为 0，主动关闭了浏览器的反射型 XSS 过滤器，削弱了纵深防御；此外响应未设置 Content-Type 之外的字符集/安全相关头（如 Content-Security-Policy），属于加固缺失。整体风险为低。",
+  "findings": [
+    {
+      "severity": "low",
+      "line": 50,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤器",
+      "reason": "代码将 X-XSS-Protection 响应头设置为 0，主动禁用了浏览器内置的反射型 XSS 过滤机制。虽然第 48 行已对参数执行 ESAPI encodeForHTML 编码，当前输出路径不构成直接注入，但该响应头属于纵深防御措施，关闭后一旦编码环节被绕过或后续修改引入未编码输出，浏览器侧将失去最后一道拦截。",
+      "suggestion": "移除该 setHeader 调用，或改为 response.setHeader(\"X-XSS-Protection\", \"1; mode=block\")；同时建议补充 Content-Security-Policy 等安全响应头以增强纵深防御。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 51,
+      "quote": "response.getWriter().write(bar.toCharArray());",
+      "title": "响应输出缺少显式字符集与安全头约束",
+      "reason": "第 41 行仅设置了 text/html;charset=UTF-8，但输出前未设置 Content-Security-Policy、X-Content-Type-Options 等安全响应头，且直接以字符数组写入响应体。当前 bar 已经过 encodeForHTML 处理，风险有限，但缺少输出侧的安全头约束会降低对编码遗漏的容错能力。",
+      "suggestion": "在写入响应前设置 Content-Security-Policy（如 default-src 'self'）与 X-Content-Type-Options: nosniff，并保持对用户输入统一使用 ESAPI 编码器输出。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2346,
+  "generated_at": "2026-12-15T07:54:16.795687+00:00"
+}

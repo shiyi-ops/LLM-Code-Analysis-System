@@ -1,0 +1,38 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.security.httpservlet-path-traversal",
+    "severity": "ERROR",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00064.java",
+    "start_line": 79,
+    "end_line": 79,
+    "snippet": "            fos = new java.io.FileOutputStream(fileName);",
+    "message": "Detected a potential path traversal. A malicious actor could control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are sanitized. You may also consider using a utility method such as org.apache.commons.io.FilenameUtils.getName(...) to only retrieve the file name from the path.",
+    "fingerprint": "a38bca938a34014f",
+    "cwe": "CWE-22"
+  },
+  {
+    "id": "EV-0002",
+    "rule_id": "java-system-out",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00064.java",
+    "start_line": 86,
+    "end_line": 86,
+    "snippet": "            System.out.println(\"Couldn't open FileOutputStream on file: '\" + fileName + \"'\");",
+    "message": "Direct System.out usage; use a logging framework instead",
+    "fingerprint": "d3a5ea8485fed925",
+    "cwe": "CWE-532"
+  },
+  {
+    "id": "EV-0003",
+    "rule_id": "java.lang.security.httpservlet-path-traversal",
+    "severity": "ERROR",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00064.java",
+    "start_line": 92,
+    "end_line": 92,
+    "snippet": "                    fos = null;",
+    "message": "Detected a potential path traversal. A malicious actor could control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are sanitized. You may also consider using a utility method such as org.apache.commons.io.FilenameUtils.getName(...) to only retrieve the file name from the path.",
+    "fingerprint": "d06cce668c929338",
+    "cwe": "CWE-22"
+  }
+]

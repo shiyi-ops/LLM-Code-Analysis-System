@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155820",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01767.java",
+  "summary": "该 Servlet 从请求中读取参数（经 SeparateClassRequest 包装），在内层类 Test 中通过 if/else 赋值给 bar，随后在第 51 行将 bar 作为格式字符串直接传给 response.getWriter().format(...)，未做任何 HTML 编码或转义，构成反射型 XSS。虽然第 63 行的条件 (7*42)-num > 200 恒为真（294-86=208>200），使 bar 实际被赋值为常量 \"This_should_always_happen\"，因此当前数据流上用户输入不会真正到达输出点，但代码结构上仍保留了将请求参数直接写入响应的路径（else 分支），且第 49 行显式关闭了浏览器 XSS 过滤器，一旦条件被修改即立刻变为可利用漏洞。此外，将外部可控字符串作为 format 的格式串使用，还存在格式串被解析的风险。建议按不可信数据处理并做输出编码。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 51,
+      "quote": "response.getWriter().format(java.util.Locale.US, bar, obj);",
+      "title": "未编码的用户输入直接写入 HTTP 响应（反射型 XSS）",
+      "reason": "bar 来源于第 45 行 scr.getTheValue(\"BenchmarkTest01767\") 读取的请求参数，经第 47 行 Test.doSomething 返回后，在第 51 行被直接作为 format 的格式字符串写入响应体，全程没有任何 HTML 实体编码或转义。虽然第 63 行的条件 (7 * 42) - num > 200 恒为真，使 bar 当前被赋值为常量 \"This_should_always_happen\"，但第 64 行的 else 分支保留了 param 直达输出的路径，属于典型的反射型 XSS 模式；同时第 49 行显式设置 X-XSS-Protection: 0，关闭了浏览器的 XSS 过滤保护，进一步放大了风险。",
+      "suggestion": "对写入响应的所有不可信数据做上下文相关的输出编码（如使用 OWASP Java Encoder 的 Encode.forHtml），不要将用户可控字符串作为 format 的格式串使用（应改为 format(Locale.US, \"%s\", bar) 之类的固定格式串），并移除 response.setHeader(\"X-XSS-Protection\", \"0\") 这类削弱防护的响应头。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 49,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤器",
+      "reason": "代码主动将 X-XSS-Protection 响应头设置为 0，等于告知浏览器禁用其内置的反射型 XSS 过滤机制，削弱了客户端侧的纵深防御，使第 51 行未编码输出的风险更容易被利用。",
+      "suggestion": "删除该响应头设置，或改为 X-XSS-Protection: 1; mode=block，并配合 Content-Security-Policy 等响应头进行防护。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 64,
+      "quote": "else bar = param;",
+      "title": "请求参数被直接赋给输出变量，缺少净化",
+      "reason": "else 分支将请求参数 param 原样赋给 bar，而 bar 随后被用于响应输出。当前因第 63 行条件恒真而未触发，但该分支一旦被修改或条件被重构，用户输入将不经任何校验/编码直达响应，属于潜在的可控数据流。",
+      "suggestion": "在赋值前对 param 做白名单校验或输出编码，或直接移除该分支，避免不可信数据流入响应输出点。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4265,
+  "generated_at": "2026-12-15T07:58:26.092000+00:00"
+}

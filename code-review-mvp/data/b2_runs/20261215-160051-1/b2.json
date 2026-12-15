@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-160051-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02400.java",
+  "summary": "该 Servlet 将请求参数 BenchmarkTest02400 经 SeparateClassRequest 读取后，仅通过 doSomething 中的 param.split(\" \")[0] 做了一次空白切分（并非任何安全过滤），随后直接作为 printf 的格式化参数写入 HTTP 响应体，且响应头被显式设置为 X-XSS-Protection: 0，关闭了浏览器的 XSS 防护。用户可控数据未经 HTML 编码即回显到 text/html 响应中，构成反射型跨站脚本（XSS）漏洞。此外，doSomething 中对 param 使用 split(\" \")[0] 时未校验数组长度，虽然当前调用点已保证 param 非 null，但该方法本身对空字符串输入会返回空串、对 null 输入会返回空串，逻辑上依赖调用方前置判断，健壮性不足（属次要问题）。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 52,
+      "quote": "response.getWriter().printf(java.util.Locale.US, \"Formatted like: %1$s and %2$s.\", obj);",
+      "title": "未编码的用户输入直接写入 HTML 响应导致反射型 XSS",
+      "reason": "第 45 行从请求中读取参数 BenchmarkTest02400，第 48 行经 doSomething 处理后得到 bar，第 51-52 行将 bar 作为 printf 的 %2$s 参数直接输出到响应体。doSomething 中仅执行 param.split(\" \")[0]，这只是按空格截断，不构成任何 HTML/JS 转义或白名单校验，攻击者仍可提交不含空格的载荷（如 <script>alert(1)</script> 或 <img src=x onerror=alert(1)>）原样回显。响应类型为 text/html（第 41 行），浏览器会将其作为 HTML 解析执行，从而形成反射型 XSS。",
+      "suggestion": "在输出前对用户数据进行上下文相关的输出编码，例如使用 OWASP Java Encoder 的 Encode.forHtml(bar) 后再拼入响应；或改用模板引擎的自动转义机制。不要依赖 split 之类的字符串处理作为安全过滤。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 50,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 防护",
+      "reason": "代码主动将 X-XSS-Protection 响应头设置为 0，明确禁用了浏览器内置的反射型 XSS 过滤器，削弱了客户端侧的纵深防御，使第 52 行的未编码输出更容易被利用。",
+      "suggestion": "移除该响应头设置；如需显式声明，应设置为 \"1; mode=block\"，并配合 Content-Security-Policy 等响应头，同时从根本上修复输出编码问题。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 59,
+      "quote": "if (param != null) bar = param.split(\" \")[0];",
+      "title": "split 结果未做长度校验，依赖调用方前置判空",
+      "reason": "doSomething 仅判断 param != null 就访问 split(\" \")[0]。虽然当前唯一调用点（第 46 行）已把 null 替换为空串，但空串经 split 后返回长度为 1 的数组，逻辑上虽不越界，却使该方法的安全性完全依赖调用方的前置处理；若后续被其他调用点复用并传入 null 或异常输入，将产生空指针或越界风险。",
+      "suggestion": "在方法内部做完整防御：先判断 param 是否为 null 或空白，再取 split 结果并校验数组长度（例如 String[] parts = param.split(\" \"); bar = parts.length > 0 ? parts[0] : \"\";），避免依赖调用方约定。",
+      "cwe": "CWE-129"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4720,
+  "generated_at": "2026-12-15T08:00:56.689604+00:00"
+}

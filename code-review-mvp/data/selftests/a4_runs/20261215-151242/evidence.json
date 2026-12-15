@@ -1,0 +1,38 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.correctness.hardcoded-conditional",
+    "severity": "ERROR",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00118.java",
+    "start_line": 70,
+    "end_line": 71,
+    "snippet": "        if ((7 * 42) - num > 200) bar = \"This_should_always_happen\";\n        else bar = param;",
+    "message": "This if statement will always have the same behavior and is therefore unnecessary.",
+    "fingerprint": "233912126b20db1e",
+    "cwe": null
+  },
+  {
+    "id": "EV-0002",
+    "rule_id": "java.lang.security.audit.tainted-xpath-from-http-request",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00118.java",
+    "start_line": 88,
+    "end_line": 88,
+    "snippet": "            String result = xp.evaluate(expression, xmlDocument);",
+    "message": "Detected input from a HTTPServletRequest going into a XPath evaluate or compile command. This could lead to xpath injection if variables passed into the evaluate or compile commands are not properly sanitized. Xpath injection could lead to unauthorized access to sensitive information in XML documents. Instead, thoroughly sanitize user input or use parameterized xpath queries if you can.",
+    "fingerprint": "ee61878ac101c015",
+    "cwe": "CWE-643"
+  },
+  {
+    "id": "EV-0003",
+    "rule_id": "java.lang.security.audit.xss.no-direct-response-writer",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00118.java",
+    "start_line": 90,
+    "end_line": 90,
+    "snippet": "            response.getWriter().println(\"Your query results are: \" + result + \"<br/>\");",
+    "message": "Detected a request with potential user-input going into a OutputStream or Writer object. This bypasses any view or template environments, including HTML escaping, which may expose this application to cross-site scripting (XSS) vulnerabilities. Consider using a view technology such as JavaServer Faces (JSFs) which automatically escapes HTML views.",
+    "fingerprint": "abbf6a93dcb2c1fc",
+    "cwe": "CWE-79"
+  }
+]

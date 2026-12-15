@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155739",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01588.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest01588 读取用户输入，经内部类 Test.doSomething 处理后（第 64 行条件恒为真，实际返回常量 \"This_should_always_happen\"，因此当前数据流被切断），最终在第 52 行被作为 printf 的格式字符串使用。虽然当前分支使污点数据未真正到达 sink，但代码结构上仍存在将不可信输入当作格式字符串的缺陷模式：一旦条件或赋值逻辑变化，攻击者即可通过 %n、%s 等格式说明符造成格式化字符串注入/信息泄露。此外第 50 行显式关闭了浏览器 XSS 防护，属于削弱安全控制的危险配置。建议按格式化字符串注入（CWE-134）与不安全配置（CWE-16）修复。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 52,
+      "quote": "response.getWriter().printf(java.util.Locale.US, bar, obj);",
+      "title": "用户可控数据被用作 printf 格式字符串（格式化字符串注入）",
+      "reason": "第 43-46 行从 request.getParameterValues(\"BenchmarkTest01588\") 读取外部输入并赋给 param，第 48 行经 Test.doSomething 返回为 bar，第 52 行直接把 bar 作为 printf 的格式串参数。虽然第 64 行的条件 (7 * 42) - num > 200 恒为真，使 bar 当前被赋值为常量 \"This_should_always_happen\"，从而暂时阻断了污点传播，但 sink 处的写法本身是错误的：格式串必须由程序固定提供，一旦该条件或赋值逻辑被修改（例如改为 else 分支生效），攻击者即可注入 %s、%n、%1$tm 等格式说明符，导致格式化字符串注入、异常抛出或信息泄露。",
+      "suggestion": "将格式串固定为常量，把用户数据作为参数传入，例如 response.getWriter().printf(java.util.Locale.US, \"%s\", bar)；同时避免使用用户输入拼接任何格式模板。",
+      "cwe": "CWE-134"
+    },
+    {
+      "severity": "medium",
+      "line": 50,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 防护头",
+      "reason": "代码主动将 X-XSS-Protection 响应头设置为 0，等于禁用浏览器的反射型 XSS 过滤机制，削弱了客户端侧的安全防护，属于不安全的安全配置；在存在输出未编码内容（第 52 行向响应写入数据）的场景下会放大 XSS 风险。",
+      "suggestion": "删除该 setHeader 调用，或改为 response.setHeader(\"X-XSS-Protection\", \"1; mode=block\")；更根本的做法是对所有输出到 HTML 上下文的数据进行上下文相关的编码（如 OWASP Java Encoder），并配合 Content-Security-Policy 头。",
+      "cwe": "CWE-16"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3094,
+  "generated_at": "2026-12-15T07:57:43.948794+00:00"
+}

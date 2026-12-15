@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-160056-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02406.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest02406 取值后，经 doSomething 方法处理并直接通过 response.getWriter().println(bar) 输出到 HTML 响应体，未做任何 HTML 编码或转义，构成反射型 XSS。虽然 doSomething 中的条件 (7 * 42) - num > 200 恒为真（294-86=208>200），使 bar 被赋值为常量 \"This_should_always_happen\"，因此当前代码路径下实际输出的是常量而非用户输入，但该\"净化\"依赖的是与安全无关的算术常量判断，属于脆弱的伪净化逻辑，一旦 num 或表达式被修改即会直接暴露 XSS。此外第 50 行显式将 X-XSS-Protection 置为 0，主动关闭了浏览器的 XSS 过滤器，进一步放大了风险。建议按不可信数据处理所有请求参数，统一进行 HTML 实体编码输出，并移除禁用 XSS 防护的响应头。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 51,
+      "quote": "response.getWriter().println(bar);",
+      "title": "请求参数未经 HTML 编码直接写入响应体（反射型 XSS）",
+      "reason": "param 来自 scr.getTheParameter(\"BenchmarkTest02406\")，即 HTTP 请求参数，属于不可信输入；doSomething 中 else 分支会将其原样返回给 bar，随后第 51 行直接 println 到 text/html 响应体中，未做任何 HTML 实体编码或转义，攻击者可通过参数注入 <script> 等标签实现反射型跨站脚本执行。",
+      "suggestion": "对所有输出到 HTML 上下文的数据使用 HTML 实体编码（如 OWASP Java Encoder 的 Encode.forHtml(bar)），或使用模板引擎的自动转义；不要依赖输入过滤或黑名单。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "medium",
+      "line": 61,
+      "quote": "if ((7 * 42) - num > 200) bar = \"This_should_always_happen\";\n        else bar = param;",
+      "title": "依赖常量算术判断的伪净化逻辑，安全行为脆弱",
+      "reason": "条件 (7 * 42) - num > 200 在 num = 86 时恒为真（294 - 86 = 208 > 200），因此 bar 总是被赋值为常量，用户输入 param 实际未被输出。但该\"净化\"与安全无关，仅由硬编码常量决定，一旦 num 或表达式被修改，else 分支就会把未编码的请求参数直接送入第 51 行的 println，立即形成 XSS。这种写法掩盖了真实的数据流风险，容易在后续维护中被误判为安全。",
+      "suggestion": "删除此类与安全无关的条件分支，改为在输出点统一进行 HTML 编码；若确实需要固定输出，应直接使用常量并移除对请求参数的引用，使数据流清晰可审计。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 50,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 防护",
+      "reason": "该响应头将 X-XSS-Protection 置为 0，主动禁用了浏览器内置的反射型 XSS 过滤器，削弱了客户端侧的纵深防御，使第 51 行未编码输出的风险进一步放大。",
+      "suggestion": "移除该响应头设置；如需强化防护，可改为设置 X-XSS-Protection: 1; mode=block 并配合 Content-Security-Policy 响应头。",
+      "cwe": "CWE-79"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4032,
+  "generated_at": "2026-12-15T08:01:01.404583+00:00"
+}

@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-160106",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02440.java",
+  "summary": "本次审查的 BenchmarkTest02440 是一个 OWASP Benchmark 的弱随机数测试用例。整体来看，代码在随机数生成上使用了 java.security.SecureRandom（SHA1PRNG）的 nextGaussian()，属于密码学安全随机源，未发现可确认的弱随机性问题；doSomething 中通过 HashMap 中转后最终返回的是常量 \"safe!\"，用户输入 param 未流入任何敏感操作，因此不存在可确认的注入类漏洞。可确认的问题集中在会话/认证相关的 Cookie 处理逻辑上：rememberMe 令牌直接由随机数派生并明文回显到响应体，且会话属性与 Cookie 值的比较使用了非恒定时间比较，存在令牌泄露与比较侧信道风险。此外，异常处理中向标准输出打印信息并直接抛出 ServletException，属于信息暴露与错误处理不当的低风险问题。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 89,
+      "quote": "                response.getWriter()\n                        .println(\n                                user\n                                        + \" has been remembered with cookie: \"\n                                        + rememberMe.getName()\n                                        + \" whose value is: \"\n                                        + rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "rememberMe 认证令牌被明文回显到 HTTP 响应体",
+      "reason": "第 81-88 行将 rememberMeKey 作为 Cookie 值下发，第 89-96 行又把 rememberMe.getValue() 直接拼接到响应页面输出。该值是可长期有效的“记住我”认证凭据，明文写入响应体会使其暴露在浏览器缓存、代理日志、页面截图或 XSS 窃取路径中，攻击者获得该值即可伪造已认证会话。",
+      "suggestion": "不要在响应体中回显 Cookie 值，仅提示“已记住登录”即可；同时为该 Cookie 设置合理的 maxAge 与 SameSite 属性，并考虑对令牌做服务端存储与一次性校验，避免长期有效的明文凭据。",
+      "cwe": "CWE-200"
+    },
+    {
+      "severity": "low",
+      "line": 70,
+      "quote": "                        if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "认证令牌比较使用非恒定时间 equals",
+      "reason": "第 70-71 行用 String.equals 将客户端提交的 Cookie 值与服务端会话中保存的令牌逐字符比较，比较过程会因首个不匹配位置不同而提前返回，理论上可通过响应时间差异逐字节推断令牌内容（时序侧信道）。",
+      "suggestion": "改用恒定时间比较，例如 java.security.MessageDigest.isEqual(cookie.getValue().getBytes(StandardCharsets.UTF_8), String.valueOf(sessionValue).getBytes(StandardCharsets.UTF_8))，并先做 null 判断。",
+      "cwe": "CWE-208"
+    },
+    {
+      "severity": "low",
+      "line": 99,
+      "quote": "            System.out.println(\"Problem executing SecureRandom.nextGaussian() - TestCase\");\n            throw new ServletException(e);",
+      "title": "异常处理向标准输出打印信息并直接抛出原始异常",
+      "reason": "第 98-101 行在捕获 NoSuchAlgorithmException 后向 System.out 打印调试信息，并把原始异常包装为 ServletException 抛出。生产环境中标准输出通常被容器日志收集，可能泄露内部实现细节；同时未对异常做统一处理，容易导致容器返回包含堆栈信息的错误页面。",
+      "suggestion": "使用日志框架（如 SLF4J/Log4j）记录异常，避免 System.out；对外返回通用错误响应，不暴露内部异常细节，并确保异常路径下响应已正确设置状态码。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4561,
+  "generated_at": "2026-12-15T08:01:11.254408+00:00"
+}

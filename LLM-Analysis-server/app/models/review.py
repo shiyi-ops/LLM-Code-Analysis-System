@@ -18,8 +18,11 @@ class ReviewTask(SQLModel, table=True):
 
     id: str = Field(default_factory=lambda: uuid4().hex, primary_key=True)
     filename: str = Field(index=True)
-    source_kind: str = "upload"  # upload | path
+    source_kind: str = "upload"  # upload | path | replay
     source_path: str = ""
+    batch_id: str | None = Field(default=None, index=True)
+    disabled_rule_ids: list[str] | None = Field(default=None, sa_column=Column(JSON))
+    replay: bool = Field(default=False, index=True)
 
     status: str = Field(default="pending", index=True)  # pending | running | completed | failed
     model: str | None = None
@@ -35,6 +38,16 @@ class ReviewTask(SQLModel, table=True):
     result_json: dict | None = Field(default=None, sa_column=Column(JSON))
     validation_json: dict | None = Field(default=None, sa_column=Column(JSON))
     meta_json: dict | None = Field(default=None, sa_column=Column(JSON))
+
+    # Tier B: independent, evidence-free supplementary review.  It is stored
+    # separately from Tier A and never contributes to Tier A metrics.
+    tier_b_status: str | None = Field(default="pending", index=True)
+    tier_b_model: str | None = None
+    tier_b_json: dict | None = Field(default=None, sa_column=Column(JSON))
+    tier_b_error: str | None = None
+    tier_b_duration_ms: int | None = None
+    tier_b_started_at: datetime | None = None
+    tier_b_finished_at: datetime | None = None
 
     created_at: datetime = Field(default_factory=utcnow, index=True)
     started_at: datetime | None = None

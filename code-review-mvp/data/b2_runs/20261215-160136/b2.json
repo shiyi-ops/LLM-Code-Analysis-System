@@ -1,0 +1,91 @@
+{
+  "run_id": "20261215-160136",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02519.java",
+  "summary": "本次审查对象为 OWASP Benchmark 的弱随机数测试用例 BenchmarkTest02519。核心逻辑使用 java.security.SecureRandom.getInstance(\"SHA1PRNG\").nextDouble() 生成 rememberMe 令牌，属于密码学安全随机源，未发现弱随机数（CWE-330/CWE-338）问题；Cookie 也设置了 Secure 与 HttpOnly 标志，未发现明显的注入类缺陷。但存在若干可确认的安全弱点：rememberMe 令牌仅由 nextDouble() 的十进制字符串截断得到，熵值有限且可预测性偏高；令牌通过响应体明文回显给客户端；Cookie 的 Path 直接取自 request.getRequestURI()，未做规范化校验；Cookie 值与会话属性使用非恒定时间比较，存在时序侧信道；异常处理将内部异常信息直接抛出。整体风险为中低，建议按下列条目加固。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 51,
+      "quote": "double rand = java.security.SecureRandom.getInstance(\"SHA1PRNG\").nextDouble();",
+      "title": "使用 nextDouble() 生成会话令牌导致熵不足",
+      "reason": "虽然使用了 SecureRandom，但 nextDouble() 只返回 53 位有效尾数的 double，再经 Double.toString(rand).substring(2) 截断为十进制字符串，实际可用熵远低于 128 位，且 SHA1PRNG 在部分 JDK 实现中依赖种子初始化，令牌空间偏小，作为 rememberMe 持久凭证存在被猜测/暴力枚举的风险。",
+      "suggestion": "改用 SecureRandom.nextBytes 生成至少 16 字节（128 位）随机字节，并以 Base64/Hex 编码作为令牌；同时显式使用 new SecureRandom() 或 SecureRandom.getInstanceStrong()，避免依赖 SHA1PRNG 的种子行为。",
+      "cwe": "CWE-331"
+    },
+    {
+      "severity": "medium",
+      "line": 91,
+      "quote": "response.getWriter()\n                        .println(\n                                user\n                                        + \" has been remembered with cookie: \"\n                                        + rememberMe.getName()\n                                        + \" whose value is: \"\n                                        + rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "rememberMe 令牌在响应体中明文回显",
+      "reason": "第 91-98 行将 rememberMe.getValue() 直接拼接到 HTML 响应输出，令牌会出现在响应体、浏览器缓存、代理日志与前端调试工具中，扩大了凭证泄露面；同时该输出未做 HTML 编码，若令牌来源变化还可能引入 XSS 风险。",
+      "suggestion": "移除响应体中对 Cookie 值的回显，仅提示“已记住登录”；如确需输出，应对内容做 HTML 编码并避免输出凭证本身。",
+      "cwe": "CWE-200"
+    },
+    {
+      "severity": "medium",
+      "line": 87,
+      "quote": "rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet",
+      "title": "Cookie Path 直接取自未校验的请求 URI",
+      "reason": "request.getRequestURI() 由客户端请求行决定，包含攻击者可控的路径信息（如路径参数、编码字符、多余斜杠）。将其直接作为 Cookie 的 Path 属性，可能导致 Cookie 作用域被扩大或设置异常，进而影响会话凭证的隔离性。",
+      "suggestion": "使用固定的、服务端硬编码的上下文路径（如 request.getContextPath() 加固定 servlet 路径常量）设置 Cookie Path，不要直接使用客户端提供的 URI。",
+      "cwe": "CWE-20"
+    },
+    {
+      "severity": "low",
+      "line": 71,
+      "quote": "if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "令牌比较非恒定时间，存在时序侧信道",
+      "reason": "第 71-72 行使用 String.equals 比较客户端提交的 Cookie 值与服务端会话中保存的令牌，比较过程在首个不同字符处提前返回，理论上可通过响应时间差异逐字节推断令牌内容。",
+      "suggestion": "改用 java.security.MessageDigest.isEqual 对字节数组做恒定时间比较，或使用 HMAC 校验令牌。",
+      "cwe": "CWE-208"
+    },
+    {
+      "severity": "low",
+      "line": 102,
+      "quote": "throw new ServletException(e);",
+      "title": "异常对象直接向上抛出可能泄露内部信息",
+      "reason": "捕获 NoSuchAlgorithmException 后直接以 ServletException 包装抛出，容器默认错误页可能将异常堆栈与算法实现细节返回给客户端，属于信息泄露风险。",
+      "suggestion": "记录日志后返回通用错误响应（如 500 状态码与固定提示文本），避免将底层异常细节暴露给客户端。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 5,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 4,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 5368,
+  "generated_at": "2026-12-15T08:01:42.861859+00:00"
+}

@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3321,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "2cb0a7d4-27aa-4ed4-8216-873c3d825960",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_Rc52WtRDk6lO1HEfSQlI4196",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 将 HTTP 请求参数 param 经内部类 Test.doSomething 原样返回为 bar（第 117 行的三元表达式恒取 param 分支），随后在第 54 行直接拼接进 LDAP 搜索过滤器字符串，并在第 61 行交给 InitialDirContext.search 执行，构成典型的 LDAP 注入（CWE-90）。虽然输出到响应时使用了 ESAPI 的 encodeForHTML 进行编码，但那只防护 XSS，无法阻止过滤器注入。此外第 85 行对 attr2 未做 null 判断即调用 get()，存在空指针风险；第 102 行在 finally 中抛出 ServletException 会掩盖原始异常。建议对 bar 做白名单校验或使用 ESAPI.encoder().encodeForLDAP 转义后再拼接过滤器。\", \"findings\": [{\"severity\": \"critical\", \"line\": 54, \"quote\": \"String filter = \\\"(&(objectclass=person)(uid=\\\" + bar + \\\"))\\\";\", \"title\": \"LDAP 搜索过滤器拼接用户可控输入导致 LDAP 注入\", \"reason\": \"bar 来源于第 43 行 request.getParameter(\\\"BenchmarkTest01243\\\")，经第 46 行 Test.doSomething 返回（第 117 行三元表达式条件 (7*42)-106>200 恒为 false，因此恒返回 param），未做任何过滤或转义即被拼接到 LDAP 过滤器字符串中，并在第 61 行 idc.search(base, filter, sc) 执行。攻击者可通过注入如 *)(uid=*))(|(uid=* 之类的过滤器语法改变查询语义，绕过认证或枚举目录中的任意条目。\", \"suggestion\": \"不要直接拼接过滤器。对 bar 使用 ESAPI.encoder().encodeForLDAP(bar) 或 org.springframework.ldap.support.LdapEncoder.filterEncode 进行转义，或改用参数化的过滤器构造方式（如 LdapQueryBuilder 的 where(\\\"uid\\\").is(bar)）；同时对输入做长度与字符白名单校验。\", \"cwe\": \"CWE-90\"}, {\"severity\": \"medium\", \"line\": 85, \"quote\": \"                                                    .encodeForHTML(attr2.get().toString())\", \"title\": \"attr2 未判空即调用 get() 可能抛出 NullPointerException\", \"reason\": \"第 70 行仅对 attr 做了 null 判断，第 69 行获取的 attr2（street 属性）在进入分支后未做判空就直接调用 attr2.get().toString()。若目录条目缺少 street 属性，将抛出 NullPointerException，导致请求以 500 错误结束，并可能泄露堆栈信息。\", \"suggestion\": \"在拼接前对 attr2 判空，例如 attr2 != null ? attr2.get().toString() : \\\"\\\"，或使用统一的空值安全取值方法。\", \"cwe\": \"CWE-476\"}, {\"severity\": \"low\", \"line\": 102, \"quote\": \"            } catch (Exception e) {\\n                throw new ServletException(e);\\n            }\", \"title\": \"finally 块中抛出异常会掩盖原始异常\", \"reason\": \"第 96-97 行捕获 NamingException 后抛出 ServletException，而第 98-104 行的 finally 中若 ads.closeDirContext() 失败又抛出新的 ServletException，会覆盖原始异常，导致根因丢失、难以排查，也可能使响应处于不一致状态。\", \"suggestion\": \"在 finally 中仅记录关闭失败的日志（如使用 logger 记录），不要抛出异常；或使用 try-with-resources 管理 DirContext 资源。\", \"cwe\": \"CWE-755\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321378,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 861,
+          "prompt_tokens": 2457,
+          "total_tokens": 3318,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1945
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2457,
+        "completion_tokens": 861,
+        "total_tokens": 3318
+      },
+      "elapsed_ms": 3320
+    }
+  ],
+  "generated_at": "2026-12-15T07:56:23.290271+00:00"
+}

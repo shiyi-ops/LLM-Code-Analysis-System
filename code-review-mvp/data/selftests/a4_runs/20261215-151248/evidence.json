@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java-system-out",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00143.java",
+    "start_line": 117,
+    "end_line": 117,
+    "snippet": "            System.out.println(\"Problem executing hash - TestCase\");",
+    "message": "Direct System.out usage; use a logging framework instead",
+    "fingerprint": "57675d7380dfdbb5",
+    "cwe": "CWE-532"
+  }
+]

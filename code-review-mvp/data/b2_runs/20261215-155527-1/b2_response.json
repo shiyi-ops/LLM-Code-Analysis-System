@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3441,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "dcf65e0c-3a33-4d90-9692-cbc79bcd97b4",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_5UkOd8Rzu9wE8FpDTrcJ0644",
+                  "function": {
+                    "arguments": "{\"summary\": \"本次审查针对 BenchmarkTest01014.java（XPath 注入测试用例）。doPost 从 Cookie 中读取 BenchmarkTest01014 的值并做 URL 解码，经内部类 Test.doSomething 处理后作为 XPath 表达式的一部分拼接（第 82 行），随后交给 xp.evaluate 执行，构成典型的 XPath 注入（CWE-643）。虽然第 76 行已通过 disallow-doctype-decl 关闭了 DOCTYPE 声明从而缓解 XXE，但 XPath 表达式本身未做任何转义或参数化，攻击者可通过 Cookie 注入单引号等字符改变查询语义、读取 XML 中任意节点数据。此外，第 106 行的 switch 分支逻辑使 param 在 'A'/'C'/'D' 分支下被直接赋值给 bar，说明污点数据确实可到达 XPath 表达式，属于真实可利用路径而非死代码。第 93 行在异常分支对 bar 使用了 ESAPI 的 encodeForHTML，但正常输出路径（第 85 行）输出的是查询结果而非 bar，且该编码无法阻止 XPath 注入。其余部分（Cookie 属性设置、RequestDispatcher.include）未发现可直接确认的安全问题。\", \"findings\": [{\"severity\": \"high\", \"line\": 82, \"quote\": \"String expression = \\\"/Employees/Employee[@emplid='\\\" + bar + \\\"']\\\";\", \"title\": \"XPath 表达式拼接导致 XPath 注入\", \"reason\": \"bar 来源于第 60 行从 Cookie 读取并 URLDecoder 解码的不可信输入（经第 66 行 Test.doSomething 传递，第 111/118 行在 'A'/'C'/'D' 分支下直接返回 param），随后在第 82 行被直接字符串拼接进 XPath 表达式，并在第 83 行由 xp.evaluate 执行。攻击者只需在 Cookie 值中注入单引号即可闭合 @emplid='...' 谓词，例如构造 ' or '1'='1 之类的载荷，从而改变查询语义、绕过过滤条件并读取 employees.xml 中任意节点内容，属于典型的 XPath 注入。\", \"suggestion\": \"不要用字符串拼接构造 XPath。改用 XPath 变量绑定：先编译 XPathExpression（xp.compile(\\\"/Employees/Employee[@emplid=$id]\\\")），再通过 XPathExpression.setXPathVariableResolver 或 evaluate 的 QName 参数传入 bar 作为变量值；同时对 bar 做白名单校验（如仅允许字母数字）作为纵深防御。\", \"cwe\": \"CWE-643\"}, {\"severity\": \"medium\", \"line\": 60, \"quote\": \"param = java.net.URLDecoder.decode(theCookie.getValue(), \\\"UTF-8\\\");\", \"title\": \"Cookie 值未做输入校验即进入后续敏感处理\", \"reason\": \"第 60 行将 Cookie 值 URL 解码后直接作为 param 使用，全程没有任何长度、字符集或格式校验，最终流入第 82 行的 XPath 表达式拼接。缺少输入校验使得注入载荷（如单引号、XPath 函数调用）可以原样到达危险汇聚点，放大了 XPath 注入的可利用性。\", \"suggestion\": \"在解码后对 param 实施严格的白名单校验（例如仅允许 [A-Za-z0-9_-]{1,32}），校验失败时直接返回错误响应而不继续处理；同时避免将未经校验的请求数据用于构造查询语句。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321327,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 826,
+          "prompt_tokens": 2566,
+          "total_tokens": 3392,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 2054
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2566,
+        "completion_tokens": 826,
+        "total_tokens": 3392
+      },
+      "elapsed_ms": 3441
+    }
+  ],
+  "generated_at": "2026-12-15T07:55:31.675566+00:00"
+}

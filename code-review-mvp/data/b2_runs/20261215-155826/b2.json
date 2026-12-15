@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155826",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01790.java",
+  "summary": "该 Servlet 从请求中取出参数 BenchmarkTest01790，经内部类 Test 使用 org.apache.commons.lang.StringEscapeUtils.escapeHtml 进行 HTML 转义后，直接写入 HTTP 响应体（response.getWriter().write）。由于输出前已做 HTML 实体转义，参数中的尖括号、引号等被编码，无法闭合标签或注入脚本，因此未发现可确认的跨站脚本漏洞。但代码显式将 X-XSS-Protection 响应头置为 0，关闭了浏览器的反射型 XSS 过滤器这一纵深防御措施，属于安全加固缺失；此外 StringEscapeUtils 来自已废弃的 commons-lang 2.x，建议迁移到 commons-text 的 StringEscapeUtils。整体风险较低。",
+  "findings": [
+    {
+      "severity": "low",
+      "line": 49,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式关闭浏览器 XSS 过滤器，削弱纵深防御",
+      "reason": "代码将 X-XSS-Protection 响应头设置为 0，明确指示浏览器禁用内置的反射型 XSS 过滤机制。虽然本处输出前已通过 escapeHtml 转义，但一旦后续维护中移除或绕过转义（例如改用未转义的分支、拼接其他未净化数据），该响应头会使浏览器侧的最后一道防护失效，属于主动降低安全性的配置。",
+      "suggestion": "删除该 setHeader 调用，或改为 response.setHeader(\"X-XSS-Protection\", \"1; mode=block\")；同时建议补充 Content-Security-Policy 响应头作为纵深防御。",
+      "cwe": "CWE-79"
+    },
+    {
+      "severity": "low",
+      "line": 58,
+      "quote": "String bar = org.apache.commons.lang.StringEscapeUtils.escapeHtml(param);",
+      "title": "使用已废弃的 commons-lang 转义工具类",
+      "reason": "org.apache.commons.lang.StringEscapeUtils 属于已停止维护的 commons-lang 2.x，官方已将其迁移至 org.apache.commons.text.StringEscapeUtils。旧实现仅覆盖有限的 HTML 实体，且不再接收安全修复，长期使用可能因转义覆盖不全而引入 XSS 风险。",
+      "suggestion": "改用 org.apache.commons.text.StringEscapeUtils.escapeHtml4(param)，或使用 OWASP Java Encoder 的 Encode.forHtml(param) 进行上下文相关的输出编码。",
+      "cwe": "CWE-1104"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2625,
+  "generated_at": "2026-12-15T07:58:30.174009+00:00"
+}

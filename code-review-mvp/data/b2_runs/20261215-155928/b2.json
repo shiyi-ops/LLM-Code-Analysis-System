@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155928",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02004.java",
+  "summary": "该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-04/BenchmarkTest02004）。核心问题在于第 63 行使用 java.util.Random 生成用于“记住我”Cookie 的令牌 rememberMeKey，属于可预测的伪随机数，攻击者可据此伪造 Cookie 绕过身份校验（CWE-330/CWE-338）。此外，第 100-107 行把该令牌明文回显到 HTTP 响应中，进一步扩大了泄露面。请求头名称被读取为 param 并经 doSomething 原样返回为 bar，但 bar 在后续逻辑中未被使用，未构成注入类风险；Cookie 已设置 Secure 与 HttpOnly，路径限定为当前请求 URI，属于相对良好的实践。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 63,
+      "quote": "        long l = new java.util.Random().nextLong();\n        String rememberMeKey = Long.toString(l);",
+      "title": "使用 java.util.Random 生成“记住我”令牌，随机性可预测",
+      "reason": "rememberMeKey 直接由 java.util.Random().nextLong() 生成，并作为 Cookie 值写入客户端、同时存入会话属性用于后续身份比对（第 81、93、98 行）。java.util.Random 是线性同余伪随机数生成器，其内部种子可被推断，输出序列可被预测，攻击者观察到若干输出后即可推算出后续令牌，从而伪造 rememberMe Cookie 冒充已认证用户。该值属于安全敏感的身份凭证，不应使用非密码学随机源。",
+      "suggestion": "改用密码学安全随机源生成令牌，例如 java.security.SecureRandom（或 SecureRandom 的 nextBytes 生成 128 位以上随机字节后做 Base64/Hex 编码），并避免使用可预测的数值型令牌；同时可考虑为令牌设置有效期与一次性使用策略。",
+      "cwe": "CWE-330"
+    },
+    {
+      "severity": "medium",
+      "line": 100,
+      "quote": "            response.getWriter()\n                    .println(\n                            user\n                                    + \" has been remembered with cookie: \"\n                                    + rememberMe.getName()\n                                    + \" whose value is: \"\n                                    + rememberMe.getValue()\n                                    + \"<br/>\");",
+      "title": "将“记住我”令牌明文回显到 HTTP 响应",
+      "reason": "第 100-107 行把 rememberMe.getValue()（即身份凭证 rememberMeKey）直接输出到响应体中。该令牌是用于后续自动登录的凭据，明文回显会使其暴露在浏览器历史、代理日志、响应缓存或跨站脚本读取等渠道中，削弱了第 94-95 行设置 Secure/HttpOnly 的保护效果。",
+      "suggestion": "不要在响应中输出 Cookie 的实际值，仅提示“已记住登录状态”即可；若确需调试信息，应仅在非生产环境输出，且不得包含任何凭证内容。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2956,
+  "generated_at": "2026-12-15T07:59:32.608042+00:00"
+}

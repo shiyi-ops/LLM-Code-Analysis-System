@@ -17,6 +17,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Iterable
 
 from .config import load_env
 
@@ -31,6 +32,11 @@ CHECK_ID_PREFIXES = ("vendor.semgrep-rules.", "rules.")
 
 # semgrep-core aborts at startup when it cannot open the Windows cert store.
 CERT_STORE_MARKER = "CertOpenSystemStore"
+
+# Upstream commit of the vendored ruleset (see vendor/README.md).  The vendor
+# directory intentionally has no .git, so walking up with `git -C` would
+# return the *application* repository's HEAD instead.
+VENDOR_RULES_COMMIT = "42b26ef1bb1f6335270e25cc27133deb16edd416"
 
 
 class ScanError(RuntimeError):
@@ -60,6 +66,54 @@ def normalize_rule_id(check_id: str) -> str:
     return check_id
 
 
+def parse_disabled_rule_ids(
+    value: str | Iterable[str] | None = None,
+) -> set[str]:
+    """Parse rule-ID switches from a comma string or an iterable."""
+    if value is None:
+        return set()
+    if isinstance(value, str):
+        parts = value.split(",")
+    else:
+        parts = list(value)
+    result: set[str] = set()
+    for part in parts:
+        text = str(part).strip()
+        if text:
+            result.add(normalize_rule_id(text))
+    return result
+
+
+def effective_disabled_rule_ids(
+    disabled_rule_ids: str | Iterable[str] | None = None,
+) -> set[str]:
+    """Global ``DISABLED_RULE_IDS`` plus request-level switches (union)."""
+    load_env()
+    global_ids = parse_disabled_rule_ids(os.environ.get("DISABLED_RULE_IDS"))
+    return global_ids | parse_disabled_rule_ids(disabled_rule_ids)
+
+
+def rules_commit() -> str | None:
+    """Best-effort rule-set commit: env ``RULE_COMMIT`` or vendor git HEAD."""
+    load_env()
+    configured = os.environ.get("RULE_COMMIT", "").strip()
+    if configured:
+        return configured
+    repo = project_root() / "vendor" / "semgrep-rules"
+    if not (repo / ".git").exists():
+        return VENDOR_RULES_COMMIT
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return VENDOR_RULES_COMMIT
+    commit = (proc.stdout or "").strip()
+    return commit if proc.returncode == 0 and commit else VENDOR_RULES_COMMIT
+
+
 def resolve_binary(explicit: str | None = None) -> str:
     load_env()
     candidate = explicit or os.environ.get("SEMGREP_BIN", "")
@@ -77,6 +131,9 @@ def build_command(binary: str, target: Path, rulesets: tuple[str, ...]) -> list[
         cmd += ["--config", ruleset]
     cmd += ["--json", "--quiet", "--metrics", "off",
             "--disable-version-check", str(target)]
+    jobs = os.environ.get("SEMGREP_JOBS", "").strip()
+    if jobs:
+        cmd += ["--jobs", jobs]
     return cmd
 
 
@@ -188,8 +245,29 @@ def parse(payload: dict) -> list[Finding]:
 
 
 def scan(target: str | Path, rulesets: tuple[str, ...] = DEFAULT_RULESETS,
-         binary: str | None = None) -> list[Finding]:
-    return parse(run_raw(target, rulesets=rulesets, binary=binary))
+         binary: str | None = None,
+         disabled_rule_ids: str | Iterable[str] | None = None) -> list[Finding]:
+    findings, _ = scan_with_raw(
+        target, rulesets=rulesets, binary=binary,
+        disabled_rule_ids=disabled_rule_ids)
+    return findings
+
+
+def scan_with_raw(
+    target: str | Path,
+    *,
+    rulesets: tuple[str, ...] = DEFAULT_RULESETS,
+    binary: str | None = None,
+    disabled_rule_ids: str | Iterable[str] | None = None,
+) -> tuple[list[Finding], dict]:
+    """Scan once and return (filtered findings, raw semgrep JSON payload)."""
+    payload = run_raw(target, rulesets=rulesets, binary=binary)
+    disabled = effective_disabled_rule_ids(disabled_rule_ids)
+    findings = [
+        finding for finding in parse(payload)
+        if finding.rule_id not in disabled
+    ]
+    return findings, payload
 
 
 def main(argv: list[str] | None = None) -> int:

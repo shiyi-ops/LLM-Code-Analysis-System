@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155312",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00369.java",
+  "summary": "该 Servlet 的核心缺陷是使用 java.lang.Math.random() 生成用于“记住我”Cookie 的令牌值。Math.random() 基于可预测的伪随机数生成器（48 位种子），其输出可被攻击者推算，因此该令牌不具备密码学强度，可被猜测或预测，从而绕过基于 Cookie 的身份识别逻辑。此外，令牌值被直接回显到 HTTP 响应中，进一步降低了保密性。其余逻辑（Cookie 的 Secure/HttpOnly 设置、会话属性比对）未发现可直接确认的严重问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 51,
+      "quote": "        double value = java.lang.Math.random();",
+      "title": "使用 Math.random() 生成安全敏感的“记住我”令牌（弱随机数）",
+      "reason": "第 51-52 行用 java.lang.Math.random() 生成 rememberMeKey，并将其作为 Cookie 值写入客户端（第 80-88 行）以及会话属性（第 87 行），用于后续的身份识别（第 69 行比对）。Math.random() 使用 java.util.Random 的 48 位种子线性同余伪随机算法，输出可被观察后推算，攻击者可通过预测或枚举令牌值伪造 Cookie，绕过 foundUser 校验，属于典型的弱随机数导致的安全令牌可预测问题。",
+      "suggestion": "改用密码学安全的随机数生成器，例如 java.security.SecureRandom（或 SecureRandom 生成的 Base64/十六进制字符串）来生成令牌，并保证足够的熵（如 128 位以上）；不要使用 Math.random()、java.util.Random 或基于时间戳的派生值。",
+      "cwe": "CWE-330"
+    },
+    {
+      "severity": "medium",
+      "line": 52,
+      "quote": "        String rememberMeKey = Double.toString(value).substring(2); // Trim off the 0. at the front.",
+      "title": "令牌熵不足：由 double 字符串截取得到的令牌空间有限",
+      "reason": "第 52 行通过 Double.toString(value).substring(2) 从 Math.random() 的 double 表示中截取字符串作为令牌。该值不仅继承 Math.random() 的可预测性，而且其有效随机位数受 double 尾数精度限制（约 53 位，且实际由 48 位种子决定），字符串长度与字符集也不固定，整体熵远低于安全令牌要求，容易被暴力枚举或预测。",
+      "suggestion": "使用 SecureRandom 直接生成固定长度的随机字节数组，再以 Base64 URL 安全编码或十六进制编码为令牌字符串，避免从浮点数文本表示中截取。",
+      "cwe": "CWE-331"
+    },
+    {
+      "severity": "medium",
+      "line": 95,
+      "quote": "                                    + rememberMe.getValue()",
+      "title": "将“记住我”令牌明文回显到 HTTP 响应",
+      "reason": "第 89-96 行把 rememberMe.getValue()（即 rememberMeKey）直接拼接到响应页面输出。该令牌是用于身份识别的凭据，明文回显会使其暴露在浏览器历史、代理日志、页面缓存等位置，扩大泄露面；结合弱随机数问题，进一步提高了令牌被窃取或复用的风险。",
+      "suggestion": "不要在响应中输出令牌值；如需调试信息，仅输出非敏感提示（例如“已记住该用户”），并确保令牌仅通过设置了 Secure、HttpOnly 的 Cookie 传输。",
+      "cwe": "CWE-200"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3439,
+  "generated_at": "2026-12-15T07:53:16.118651+00:00"
+}

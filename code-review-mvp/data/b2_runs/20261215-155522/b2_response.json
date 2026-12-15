@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 4379,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "358d4b8b-0863-4bc0-ad63-2f6d118e6325",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_YRlgEtl27je5yVhHUJbS7255",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的测试用例（BenchmarkTest00965），doPost 中从 Cookie 读取参数并经内部类 Test 的 HashMap 中转后，作为 MessageDigest 的输入进行哈希，结果写入固定文件 passwordFile.txt 并回显。整体上未发现可被直接利用的注入类漏洞：哈希算法名来自本地 benchmark.properties 而非用户输入，文件路径为常量拼接，回显内容经过 ESAPI encodeForHTML 编码，Cookie 也设置了 Secure/HttpOnly。主要问题在于：哈希算法名取自可被外部修改的配置文件且默认值 \\\"SHA5\\\" 并非合法算法名（会导致 NoSuchAlgorithmException 并抛出 ServletException）；对 Cookie 值使用 URLDecoder 解码后未做长度/内容校验即参与哈希与回显；以及异常处理中直接向标准输出打印信息、未关闭资源等健壮性问题。此外，将用户可控数据写入固定文件属于敏感数据落盘，缺少访问控制与完整性保护。\", \"findings\": [{\"severity\": \"low\", \"line\": 72, \"quote\": \"String algorithm = benchmarkprops.getProperty(\\\"hashAlg2\\\", \\\"SHA5\\\");\", \"title\": \"哈希算法名来自外部配置文件且默认值非法\", \"reason\": \"哈希算法名从 classpath 下的 benchmark.properties 读取，属于外部可配置输入；若该文件被篡改，可指定弱算法（如 MD5）导致哈希强度下降。同时默认值 \\\"SHA5\\\" 并不是 JCA 中的合法算法名，一旦配置缺失就会在 MessageDigest.getInstance 处抛出 NoSuchAlgorithmException，被包装为 ServletException 返回，形成可预期的错误路径。\", \"suggestion\": \"将算法名硬编码为强算法白名单（如 SHA-256/SHA-512），或对读取到的值做白名单校验后再使用；修正默认值为合法算法名，避免依赖外部配置决定安全强度。\", \"cwe\": \"CWE-327\"}, {\"severity\": \"low\", \"line\": 60, \"quote\": \"param = java.net.URLDecoder.decode(theCookie.getValue(), \\\"UTF-8\\\");\", \"title\": \"Cookie 值解码后未做长度与内容校验即参与哈希与回显\", \"reason\": \"来自请求 Cookie 的值经 URLDecoder 解码后直接作为哈希输入，并最终通过 new String(input) 回显到响应中。虽然回显处使用了 ESAPI encodeForHTML 编码，但缺少对输入长度和字符集的限制，攻击者可提交超长 Cookie 值造成不必要的哈希计算与响应膨胀（资源消耗），也可能引入非预期字符影响后续处理。\", \"suggestion\": \"对解码后的参数做长度上限与字符集白名单校验，超限或非法时直接拒绝请求；对回显内容继续使用编码输出，并考虑对哈希输入做规范化处理。\", \"cwe\": \"CWE-20\"}, {\"severity\": \"low\", \"line\": 97, \"quote\": \"fw.write(\\n                    \\\"hash_value=\\\"\\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\\n                            + \\\"\\\\n\\\");\", \"title\": \"哈希结果追加写入固定文件且缺少访问控制与资源关闭保障\", \"reason\": \"每次请求都会把哈希值以追加方式写入 Utils.TESTFILES_DIR 下的 passwordFile.txt，文件路径固定且无并发/权限控制，长期运行会导致文件无限增长；同时 FileWriter 未使用 try-with-resources，若 write 抛出异常则 fw.close() 不会执行，造成文件句柄泄漏。\", \"suggestion\": \"使用 try-with-resources 管理 FileWriter 生命周期；为写入文件设置合理的权限与大小上限（或轮转策略），避免敏感哈希值无限累积；必要时对写入操作加锁以保证并发安全。\", \"cwe\": \"CWE-404\"}, {\"severity\": \"low\", \"line\": 113, \"quote\": \"System.out.println(\\\"Problem executing hash - TestCase\\\");\", \"title\": \"异常处理向标准输出打印信息并直接抛出 ServletException\", \"reason\": \"捕获 NoSuchAlgorithmException 后仅向 System.out 打印固定文本，随后把原始异常包装为 ServletException 抛出。标准输出在生产环境中通常不可控且可能泄露内部实现细节，而直接抛出未处理的 ServletException 会让容器返回 500 错误页面，暴露内部异常栈信息。\", \"suggestion\": \"改用日志框架记录异常（避免输出到 System.out），并向客户端返回统一的通用错误响应，不暴露内部异常细节。\", \"cwe\": \"CWE-209\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321322,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 1045,
+          "prompt_tokens": 2713,
+          "total_tokens": 3758,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 2201
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2713,
+        "completion_tokens": 1045,
+        "total_tokens": 3758
+      },
+      "elapsed_ms": 4378
+    }
+  ],
+  "generated_at": "2026-12-15T07:55:27.628457+00:00"
+}

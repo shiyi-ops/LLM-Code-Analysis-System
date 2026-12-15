@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-155931",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02008.java",
+  "summary": "本次审查针对 BenchmarkTest02008.java（weakrand-04 用例）。核心随机数生成路径使用了 java.security.SecureRandom.getInstance(\"SHA1PRNG\") 并通过 nextBytes 生成 40 字节随机值，属于密码学安全的随机源，未发现弱随机数（CWE-330/CWE-338）问题；doSomething 中的参数传播链最终被静态常量 g97712 覆盖，用户可控的 header 名 param 未流入任何敏感操作，因此不存在注入类风险。可确认的问题集中在会话/认证相关逻辑：rememberMe cookie 的校验使用 cookie 值与 session 属性的 equals 比较，存在空指针与逻辑缺陷；cookie 值被直接回显到响应体，泄露认证令牌；cookie 未设置 SameSite 等属性。整体风险为中低。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 88,
+      "quote": "                        if (cookie.getValue()\n                                .equals(request.getSession().getAttribute(cookieName))) {",
+      "title": "rememberMe 令牌校验存在空指针与不安全比较",
+      "reason": "cookie.getValue() 与 request.getSession().getAttribute(cookieName) 直接调用 equals：若 session 中尚未写入该属性（例如首次访问或会话过期后重建），getAttribute 返回 null，equals(null) 虽返回 false 但语义上依赖隐式行为；同时该比较使用普通 String.equals 而非恒定时间比较，且未校验 cookie 值长度/格式，攻击者可通过构造同名 cookie 触发异常路径或进行令牌猜测。此外 foundUser 判定完全依赖客户端提交的 cookie 与服务器 session 的匹配，缺少对会话有效性的显式检查。",
+      "suggestion": "先取出 session 属性并做 null 判断，再使用 java.security.MessageDigest.isEqual 等恒定时间比较；对 cookie 值做长度与 Base64 格式校验；在比较前确认 request.getSession(false) 非空，避免隐式创建会话。",
+      "cwe": "CWE-287"
+    },
+    {
+      "severity": "medium",
+      "line": 107,
+      "quote": "                response.getWriter()\n                        .println(\n                                user\n                                        + \" has been remembered with cookie: \"\n                                        + rememberMe.getName()\n                                        + \" whose value is: \"\n                                        + rememberMe.getValue()\n                                        + \"<br/>\");",
+      "title": "认证令牌（rememberMe cookie 值）被回显到响应体",
+      "reason": "rememberMeKey 是用于“记住我”认证的凭据，代码将其通过 rememberMe.getValue() 直接拼接到 HTML 响应中输出。响应内容可能被浏览器缓存、代理记录、日志采集或通过 XSS/Referer 泄露，导致会话固定或账户接管。",
+      "suggestion": "不要在响应中输出 cookie 的实际值，仅输出提示信息（如“已记住登录状态”）；如需调试信息，应通过服务端日志以脱敏方式记录。",
+      "cwe": "CWE-200"
+    },
+    {
+      "severity": "low",
+      "line": 99,
+      "quote": "                javax.servlet.http.Cookie rememberMe =\n                        new javax.servlet.http.Cookie(cookieName, rememberMeKey);\n                rememberMe.setSecure(true);\n                rememberMe.setHttpOnly(true);",
+      "title": "rememberMe cookie 缺少 SameSite 属性",
+      "reason": "该 cookie 已设置 Secure 与 HttpOnly，但未设置 SameSite 属性。在跨站请求场景下，浏览器仍可能携带该认证 cookie，增加 CSRF 与会话被跨站利用的风险。",
+      "suggestion": "为 cookie 增加 SameSite=Strict 或 SameSite=Lax 属性（可通过 response.addHeader(\"Set-Cookie\", ...) 或容器支持的 API 设置），并考虑设置合理的 Max-Age。",
+      "cwe": "CWE-1275"
+    },
+    {
+      "severity": "low",
+      "line": 103,
+      "quote": "                rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet",
+      "title": "cookie 路径直接取自请求 URI",
+      "reason": "setPath 使用 request.getRequestURI() 的原始值，该值来源于客户端请求行，未做规范化或白名单校验。若请求 URI 中包含异常路径（如多余斜杠、编码字符），可能导致 cookie 作用域被意外扩大或设置失败，属于不可信输入影响安全属性配置。",
+      "suggestion": "使用固定的、服务端定义的上下文路径（如 request.getContextPath() + \"/weakrand-04\"）作为 cookie 路径，避免直接使用客户端可控的请求 URI。",
+      "cwe": "CWE-807"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4392,
+  "generated_at": "2026-12-15T07:59:37.463279+00:00"
+}

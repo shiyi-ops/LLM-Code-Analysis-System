@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 3111,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "520a419c-c9e4-4d63-b3e3-33b43567364c",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_uLi1iMEEPSWki0PifVWU5196",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 的 doPost 从 Cookie 中读取 BenchmarkTest00947 的值并做 URL 解码，经内部类 Test 与 ThingFactory 传递后直接拼接进 LDAP 搜索过滤器（第 75 行），构成典型的 LDAP 注入（CWE-90）。虽然同一过滤器中的 street 条件使用了参数化占位符 {0}，但 uid 条件仍是字符串拼接，攻击者可通过 Cookie 注入 LDAP 过滤器语法（如 *)(uid=*))(|(uid=* 等）绕过认证或枚举目录数据。此外，第 42 行使用请求 URL 的主机名设置 Cookie 域，属于不可信输入影响 Cookie 作用域，存在 Cookie 域设置不当的风险。输出侧已使用 ESAPI encodeForHTML 编码，未发现 XSS 问题。\", \"findings\": [{\"severity\": \"high\", \"line\": 75, \"quote\": \"String filter = \\\"(&(objectclass=person))(|(uid=\\\" + bar + \\\")(street={0}))\\\";\", \"title\": \"LDAP 搜索过滤器拼接用户可控输入导致 LDAP 注入\", \"reason\": \"bar 来源于第 54-64 行从请求 Cookie 中读取并 URLDecoder 解码的值，经第 66 行 Test().doSomething(request, param) 与第 131 行 thing.doSomething(param) 传递后，在第 75 行被直接字符串拼接进 LDAP 过滤器。攻击者只需控制 Cookie BenchmarkTest00947 的值即可注入任意 LDAP 过滤器语法（例如构造 *)(uid=*))(|(uid=* 之类的片段），从而改变查询语义、绕过过滤条件或枚举目录中的用户记录。注意同一过滤器中 street 条件已使用 {0} 参数化占位符，说明此处本可采用参数化方式，但 uid 条件仍为拼接，防护不一致。\", \"suggestion\": \"不要拼接过滤器字符串，改为使用 JNDI 的参数化搜索：将 uid 条件也写成占位符，例如 filter = \\\"(&(objectclass=person))(|(uid={0})(street={1}))\\\"，并把 bar 与固定字符串一起放入 Object[] 参数数组传给 ctx.search(base, filter, filters, sc)。若必须拼接，则应对 bar 做严格的 LDAP 过滤器转义（对 \\\\ * ( ) \\\\0 等字符按 RFC 4515 转义），并优先使用白名单校验。\", \"cwe\": \"CWE-90\"}, {\"severity\": \"low\", \"line\": 42, \"quote\": \"userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());\", \"title\": \"使用请求 URL 的主机名设置 Cookie 域\", \"reason\": \"Cookie 的 Domain 属性取自 request.getRequestURL() 解析出的主机名，该值受 Host 头影响，属于不可信输入。若前置代理或容器未严格校验 Host 头，攻击者可通过伪造 Host 影响 Cookie 的作用域，使 Cookie 被发送到非预期的域，或造成 Cookie 作用域过宽。\", \"suggestion\": \"不要从请求中推导 Cookie 域；应使用部署配置中固定的域名（或直接不设置 Domain，使其默认为当前主机），并对配置值做白名单校验。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321318,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 769,
+          "prompt_tokens": 2687,
+          "total_tokens": 3456,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 2175
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2687,
+        "completion_tokens": 769,
+        "total_tokens": 3456
+      },
+      "elapsed_ms": 3110
+    }
+  ],
+  "generated_at": "2026-12-15T07:55:23.351569+00:00"
+}

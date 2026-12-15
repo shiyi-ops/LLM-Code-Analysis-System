@@ -1,0 +1,74 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java-hardcoded-secret",
+    "severity": "ERROR",
+    "file": "samples/BuggyService.java",
+    "start_line": 7,
+    "end_line": 7,
+    "snippet": "    private static final String DB_PASSWORD = \"P@ssw0rd123\";          // D1",
+    "message": "Hard-coded password or secret; move it to an environment variable or a secret manager",
+    "fingerprint": "46810ce10e00ca8a",
+    "cwe": "CWE-798"
+  },
+  {
+    "id": "EV-0002",
+    "rule_id": "java-empty-catch",
+    "severity": "WARNING",
+    "file": "samples/BuggyService.java",
+    "start_line": 12,
+    "end_line": 13,
+    "snippet": "        } catch (Exception e) {\n        }                                                          // D2",
+    "message": "Empty catch block swallows the exception; at least log it or rethrow",
+    "fingerprint": "41f344f0c4df6b91",
+    "cwe": "CWE-390"
+  },
+  {
+    "id": "EV-0003",
+    "rule_id": "java.lang.security.audit.formatted-sql-string",
+    "severity": "ERROR",
+    "file": "samples/BuggyService.java",
+    "start_line": 18,
+    "end_line": 18,
+    "snippet": "        conn.createStatement().executeQuery(sql);",
+    "message": "Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements (java.sql.PreparedStatement) instead. You can obtain a PreparedStatement using 'connection.prepareStatement'.",
+    "fingerprint": "db370c086064c6e6",
+    "cwe": "CWE-89"
+  },
+  {
+    "id": "EV-0004",
+    "rule_id": "java.lang.security.audit.crypto.use-of-md5",
+    "severity": "WARNING",
+    "file": "samples/BuggyService.java",
+    "start_line": 22,
+    "end_line": 22,
+    "snippet": "        MessageDigest md = MessageDigest.getInstance(\"MD5\");      // D4",
+    "message": "Detected MD5 hash algorithm which is considered insecure. MD5 is not collision resistant and is therefore not suitable as a cryptographic signature. Use HMAC instead.",
+    "fingerprint": "4f78d473b1d51ff1",
+    "cwe": "CWE-328"
+  },
+  {
+    "id": "EV-0005",
+    "rule_id": "java-system-out",
+    "severity": "WARNING",
+    "file": "samples/BuggyService.java",
+    "start_line": 31,
+    "end_line": 31,
+    "snippet": "        System.out.println(\"[\" + msg + \"]\");                      // D6",
+    "message": "Direct System.out usage; use a logging framework instead",
+    "fingerprint": "2871fc61ac50c10f",
+    "cwe": "CWE-532"
+  },
+  {
+    "id": "EV-0006",
+    "rule_id": "java-print-stack-trace",
+    "severity": "WARNING",
+    "file": "samples/BuggyService.java",
+    "start_line": 38,
+    "end_line": 38,
+    "snippet": "            e.printStackTrace();                                  // D7",
+    "message": "printStackTrace leaks the call stack; log it to a controlled sink instead",
+    "fingerprint": "ad4f81732c4a1a26",
+    "cwe": "CWE-209"
+  }
+]

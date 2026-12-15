@@ -1,0 +1,140 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00021.java（共 102 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Dave Wichers
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/ldapi-00/BenchmarkTest00021")
+ 28 | public class BenchmarkTest00021 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         doPost(request, response);
+ 36 |     }
+ 37 | 
+ 38 |     @Override
+ 39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 40 |             throws ServletException, IOException {
+ 41 |         // some code
+ 42 |         response.setContentType("text/html;charset=UTF-8");
+ 43 | 
+ 44 |         String param = request.getParameter("BenchmarkTest00021");
+ 45 |         if (param == null) param = "";
+ 46 | 
+ 47 |         org.owasp.benchmark.helpers.LDAPManager ads = new org.owasp.benchmark.helpers.LDAPManager();
+ 48 |         try {
+ 49 |             response.setContentType("text/html;charset=UTF-8");
+ 50 |             javax.naming.directory.DirContext ctx = ads.getDirContext();
+ 51 |             String base = "ou=users,ou=system";
+ 52 |             javax.naming.directory.SearchControls sc = new javax.naming.directory.SearchControls();
+ 53 |             sc.setSearchScope(javax.naming.directory.SearchControls.SUBTREE_SCOPE);
+ 54 |             String filter = "(&(objectclass=person))(|(uid=" + param + ")(street={0}))";
+ 55 |             Object[] filters = new Object[] {"The streetz 4 Ms bar"};
+ 56 |             boolean found = false;
+ 57 |             javax.naming.NamingEnumeration<javax.naming.directory.SearchResult> results =
+ 58 |                     ctx.search(base, filter, filters, sc);
+ 59 |             while (results.hasMore()) {
+ 60 |                 javax.naming.directory.SearchResult sr =
+ 61 |                         (javax.naming.directory.SearchResult) results.next();
+ 62 |                 javax.naming.directory.Attributes attrs = sr.getAttributes();
+ 63 | 
+ 64 |                 javax.naming.directory.Attribute attr = attrs.get("uid");
+ 65 |                 javax.naming.directory.Attribute attr2 = attrs.get("street");
+ 66 |                 if (attr != null) {
+ 67 |                     response.getWriter()
+ 68 |                             .println(
+ 69 |                                     "LDAP query results:<br>"
+ 70 |                                             + "Record found with name "
+ 71 |                                             + org.owasp
+ 72 |                                                     .esapi
+ 73 |                                                     .ESAPI
+ 74 |                                                     .encoder()
+ 75 |                                                     .encodeForHTML(attr.get().toString())
+ 76 |                                             + "<br>Address: "
+ 77 |                                             + org.owasp
+ 78 |                                                     .esapi
+ 79 |                                                     .ESAPI
+ 80 |                                                     .encoder()
+ 81 |                                                     .encodeForHTML(attr2.get().toString())
+ 82 |                                             + "<br>");
+ 83 |                     found = true;
+ 84 |                 }
+ 85 |             }
+ 86 |             if (!found) {
+ 87 |                 response.getWriter()
+ 88 |                         .println(
+ 89 |                                 "LDAP query results: nothing found for query: "
+ 90 |                                         + org.owasp.esapi.ESAPI.encoder().encodeForHTML(filter));
+ 91 |             }
+ 92 |         } catch (javax.naming.NamingException e) {
+ 93 |             throw new ServletException(e);
+ 94 |         } finally {
+ 95 |             try {
+ 96 |                 ads.closeDirContext();
+ 97 |             } catch (Exception e) {
+ 98 |                 throw new ServletException(e);
+ 99 |             }
+100 |         }
+101 |     }
+102 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

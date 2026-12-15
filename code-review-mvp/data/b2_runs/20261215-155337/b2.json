@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155337",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00456.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest00456 读取用户输入，经 HashMap 中转后直接拼接到文件路径并用于 FileInputStream 打开文件，构成典型的路径遍历（Path Traversal）漏洞：攻击者可通过 ../ 序列或绝对路径读取服务器上任意可读文件，并将文件内容回显到响应中。虽然输出经过 ESAPI encodeForHTML 编码（可缓解 XSS），但对文件路径本身未做任何规范化与白名单校验，因此无法阻止越权文件读取。此外，异常处理中把完整文件路径打印到标准输出，属于信息泄露的次要问题。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 61,
+      "quote": "fileName = org.owasp.benchmark.helpers.Utils.TESTFILES_DIR + bar;",
+      "title": "未校验的用户输入直接拼接为文件路径，导致路径遍历",
+      "reason": "bar 的值来源于第 43-48 行从 request.getParameterMap() 中取出的请求参数 BenchmarkTest00456（第 53 行放入 map49381，第 55 行取回），全程没有任何白名单、字符过滤或路径规范化。第 61 行将其直接与 TESTFILES_DIR 字符串拼接，第 62 行随即用该路径构造 FileInputStream。攻击者只需提交形如 ../../../../etc/passwd 或绝对路径的值，即可跳出预期目录读取服务器上任意可读文件，并在第 70-71 行把文件内容写回响应，造成敏感文件泄露。",
+      "suggestion": "对用户提供的文件名做严格白名单校验（例如仅允许 [A-Za-z0-9._-]+ 且不含路径分隔符），或使用 Paths.get(baseDir).resolve(userInput).normalize() 后校验结果仍以 baseDir 的规范化绝对路径为前缀；更推荐的做法是让用户提交文件标识符，由服务端映射到固定文件列表，避免任何用户输入参与路径构造。",
+      "cwe": "CWE-22"
+    },
+    {
+      "severity": "medium",
+      "line": 62,
+      "quote": "fis = new java.io.FileInputStream(fileName);",
+      "title": "基于用户可控路径打开文件，缺少目录边界与文件类型限制",
+      "reason": "第 62 行直接以拼接后的 fileName 打开文件流，既未校验目标是否位于 TESTFILES_DIR 之内，也未限制文件扩展名或大小。结合第 63-64 行固定读取 1000 字节并回显，攻击者可定向读取配置文件、密钥文件等敏感内容；同时该调用对任意路径都会尝试打开，可用于探测文件是否存在（配合第 73 行的异常输出形成路径存在性侧信道）。",
+      "suggestion": "在打开文件前校验规范化后的路径位于允许目录内，并限制可读文件类型与大小；对不存在的文件统一返回通用错误信息，避免通过异常差异泄露文件系统信息。",
+      "cwe": "CWE-22"
+    },
+    {
+      "severity": "low",
+      "line": 73,
+      "quote": "System.out.println(\"Couldn't open FileInputStream on file: '\" + fileName + \"'\");",
+      "title": "异常处理将完整文件路径写入标准输出，造成信息泄露",
+      "reason": "第 73 行在捕获异常后把包含用户输入与服务器目录前缀的完整 fileName 打印到标准输出，日志中会记录服务器文件系统路径结构，便于攻击者进一步构造路径遍历载荷；同时第 72-74 行吞掉了异常细节，不利于安全审计与故障排查。",
+      "suggestion": "改用日志框架记录脱敏后的信息（例如仅记录文件名或哈希），不要输出服务器绝对路径；保留异常堆栈以便审计，但避免将敏感路径暴露给外部可见的日志或响应。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3603,
+  "generated_at": "2026-12-15T07:53:41.915320+00:00"
+}

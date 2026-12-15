@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2945,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "b8436793-cdd9-4910-b28f-97fb01f5216f",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_ffeHKOkmtaHjibENnllT6242",
+                  "function": {
+                    "arguments": "{\"summary\": \"该文件是 OWASP Benchmark 的弱随机数测试用例（/weakrand-04/BenchmarkTest01949）。审查确认：rememberMe 令牌由 java.security.SecureRandom.getInstance(\\\"SHA1PRNG\\\").nextDouble() 生成，属于密码学安全随机源，且 Cookie 已设置 Secure 与 HttpOnly，未发现弱随机数、Cookie 泄露或注入类缺陷。存在两处可确认的次要问题：一是第 49 行对请求头值调用 URLDecoder.decode 时未捕获 IllegalArgumentException，畸形百分号编码会抛出未处理异常导致 500；二是第 74-75 行将 Cookie 值与 session 属性直接 equals 比较，若 session 中该属性为 null 会触发 NullPointerException。此外第 100 行将 rememberMe 令牌值直接回显到响应体，属于不必要的敏感值暴露，建议移除。整体风险较低。\", \"findings\": [{\"severity\": \"low\", \"line\": 49, \"quote\": \"param = java.net.URLDecoder.decode(param, \\\"UTF-8\\\");\", \"title\": \"URL 解码未处理非法编码导致的异常\", \"reason\": \"param 直接来自请求头 BenchmarkTest01949，攻击者可提交包含非法百分号序列（如 \\\"%\\\"、\\\"%zz\\\"）的值。URLDecoder.decode 在遇到非法转义时会抛出 IllegalArgumentException，而此处未做任何捕获或校验，异常会沿 doPost 抛出，造成未处理的 500 错误响应，属于对不可信输入的健壮性缺陷。\", \"suggestion\": \"将解码放入 try/catch 中捕获 IllegalArgumentException，对非法输入返回 400 或使用安全的默认值；或先校验输入格式再解码。\", \"cwe\": \"CWE-20\"}, {\"severity\": \"low\", \"line\": 74, \"quote\": \"if (cookie.getValue()\\n                                .equals(request.getSession().getAttribute(cookieName))) {\", \"title\": \"Cookie 值与 session 属性比较存在空指针风险\", \"reason\": \"request.getSession().getAttribute(cookieName) 在会话中尚未写入该属性时返回 null，而 Cookie.getValue() 作为接收者调用 equals(null) 虽不会抛异常，但若 cookie.getValue() 为 null（容器实现差异）则会抛出 NullPointerException；同时该比较使用普通 equals 而非恒定时间比较，用于令牌校验时存在时序侧信道隐患。\", \"suggestion\": \"改为 Objects.equals(cookie.getValue(), sessionValue) 并显式判空；若用于安全令牌校验，应使用 MessageDigest.isEqual 等恒定时间比较方式。\", \"cwe\": \"CWE-476\"}, {\"severity\": \"low\", \"line\": 100, \"quote\": \"+ rememberMe.getValue()\", \"title\": \"响应体中回显 rememberMe 令牌值\", \"reason\": \"第 94-101 行将 rememberMe Cookie 的值直接拼接到 HTML 响应中输出。该值是用于身份识别的持久化令牌，回显到响应体会使其暴露在浏览器历史、代理日志、页面缓存等位置，属于不必要的敏感信息泄露。\", \"suggestion\": \"移除响应中对 rememberMe.getValue() 的输出，仅提示用户已设置记住我 Cookie。\", \"cwe\": \"CWE-200\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321555,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 753,
+          "prompt_tokens": 2396,
+          "total_tokens": 3149,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1884
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2396,
+        "completion_tokens": 753,
+        "total_tokens": 3149
+      },
+      "elapsed_ms": 2944
+    }
+  ],
+  "generated_at": "2026-12-15T07:59:20.063811+00:00"
+}

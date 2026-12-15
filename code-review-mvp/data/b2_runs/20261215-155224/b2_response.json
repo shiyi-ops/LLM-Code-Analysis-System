@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 4073,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "4e22ae21-1f46-4951-9d74-99a331673d9b",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_Fiv5k37xJdqsivWLzTYv8508",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从请求头名称中提取参数（第 44-58 行），经 ESAPI encodeForHTML 处理后作为 MessageDigest 的输入（第 61、70-83 行），并将哈希结果追加写入固定文件 passwordFile.txt（第 86-96 行）。整体上，输出到响应时使用了 encodeForHTML，文件路径为常量拼接，未发现直接的注入类缺陷；但存在三处可确认的问题：一是哈希算法名来自外部配置文件且默认值 \\\"SHA5\\\" 并非合法算法名，属于弱/不可控算法选择（CWE-327）；二是将敏感值（请求头名称）的哈希写入固定文件，属于敏感信息明文落盘/弱保护（CWE-312/CWE-522 类风险）；三是 FileWriter 未使用 try-with-resources 或 finally 关闭，异常路径下资源泄漏（CWE-404）。此外第 71 行使用平台默认字符集编码，存在跨平台不一致的隐患。\", \"findings\": [{\"severity\": \"medium\", \"line\": 67, \"quote\": \"String algorithm = benchmarkprops.getProperty(\\\"hashAlg2\\\", \\\"SHA5\\\");\", \"title\": \"哈希算法由外部配置决定且默认值非法，存在弱算法风险\", \"reason\": \"哈希算法名完全来自 benchmark.properties 的 hashAlg2 属性，代码未做白名单校验；默认值 \\\"SHA5\\\" 并不是 JCA 支持的算法名，一旦配置缺失或配置被篡改，将抛出 NoSuchAlgorithmException 或使用弱算法（如 MD5/SHA-1）对敏感值做摘要，导致摘要强度不可控。\", \"suggestion\": \"在代码中固定使用强算法（如 SHA-256/SHA-512）或对配置值做白名单校验，拒绝 MD5、SHA-1 等弱算法，并将默认值改为合法算法名。\", \"cwe\": \"CWE-327\"}, {\"severity\": \"medium\", \"line\": 92, \"quote\": \"fw.write(\\n                    \\\"hash_value=\\\"\\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\\n                            + \\\"\\\\n\\\");\", \"title\": \"敏感值摘要被追加写入固定文件，缺少访问控制与完整性保护\", \"reason\": \"第 86-96 行将请求头名称（敏感值）的哈希以 Base64 形式追加写入 Utils.TESTFILES_DIR 下的 passwordFile.txt，文件路径为常量、无任何权限校验或加密保护，且以追加模式持续累积；攻击者若可读取该文件即可离线比对/枚举原始值，属于敏感信息的不安全存储。\", \"suggestion\": \"避免将敏感值摘要写入可预测路径的明文文件；如需持久化，应使用受控目录与最小权限、对内容加密或加盐哈希，并限制文件访问权限。\", \"cwe\": \"CWE-312\"}, {\"severity\": \"low\", \"line\": 90, \"quote\": \"java.io.FileWriter fw =\\n                    new java.io.FileWriter(fileTarget, true); // the true will append the new data\", \"title\": \"FileWriter 未在 finally/try-with-resources 中关闭，异常时资源泄漏\", \"reason\": \"fw 在第 90 行创建后仅在第 96 行显式 close()，若第 92-95 行的 write 或 encodeForBase64 抛出异常，文件句柄不会被释放，长期运行会造成文件描述符泄漏；同时未指定字符集，使用平台默认编码。\", \"suggestion\": \"使用 try-with-resources 包裹 FileWriter（或 OutputStreamWriter 并显式指定 UTF-8），确保异常路径下也能正确关闭流。\", \"cwe\": \"CWE-404\"}, {\"severity\": \"low\", \"line\": 71, \"quote\": \"if (inputParam instanceof String) input = ((String) inputParam).getBytes();\", \"title\": \"使用平台默认字符集进行字符串编码\", \"reason\": \"getBytes() 未指定字符集，依赖 JVM 默认编码，在不同部署环境下对同一输入会产生不同的字节序列，导致哈希结果不可复现，也可能在非 UTF-8 环境下产生数据截断/替换。\", \"suggestion\": \"显式指定字符集，例如 ((String) inputParam).getBytes(java.nio.charset.StandardCharsets.UTF_8)。\", \"cwe\": \"CWE-838\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321144,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 1021,
+          "prompt_tokens": 2422,
+          "total_tokens": 3443,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1910
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2422,
+        "completion_tokens": 1021,
+        "total_tokens": 3443
+      },
+      "elapsed_ms": 4072
+    }
+  ],
+  "generated_at": "2026-12-15T07:52:29.532097+00:00"
+}

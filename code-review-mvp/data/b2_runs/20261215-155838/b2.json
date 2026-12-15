@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155838",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01831.java",
+  "summary": "该 Servlet 的 doPost 从 Cookie 中读取 BenchmarkTest01831 的值，经 URLDecoder 解码后由 doSomething 做了一次 Base64 编码再解码（无任何净化作用），随后直接拼接进 LDAP 搜索过滤器字符串并交给 DirContext.search 执行，构成典型的 LDAP 注入（CWE-90）。虽然同一过滤器中的 street 条件使用了参数化占位符 {0}，但 uid 分支仍是字符串拼接，攻击者可通过 Cookie 注入 LDAP 过滤器语法（如 *)(uid=* 等）绕过或扩大查询范围。此外，doGet 中把请求 URI 直接用作 Cookie 的 Path、把请求 URL 的 host 用作 Cookie 的 Domain，属于不可信输入影响 Cookie 作用域，存在 Cookie 作用域被放宽的风险。其余输出点已使用 ESAPI encodeForHTML 编码，未发现 XSS 问题。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 75,
+      "quote": "String filter = \"(&(objectclass=person))(|(uid=\" + bar + \")(street={0}))\";",
+      "title": "LDAP 搜索过滤器拼接用户可控输入导致 LDAP 注入",
+      "reason": "bar 来源于请求 Cookie（第 54-64 行读取 BenchmarkTest01831 的值并 URLDecoder 解码），doSomething（第 124-137 行）仅做 Base64 编码后立即解码，属于无净化作用的恒等变换，因此 bar 仍是完全受攻击者控制的字符串。第 75 行将其直接拼接进 LDAP 过滤器，第 79 行交给 ctx.search 执行，攻击者可注入 LDAP 过滤器元字符（如 *、)(、|、&）构造任意过滤条件，从而绕过认证条件或枚举目录中的全部条目。同一过滤器中 street 条件已使用 {0} 参数化占位符，说明 uid 分支的拼接是明显的疏漏。",
+      "suggestion": "不要拼接过滤器字符串，改为参数化查询：将 uid 条件也写成占位符，例如 String filter = \"(&(objectclass=person))(|(uid={0})(street={1}))\"; 并把 bar 放入 Object[] filters 中作为参数传入 ctx.search(base, filter, filters, sc)。若必须拼接，则应对 bar 做严格的 LDAP 过滤器转义（对 \\\\ * ( ) NUL 等字符转义），并优先使用白名单校验。",
+      "cwe": "CWE-90"
+    },
+    {
+      "severity": "medium",
+      "line": 41,
+      "quote": "userCookie.setPath(request.getRequestURI());\n        userCookie.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());",
+      "title": "使用请求中的 URI 与 Host 设置 Cookie 作用域",
+      "reason": "第 41 行把 request.getRequestURI() 直接作为 Cookie 的 Path，第 42 行把由 request.getRequestURL() 解析出的 host 直接作为 Cookie 的 Domain。这两个值均来自客户端可控的请求数据（尤其是 Host 头），攻击者可通过构造请求影响 Cookie 的 Path/Domain 属性，使 Cookie 被发送到非预期的路径或域，扩大 Cookie 的暴露范围，属于不可信输入控制安全相关属性（CWE-807/CWE-565 类问题）。",
+      "suggestion": "Cookie 的 Path 与 Domain 应使用服务端配置的固定常量（如应用上下文路径与部署域名），不要从请求 URI 或 Host 头派生；若确需动态取值，应对其做白名单校验，并避免依赖 Host 头。",
+      "cwe": "CWE-807"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3560,
+  "generated_at": "2026-12-15T07:58:43.688549+00:00"
+}

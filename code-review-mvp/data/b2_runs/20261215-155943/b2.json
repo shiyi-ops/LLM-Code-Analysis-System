@@ -1,0 +1,77 @@
+{
+  "run_id": "20261215-155943",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02041.java",
+  "summary": "该 Servlet 从请求头 BenchmarkTest02041 读取参数并 URL 解码后，经 doSomething 原样返回，最终作为 MessageDigest 的输入进行哈希，并把哈希结果追加写入固定文件 passwordFile.txt，同时把原始输入经 ESAPI encodeForHTML 后回显到响应。整体上：哈希算法与 Provider 选择为硬编码常量，文件路径为固定常量，未发现命令注入、SQL 注入、路径穿越或反序列化等可直接确认的高危缺陷；回显处已使用 ESAPI 编码，写入文件的内容为 Base64 编码的哈希值，风险较低。可确认的问题主要是：对不可信请求头输入未做长度/内容校验即参与哈希与落盘（资源消耗与日志/文件污染风险）、URLDecoder.decode 未处理非法转义导致的异常、以及异常信息通过 ServletException 直接抛出可能泄露内部细节。此外，将敏感值哈希后写入固定文件属于敏感数据持久化，需注意文件权限与访问控制。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 51,
+      "quote": "        param = java.net.URLDecoder.decode(param, \"UTF-8\");",
+      "title": "对不可信请求头值直接 URL 解码且未校验长度与内容",
+      "reason": "param 完全来自攻击者可控的 HTTP 请求头 BenchmarkTest02041，代码在解码后未做任何长度限制、字符集白名单或格式校验，就直接传入 doSomething 并作为 MessageDigest 的输入（第 67 行 getBytes()）以及写入文件。攻击者可提交超长头部值造成不必要的内存与 CPU 消耗（哈希计算、Base64 编码、文件追加写入），也可注入任意字节内容污染 passwordFile.txt 日志文件。",
+      "suggestion": "在解码后对 param 施加长度上限（如拒绝超过数百字节的输入）与允许字符集校验，校验失败时返回 400 并终止处理；同时对写入文件的哈希记录做结构化格式约束，避免不可信内容影响文件语义。",
+      "cwe": "CWE-20"
+    },
+    {
+      "severity": "low",
+      "line": 51,
+      "quote": "        param = java.net.URLDecoder.decode(param, \"UTF-8\");",
+      "title": "URLDecoder.decode 未处理非法转义序列导致的异常",
+      "reason": "URLDecoder.decode 在遇到非法的百分号转义（如 \"%\"、\"%zz\"）时会抛出 IllegalArgumentException，而该方法声明只抛出 ServletException 与 IOException，异常将直接冒泡到容器，可能产生 500 错误页面并暴露堆栈信息，同时也构成对不可信输入的健壮性缺陷。",
+      "suggestion": "将解码包裹在 try/catch 中捕获 IllegalArgumentException，转换为明确的 400 响应或受控的业务异常，避免异常细节外泄。",
+      "cwe": "CWE-248"
+    },
+    {
+      "severity": "low",
+      "line": 106,
+      "quote": "            throw new ServletException(e);",
+      "title": "异常对象直接包装抛出可能泄露内部实现细节",
+      "reason": "第 106 行与第 110 行将 NoSuchAlgorithmException / NoSuchProviderException 原样包装为 ServletException 抛出，容器默认错误页可能输出异常类型、消息与堆栈，向外部暴露加密 Provider 配置等内部实现信息。",
+      "suggestion": "捕获异常后记录到服务端日志（不包含敏感细节），向客户端返回通用错误信息，避免将底层异常对象直接抛给容器渲染。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 86,
+      "quote": "            java.io.FileWriter fw =\n                    new java.io.FileWriter(fileTarget, true); // the true will append the new data",
+      "title": "敏感哈希值以追加方式写入固定文件且缺少访问控制与资源保护",
+      "reason": "第 82-92 行将用户输入派生出的哈希值追加写入 Utils.TESTFILES_DIR 下的 passwordFile.txt，文件路径为固定常量（无路径穿越），但写入过程未设置文件权限、未限制文件增长，且 fw.close() 未放在 finally/try-with-resources 中，一旦 write 抛出 IOException 将导致文件句柄泄漏。",
+      "suggestion": "使用 try-with-resources 管理 FileWriter 以确保句柄释放；为输出文件设置最小必要权限并考虑限制文件大小或轮转；避免将敏感派生数据长期明文落盘，必要时改为写入受控的审计存储。",
+      "cwe": "CWE-532"
+    }
+  ],
+  "finding_count": 4,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 3,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4413,
+  "generated_at": "2026-12-15T07:59:48.563818+00:00"
+}

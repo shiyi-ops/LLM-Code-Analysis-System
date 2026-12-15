@@ -1,0 +1,139 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01026.java（共 101 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Dave Wichers
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/pathtraver-01/BenchmarkTest01026")
+ 28 | public class BenchmarkTest01026 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         doPost(request, response);
+ 36 |     }
+ 37 | 
+ 38 |     @Override
+ 39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 40 |             throws ServletException, IOException {
+ 41 |         response.setContentType("text/html;charset=UTF-8");
+ 42 | 
+ 43 |         String param = "";
+ 44 |         if (request.getHeader("BenchmarkTest01026") != null) {
+ 45 |             param = request.getHeader("BenchmarkTest01026");
+ 46 |         }
+ 47 | 
+ 48 |         // URL Decode the header value since req.getHeader() doesn't. Unlike req.getParameter().
+ 49 |         param = java.net.URLDecoder.decode(param, "UTF-8");
+ 50 | 
+ 51 |         String bar = new Test().doSomething(request, param);
+ 52 | 
+ 53 |         java.io.File fileTarget = new java.io.File(bar);
+ 54 |         response.getWriter()
+ 55 |                 .println(
+ 56 |                         "Access to file: '"
+ 57 |                                 + org.owasp
+ 58 |                                         .esapi
+ 59 |                                         .ESAPI
+ 60 |                                         .encoder()
+ 61 |                                         .encodeForHTML(fileTarget.toString())
+ 62 |                                 + "' created.");
+ 63 |         if (fileTarget.exists()) {
+ 64 |             response.getWriter().println(" And file already exists.");
+ 65 |         } else {
+ 66 |             response.getWriter().println(" But file doesn't exist yet.");
+ 67 |         }
+ 68 |     } // end doPost
+ 69 | 
+ 70 |     private class Test {
+ 71 | 
+ 72 |         public String doSomething(HttpServletRequest request, String param)
+ 73 |                 throws ServletException, IOException {
+ 74 | 
+ 75 |             // Chain a bunch of propagators in sequence
+ 76 |             String a11433 = param; // assign
+ 77 |             StringBuilder b11433 = new StringBuilder(a11433); // stick in stringbuilder
+ 78 |             b11433.append(" SafeStuff"); // append some safe content
+ 79 |             b11433.replace(
+ 80 |                     b11433.length() - "Chars".length(),
+ 81 |                     b11433.length(),
+ 82 |                     "Chars"); // replace some of the end content
+ 83 |             java.util.HashMap<String, Object> map11433 = new java.util.HashMap<String, Object>();
+ 84 |             map11433.put("key11433", b11433.toString()); // put in a collection
+ 85 |             String c11433 = (String) map11433.get("key11433"); // get it back out
+ 86 |             String d11433 = c11433.substring(0, c11433.length() - 1); // extract most of it
+ 87 |             String e11433 =
+ 88 |                     new String(
+ 89 |                             org.apache.commons.codec.binary.Base64.decodeBase64(
+ 90 |                                     org.apache.commons.codec.binary.Base64.encodeBase64(
+ 91 |                                             d11433.getBytes()))); // B64 encode and decode it
+ 92 |             String f11433 = e11433.split(" ")[0]; // split it on a space
+ 93 |             org.owasp.benchmark.helpers.ThingInterface thing =
+ 94 |                     org.owasp.benchmark.helpers.ThingFactory.createThing();
+ 95 |             String g11433 = "barbarians_at_the_gate"; // This is static so this whole flow is 'safe'
+ 96 |             String bar = thing.doSomething(g11433); // reflection
+ 97 | 
+ 98 |             return bar;
+ 99 |         }
+100 |     } // end innerclass Test
+101 | } // end DataflowThruInnerClass
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

@@ -1,0 +1,35 @@
+{
+  "run_id": "20261215-155809",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01721.java",
+  "summary": "该 Servlet 从 queryString 中手工解析出参数值，经 URLDecoder 解码后通过内部类 Test 与 ThingFactory 传递，最终在第 72 行直接拼接进 SQL 语句并交给 JDBCtemplate.query 执行，构成典型的 SQL 注入（CWE-89）。虽然结果输出与异常信息做了 ESAPI 编码，但无法阻止注入本身。建议改用参数化查询（占位符 + 参数绑定）或对输入做严格白名单校验。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 72,
+      "quote": "String sql = \"SELECT * from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句拼接用户可控输入导致 SQL 注入",
+      "reason": "bar 来源于第 43-68 行从 request.getQueryString() 中截取并 URLDecoder 解码的请求参数，经第 70 行 Test.doSomething 与第 116 行 thing.doSomething(param) 原样返回，未做任何校验或转义，随后在第 72 行被直接拼接进 SQL 字符串，并在第 75 行通过 JDBCtemplate.query(sql, ...) 执行。攻击者只需在 BenchmarkTest01721 参数中注入单引号及 SQL 片段（如 ' or '1'='1）即可改变查询语义，绕过认证或读取任意数据。第 95、101 行的 ESAPI encodeForHTML 仅作用于输出与错误信息，对注入无防护作用。",
+      "suggestion": "改用参数化查询，例如 JDBCtemplate.query(\"SELECT * from USERS where USERNAME='foo' and PASSWORD=?\", new Object[]{bar}, rowMapper) 或使用 PreparedStatement 绑定参数；若必须动态拼接，则应对 bar 做严格白名单校验（如仅允许字母数字）并拒绝包含引号等特殊字符的输入。",
+      "cwe": "CWE-89"
+    }
+  ],
+  "finding_count": 1,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2008,
+  "generated_at": "2026-12-15T07:58:12.534075+00:00"
+}

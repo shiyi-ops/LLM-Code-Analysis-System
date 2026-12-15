@@ -1,0 +1,138 @@
+你是一名严谨的 Java 代码安全审查员。这是一次基线审查（B2）：本轮不提供任何静态分析证据、证据 ID 或证据裁决结果，只能直接依据下面的源码给出审查结论。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00369.java（共 100 行）
+
+```java
+  1 | /**
+  2 |  * OWASP Benchmark Project v1.2
+  3 |  *
+  4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+  5 |  * details, please see <a
+  6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+  7 |  *
+  8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+  9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+ 10 |  *
+ 11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+ 12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ 13 |  * PURPOSE. See the GNU General Public License for more details.
+ 14 |  *
+ 15 |  * @author Nick Sanidas
+ 16 |  * @created 2015
+ 17 |  */
+ 18 | package org.owasp.benchmark.testcode;
+ 19 | 
+ 20 | import java.io.IOException;
+ 21 | import javax.servlet.ServletException;
+ 22 | import javax.servlet.annotation.WebServlet;
+ 23 | import javax.servlet.http.HttpServlet;
+ 24 | import javax.servlet.http.HttpServletRequest;
+ 25 | import javax.servlet.http.HttpServletResponse;
+ 26 | 
+ 27 | @WebServlet(value = "/weakrand-00/BenchmarkTest00369")
+ 28 | public class BenchmarkTest00369 extends HttpServlet {
+ 29 | 
+ 30 |     private static final long serialVersionUID = 1L;
+ 31 | 
+ 32 |     @Override
+ 33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+ 34 |             throws ServletException, IOException {
+ 35 |         doPost(request, response);
+ 36 |     }
+ 37 | 
+ 38 |     @Override
+ 39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+ 40 |             throws ServletException, IOException {
+ 41 |         response.setContentType("text/html;charset=UTF-8");
+ 42 | 
+ 43 |         String param = request.getParameter("BenchmarkTest00369");
+ 44 |         if (param == null) param = "";
+ 45 | 
+ 46 |         String bar = param;
+ 47 |         if (param != null && param.length() > 1) {
+ 48 |             bar = param.substring(0, param.length() - 1);
+ 49 |         }
+ 50 | 
+ 51 |         double value = java.lang.Math.random();
+ 52 |         String rememberMeKey = Double.toString(value).substring(2); // Trim off the 0. at the front.
+ 53 | 
+ 54 |         String user = "Doug";
+ 55 |         String fullClassName = this.getClass().getName();
+ 56 |         String testCaseNumber =
+ 57 |                 fullClassName.substring(
+ 58 |                         fullClassName.lastIndexOf('.') + 1 + "BenchmarkTest".length());
+ 59 |         user += testCaseNumber;
+ 60 | 
+ 61 |         String cookieName = "rememberMe" + testCaseNumber;
+ 62 | 
+ 63 |         boolean foundUser = false;
+ 64 |         javax.servlet.http.Cookie[] cookies = request.getCookies();
+ 65 |         if (cookies != null) {
+ 66 |             for (int i = 0; !foundUser && i < cookies.length; i++) {
+ 67 |                 javax.servlet.http.Cookie cookie = cookies[i];
+ 68 |                 if (cookieName.equals(cookie.getName())) {
+ 69 |                     if (cookie.getValue().equals(request.getSession().getAttribute(cookieName))) {
+ 70 |                         foundUser = true;
+ 71 |                     }
+ 72 |                 }
+ 73 |             }
+ 74 |         }
+ 75 | 
+ 76 |         if (foundUser) {
+ 77 |             response.getWriter().println("Welcome back: " + user + "<br/>");
+ 78 | 
+ 79 |         } else {
+ 80 |             javax.servlet.http.Cookie rememberMe =
+ 81 |                     new javax.servlet.http.Cookie(cookieName, rememberMeKey);
+ 82 |             rememberMe.setSecure(true);
+ 83 |             rememberMe.setHttpOnly(true);
+ 84 |             rememberMe.setDomain(new java.net.URL(request.getRequestURL().toString()).getHost());
+ 85 |             rememberMe.setPath(request.getRequestURI()); // i.e., set path to JUST this servlet
+ 86 |             // e.g., /benchmark/sql-01/BenchmarkTest01001
+ 87 |             request.getSession().setAttribute(cookieName, rememberMeKey);
+ 88 |             response.addCookie(rememberMe);
+ 89 |             response.getWriter()
+ 90 |                     .println(
+ 91 |                             user
+ 92 |                                     + " has been remembered with cookie: "
+ 93 |                                     + rememberMe.getName()
+ 94 |                                     + " whose value is: "
+ 95 |                                     + rememberMe.getValue()
+ 96 |                                     + "<br/>");
+ 97 |         }
+ 98 |         response.getWriter().println("Weak Randomness Test java.lang.Math.random() executed");
+ 99 |     }
+100 | }
+```
+
+## 输出契约（B2Result，字段名保持英文）
+1. 本轮输出没有静态分析证据可引用，因此不得输出 `evidence_ids`、`verdicts` 等证据字段。
+2. `summary`：用中文总结本次审查结论。
+3. `findings`：每条必须包含：
+   - `severity`：只能是 `critical`、`high`、`medium`、`low`
+   - `line`：1 起始的文件行号
+   - `quote`：从上面源码中逐字摘录的代码（允许跨行）
+   - `title`：中文标题
+   - `reason`：中文原因分析
+   - `suggestion`：中文修复建议
+   - `cwe`：CWE 编号（例如 `CWE-89`），必须填写
+4. 只报告你能在源码中直接确认的问题，不得编造不存在的文件、行号、代码片段或标识符。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 7,
+      "quote": "逐字摘录的源码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议",
+      "cwe": "CWE-798"
+    }
+  ]
+}
+```

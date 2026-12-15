@@ -580,6 +580,55 @@ code {
   border-radius: 10px;
 }
 
+.tier-b-card {
+  border-color: #e8dcc4;
+  background: #fffdf8;
+}
+
+.tier-b-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tier-b-pending {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  color: #6b5b3d;
+  font-size: 13px;
+}
+
+.tier-b-count {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 12px;
+}
+
+.tier-b-card-item {
+  border-left-color: #d9a441;
+  background: #fffdf8;
+}
+
+.evidence-refs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.evidence-link {
+  font-size: 11px;
+  vertical-align: baseline;
+}
+
+.finding-inline {
+  color: #c46a1b;
+  font-style: italic;
+}
+
 @media (max-width: 900px) {
   .hero-card {
     flex-direction: column;

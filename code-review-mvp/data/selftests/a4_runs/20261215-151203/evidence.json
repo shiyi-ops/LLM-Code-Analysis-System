@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java.lang.security.audit.tainted-ldapi-from-http-request",
+    "severity": "WARNING",
+    "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00044.java",
+    "start_line": 59,
+    "end_line": 59,
+    "snippet": "                    ctx.search(base, filter, sc);",
+    "message": "Detected input from a HTTPServletRequest going into an LDAP query. This could lead to LDAP injection if the input is not properly sanitized, which could result in attackers modifying objects in the LDAP tree structure. Ensure data passed to an LDAP query is not controllable or properly sanitize the data.",
+    "fingerprint": "fedddaff1fad009f",
+    "cwe": "CWE-90"
+  }
+]

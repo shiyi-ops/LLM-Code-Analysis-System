@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155341-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00512.java",
+  "summary": "该 Servlet 将 HTTP 请求参数（BenchmarkTest00512）未经任何校验或转义直接拼接进 SQL 语句，并通过 Statement.execute 执行，构成典型的 SQL 注入（CWE-89）。此外，异常处理分支在 hideSQLErrors 为 false 时把 SQLException 直接包装为 ServletException 抛出，可能向客户端泄露数据库错误细节。建议改用 PreparedStatement 参数化查询，并对错误信息做统一脱敏处理。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 52,
+      "quote": "        String sql = \"SELECT * from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "请求参数直接拼接进 SQL 语句导致 SQL 注入",
+      "reason": "第 43-50 行从 request.getParameterMap() 中取出参数 BenchmarkTest00512 的值并赋给 bar，第 52 行用字符串拼接把 bar 直接嵌入 SQL 语句的 PASSWORD 字面量中，第 57 行通过 statement.execute(sql) 执行。攻击者只需提交形如 ' or '1'='1 的参数值即可改变查询语义，绕过认证或读取任意数据，属于不可信输入直接进入 SQL 解释器的典型注入缺陷。",
+      "suggestion": "改用 java.sql.PreparedStatement，将 SQL 写成 \"SELECT * from USERS where USERNAME=? and PASSWORD=?\"，通过 setString 绑定参数后再 executeQuery；同时对输入做长度与字符白名单校验，避免任何形式的字符串拼接构造 SQL。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 62,
+      "quote": "            } else throw new ServletException(e);",
+      "title": "数据库异常信息可能泄露给客户端",
+      "reason": "第 59-63 行的 catch 分支在 DatabaseHelper.hideSQLErrors 为 false 时，直接把 SQLException 包装成 ServletException 抛出。容器默认的错误页可能把异常消息（包含 SQL 语句片段、表名、列名等）返回给客户端，为攻击者构造注入载荷提供信息。",
+      "suggestion": "统一捕获 SQLException 后记录到服务端日志，向客户端返回通用错误提示，不要将底层数据库异常对象或消息直接抛出到响应链路；确保 hideSQLErrors 在生产环境始终为 true。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2308,
+  "generated_at": "2026-12-15T07:53:44.829025+00:00"
+}

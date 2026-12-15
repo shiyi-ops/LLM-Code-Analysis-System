@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155642",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01391.java",
+  "summary": "该 Servlet 从请求参数中读取 BenchmarkTest01391 的值，经内部类 Test 的 HashMap 中转后直接拼接进 SQL 语句并执行，构成典型的 SQL 注入（CWE-89）。数据流为：request.getParameterMap() → param → Test.doSomething() 返回的 bar → 字符串拼接 sql → statement.executeQuery(sql)。HashMap 中转只是数据流混淆，不提供任何净化作用。此外，异常处理分支在 hideSQLErrors 为 false 时把 SQLException 包装为 ServletException 抛出，可能向客户端泄露数据库错误细节。建议使用 PreparedStatement 参数化查询，并对异常信息做统一处理。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 52,
+      "quote": "String sql = \"SELECT * from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 注入：用户可控参数直接拼接进 SQL 语句",
+      "reason": "bar 来源于第 43-48 行从 request.getParameterMap() 读取的请求参数 param，经第 50 行 Test.doSomething() 返回（第 71-78 行仅通过 HashMap 存取，未做任何校验或转义），随后在第 52 行被直接字符串拼接进 SQL 语句，并在第 57 行由 statement.executeQuery(sql) 执行。攻击者可通过 BenchmarkTest01391 参数注入单引号等字符改变查询语义（如绕过密码校验或读取任意数据），属于典型的 SQL 注入。",
+      "suggestion": "改用 java.sql.PreparedStatement，将 SQL 写成 \"SELECT * from USERS where USERNAME='foo' and PASSWORD=?\"，通过 setString(1, bar) 绑定参数；不要用字符串拼接构造 SQL。若必须使用动态 SQL，应对输入做严格白名单校验。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 62,
+      "quote": "} else throw new ServletException(e);",
+      "title": "数据库异常信息可能泄露给客户端",
+      "reason": "当 DatabaseHelper.hideSQLErrors 为 false 时，第 62 行将捕获的 java.sql.SQLException 直接包装为 ServletException 抛出，容器通常会把异常堆栈或错误信息返回给客户端，可能暴露 SQL 语句结构、表名、列名等内部信息，为后续注入攻击提供便利。",
+      "suggestion": "统一在服务端记录异常日志，向客户端返回通用错误提示，避免将底层数据库异常细节直接抛出到响应中。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2469,
+  "generated_at": "2026-12-15T07:56:45.560762+00:00"
+}

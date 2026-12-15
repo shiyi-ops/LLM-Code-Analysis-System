@@ -1,0 +1,208 @@
+{
+  "run_id": "20261215-151117",
+  "file": "samples/BuggyService.java",
+  "review_result": {
+    "summary": "本次审查基于 6 条静态分析证据，全部予以确认：第 7 行硬编码数据库口令、第 12-13 行空 catch 吞掉异常、第 17-18 行 SQL 字符串拼接导致注入风险、第 22 行使用不安全的 MD5、第 31 行直接使用 System.out、第 38 行 printStackTrace 泄露调用栈。其中 SQL 注入与硬编码口令风险最高，建议优先修复。第 27 行的除零问题不在证据范围内，未作裁决。",
+    "verdicts": [
+      {
+        "evidence_id": "EV-0001",
+        "verdict": "confirmed",
+        "reason": "第 7 行将数据库口令以字符串字面量形式硬编码在源码中，任何可访问源码或字节码的人都能获取该凭据，证据与源码片段一致，确认为真实缺陷。"
+      },
+      {
+        "evidence_id": "EV-0002",
+        "verdict": "confirmed",
+        "reason": "第 12-13 行的 catch 块为空，conn.close() 抛出的异常被完全吞掉，既未记录也未重抛，会掩盖资源释放失败等问题，证据成立。"
+      },
+      {
+        "evidence_id": "EV-0003",
+        "verdict": "confirmed",
+        "reason": "第 17 行通过字符串拼接把外部参数 name 直接拼入 SQL，第 18 行用 Statement 执行，未做参数化处理，存在 SQL 注入风险，证据成立。"
+      },
+      {
+        "evidence_id": "EV-0004",
+        "verdict": "confirmed",
+        "reason": "第 22 行使用 MessageDigest.getInstance(\"MD5\")，MD5 不具备抗碰撞性，不适合用于安全相关的摘要或签名场景，证据成立。"
+      },
+      {
+        "evidence_id": "EV-0005",
+        "verdict": "confirmed",
+        "reason": "第 31 行直接使用 System.out.println 输出日志，无法统一控制日志级别与输出目标，也不利于生产环境管理，证据成立。"
+      },
+      {
+        "evidence_id": "EV-0006",
+        "verdict": "confirmed",
+        "reason": "第 38 行调用 e.printStackTrace() 将完整调用栈输出到标准错误流，可能向外部泄露内部实现细节，且不受日志框架管控，证据成立。"
+      }
+    ],
+    "findings": [
+      {
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "severity": "high",
+        "line": 7,
+        "quote": "private static final String DB_PASSWORD = \"P@ssw0rd123\";",
+        "title": "硬编码数据库口令",
+        "reason": "数据库口令以常量字面量形式写死在源码中，凭据会随代码仓库、构建产物和字节码扩散，一旦泄露无法通过轮换代码之外的手段控制，属于典型的硬编码凭据缺陷。",
+        "suggestion": "移除源码中的口令常量，改为从环境变量或密钥管理服务（如 Vault、KMS）读取，并配合凭据轮换与最小权限账号。",
+        "tier": "A"
+      },
+      {
+        "evidence_ids": [
+          "EV-0003"
+        ],
+        "severity": "critical",
+        "line": 18,
+        "quote": "conn.createStatement().executeQuery(sql);",
+        "title": "SQL 字符串拼接导致 SQL 注入",
+        "reason": "第 17 行将外部传入的 name 直接拼接进 SQL 语句，第 18 行以 Statement 执行，攻击者可通过构造 name 值改变查询语义，读取或篡改数据库数据。",
+        "suggestion": "改用 PreparedStatement，将 SQL 写成 \"SELECT * FROM users WHERE name = ?\" 并通过 setString 绑定参数，避免任何字符串拼接。",
+        "tier": "A"
+      },
+      {
+        "evidence_ids": [
+          "EV-0002"
+        ],
+        "severity": "medium",
+        "line": 12,
+        "quote": "} catch (Exception e) {\n        }",
+        "title": "空 catch 块吞掉异常",
+        "reason": "cleanup 方法中 conn.close() 抛出的异常被空 catch 块静默吞掉，连接释放失败等异常状态无法被上层感知，会掩盖真实故障并增加排查难度。",
+        "suggestion": "在 catch 块中至少记录日志（含异常对象），或按业务语义重新抛出/包装为运行时异常；也可使用 try-with-resources 管理连接。",
+        "tier": "A"
+      },
+      {
+        "evidence_ids": [
+          "EV-0004"
+        ],
+        "severity": "medium",
+        "line": 22,
+        "quote": "MessageDigest md = MessageDigest.getInstance(\"MD5\");",
+        "title": "使用不安全的 MD5 摘要算法",
+        "reason": "MD5 已被证明不具备抗碰撞性，用于安全相关的摘要、校验或签名场景时可能被构造碰撞绕过，属于弱密码算法使用。",
+        "suggestion": "改用 SHA-256 等安全哈希算法；若用于消息认证，应使用 HMAC-SHA256；若用于口令存储，应使用 bcrypt、scrypt 或 Argon2 等慢哈希算法。",
+        "tier": "A"
+      },
+      {
+        "evidence_ids": [
+          "EV-0005"
+        ],
+        "severity": "low",
+        "line": 31,
+        "quote": "System.out.println(\"[\" + msg + \"]\");",
+        "title": "直接使用 System.out 输出日志",
+        "reason": "直接向标准输出打印日志，无法控制日志级别、格式与输出目标，生产环境难以统一采集与过滤，也不便于关闭调试输出。",
+        "suggestion": "引入 SLF4J/Logback 等日志框架，通过 Logger 按级别输出日志，并避免在日志中拼接不可信输入。",
+        "tier": "A"
+      },
+      {
+        "evidence_ids": [
+          "EV-0006"
+        ],
+        "severity": "low",
+        "line": 38,
+        "quote": "e.printStackTrace();",
+        "title": "printStackTrace 泄露调用栈",
+        "reason": "printStackTrace 将完整调用栈直接输出到标准错误流，可能向外部暴露类名、方法名等内部实现细节，且输出不受日志框架管控。",
+        "suggestion": "改为通过日志框架记录异常（如 logger.error(\"处理失败\", e)），并确保日志输出到受控的日志汇聚端。",
+        "tier": "A"
+      }
+    ]
+  },
+  "validation_report": {
+    "complete": true,
+    "needs_retry": false,
+    "retry_feedback": null,
+    "missing_verdict_ids": [],
+    "unknown_verdict_ids": [],
+    "duplicate_verdict_ids": [],
+    "finding_reports": [
+      {
+        "index": 0,
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "original_line": 7,
+        "final_line": 7,
+        "failures": [],
+        "action": "kept"
+      },
+      {
+        "index": 1,
+        "evidence_ids": [
+          "EV-0003"
+        ],
+        "original_line": 18,
+        "final_line": 18,
+        "failures": [],
+        "action": "kept"
+      },
+      {
+        "index": 2,
+        "evidence_ids": [
+          "EV-0002"
+        ],
+        "original_line": 12,
+        "final_line": 12,
+        "failures": [],
+        "action": "kept"
+      },
+      {
+        "index": 3,
+        "evidence_ids": [
+          "EV-0004"
+        ],
+        "original_line": 22,
+        "final_line": 22,
+        "failures": [],
+        "action": "kept"
+      },
+      {
+        "index": 4,
+        "evidence_ids": [
+          "EV-0005"
+        ],
+        "original_line": 31,
+        "final_line": 31,
+        "failures": [],
+        "action": "kept"
+      },
+      {
+        "index": 5,
+        "evidence_ids": [
+          "EV-0006"
+        ],
+        "original_line": 38,
+        "final_line": 38,
+        "failures": [],
+        "action": "kept"
+      }
+    ],
+    "dropped_finding_indices": [],
+    "rewritten_finding_indices": [],
+    "unreviewed_evidence_ids": [],
+    "raw_hallucination": {
+      "finding_total": 6,
+      "finding_failed": 0,
+      "verdict_total": 6,
+      "verdict_failed": 0,
+      "total_conclusions": 12,
+      "failed_conclusions": 0,
+      "rate": 0.0
+    }
+  },
+  "initial_validation_report": null,
+  "retries": {
+    "semantic_retried": false,
+    "semantic_retry_count": 0,
+    "initial_needs_retry": false,
+    "initial_feedback": null,
+    "schema_attempts": 1
+  },
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15"
+}

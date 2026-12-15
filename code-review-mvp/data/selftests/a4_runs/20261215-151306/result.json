@@ -1,0 +1,73 @@
+{
+  "run_id": "20261215-151306",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00169.java",
+  "review_result": {
+    "summary": "本次审查仅有一条静态分析证据：第 80 行显式调用 cookie.setSecure(false)，使会话 Cookie 缺少 Secure 标志，可被通过明文 HTTP 传输，存在被窃听/中间人截获的风险。该证据与源码一致，判定为 confirmed，并据此生成一条 medium 级别的发现。其余代码（如 HttpOnly 已设置、输出经 ESAPI 编码）不在证据范围内，不作额外裁决。",
+    "verdicts": [
+      {
+        "evidence_id": "EV-0001",
+        "verdict": "confirmed",
+        "reason": "第 80 行源码明确为 cookie.setSecure(false)，即显式关闭了 Secure 标志，与规则描述完全一致；该 Cookie 通过 response.addCookie 下发（第 84 行），在明文 HTTP 通道下会被客户端一并发送，存在被网络窃听者截获的风险，证据成立。"
+      }
+    ],
+    "findings": [
+      {
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "severity": "medium",
+        "line": 80,
+        "quote": "cookie.setSecure(false);",
+        "title": "Cookie 未设置 Secure 标志，可能经明文通道传输",
+        "reason": "第 80 行显式调用 cookie.setSecure(false)，随后第 84 行通过 response.addCookie 将该 Cookie 下发给客户端。缺少 Secure 标志时，浏览器会在 HTTP 明文请求中同样携带该 Cookie，攻击者可通过网络嗅探或中间人攻击获取其值，造成会话信息泄露。",
+        "suggestion": "将第 80 行改为 cookie.setSecure(true)，确保该 Cookie 仅在 HTTPS 通道下传输；同时建议在应用层强制 HTTPS（如配置 HSTS 或重定向），避免明文回退。",
+        "tier": "A"
+      }
+    ]
+  },
+  "validation_report": {
+    "complete": true,
+    "needs_retry": false,
+    "retry_feedback": null,
+    "missing_verdict_ids": [],
+    "unknown_verdict_ids": [],
+    "duplicate_verdict_ids": [],
+    "finding_reports": [
+      {
+        "index": 0,
+        "evidence_ids": [
+          "EV-0001"
+        ],
+        "original_line": 80,
+        "final_line": 80,
+        "failures": [],
+        "action": "kept"
+      }
+    ],
+    "dropped_finding_indices": [],
+    "rewritten_finding_indices": [],
+    "unreviewed_evidence_ids": [],
+    "raw_hallucination": {
+      "finding_total": 1,
+      "finding_failed": 0,
+      "verdict_total": 1,
+      "verdict_failed": 0,
+      "total_conclusions": 2,
+      "failed_conclusions": 0,
+      "rate": 0.0
+    }
+  },
+  "initial_validation_report": null,
+  "retries": {
+    "semantic_retried": false,
+    "semantic_retry_count": 0,
+    "initial_needs_retry": false,
+    "initial_feedback": null,
+    "schema_attempts": 1
+  },
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15"
+}

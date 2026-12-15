@@ -46,6 +46,10 @@ function applyDecorations(): void {
         isWholeLine: true,
         className: 'finding-line',
         linesDecorationsClassName: 'finding-glyph',
+          after: {
+          content: `  ⚠ ${finding.title}`,
+          inlineClassName: 'finding-inline',
+        },
         hoverMessage: { value: `**${finding.title}**\n\n${finding.reason}` },
       },
     })

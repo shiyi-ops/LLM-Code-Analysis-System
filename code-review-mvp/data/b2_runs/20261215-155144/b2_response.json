@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2983,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "57088b2a-3515-476f-8cc8-b29ecb234363",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_nB0hlikbfVPtyjlTwRXq8632",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 的 doPost 方法从 Cookie 中读取参数值（第 54-64 行），经 URLDecoder 解码后直接作为环境变量数组 argsEnv 传入 Runtime.exec（第 72、77 行），构成典型的 OS 命令注入风险：攻击者可通过控制 Cookie 值影响子进程的环境变量，从而影响被执行的命令行为。此外，doGet 中把请求 URI 直接用作 Cookie 的 Path 属性（第 41 行），存在 Cookie 作用域被请求内容影响的问题。整体判定为高危。\", \"findings\": [{\"severity\": \"critical\", \"line\": 77, \"quote\": \"Process p = r.exec(args, argsEnv);\", \"title\": \"Cookie 来源的用户输入直接进入 Runtime.exec 环境变量，存在 OS 命令注入\", \"reason\": \"第 54-64 行从 request.getCookies() 中取出名为 BenchmarkTest00091 的 Cookie 值，第 60 行用 URLDecoder.decode 解码后赋给 param，第 66 行原样赋给 bar，第 72 行作为 argsEnv 数组元素传入，最终在第 77 行 r.exec(args, argsEnv) 中作为子进程环境变量使用。整个链路没有任何白名单校验、字符过滤或转义，攻击者只需构造 Cookie 值即可影响被执行命令的运行环境（例如通过 PATH、LD_PRELOAD 等环境变量劫持命令解析），属于不可信输入直接控制操作系统命令执行上下文。\", \"suggestion\": \"不要将用户可控数据放入 exec 的环境变量数组；若业务确实需要传递参数，应使用固定的环境变量名与经过严格白名单校验（如仅允许字母数字）的值，或改用 ProcessBuilder 并显式设置最小化环境。同时对命令本身使用固定常量，避免任何来自请求的数据参与命令构造。\", \"cwe\": \"CWE-78\"}, {\"severity\": \"medium\", \"line\": 41, \"quote\": \"userCookie.setPath(request.getRequestURI());\", \"title\": \"Cookie 的 Path 属性由请求 URI 直接决定\", \"reason\": \"第 41 行将 request.getRequestURI() 的返回值直接设置为 Cookie 的 Path 属性，第 42 行又用请求 URL 解析出的 host 设置 Domain。请求 URI 属于客户端可控数据，未做任何规范化或白名单校验，可能导致 Cookie 被下发到非预期的路径范围，扩大 Cookie 的暴露面（该 Cookie 承载后续命令注入的输入值）。\", \"suggestion\": \"将 Cookie 的 Path 设置为固定的应用上下文路径常量（如 request.getContextPath() 或硬编码的固定路径），不要使用未经校验的请求 URI；Domain 同样应使用配置中的固定值而非从请求 URL 推导。\", \"cwe\": \"CWE-20\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321104,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 655,
+          "prompt_tokens": 2035,
+          "total_tokens": 2690,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1523
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2035,
+        "completion_tokens": 655,
+        "total_tokens": 2690
+      },
+      "elapsed_ms": 2983
+    }
+  ],
+  "generated_at": "2026-12-15T07:51:48.466434+00:00"
+}

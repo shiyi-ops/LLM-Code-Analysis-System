@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155303",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00350.java",
+  "summary": "本次审查针对 BenchmarkTest00350.java（一个加密相关的测试 Servlet）。数据流分析显示：第 43 行从请求参数获取的 param 在第 49 行被放入 HashMap，但第 52 行随即用 map51742.get(\"keyA-51742\") 的常量值 \"a_Value\" 覆盖了 bar，因此后续第 62 行 getBytes() 与第 74 行 c.doFinal(input) 使用的输入是常量，用户可控数据并未流入加密操作，不构成注入类或加密误用类漏洞。源码中可直接确认的问题主要有两处：一是第 101、107 行将异常堆栈直接写入 HTTP 响应（e.printStackTrace(response.getWriter())），会向客户端泄露内部实现细节；二是第 58 行通过 Utils.getCipher() 获取 Cipher，其算法与模式在本文件中不可见，无法确认是否使用了弱算法或不安全的 ECB 模式，属于需在辅助类中核实的风险点。此外第 94 行输出前已使用 ESAPI.encodeForHTML 编码，第 84 行使用 encodeForBase64，未发现 XSS 问题。",
+  "findings": [
+    {
+      "severity": "medium",
+      "line": 101,
+      "quote": "            e.printStackTrace(response.getWriter());",
+      "title": "异常堆栈直接输出到 HTTP 响应，泄露内部实现细节",
+      "reason": "在 IllegalBlockSizeException 处理分支中，代码调用 e.printStackTrace(response.getWriter()) 将完整异常堆栈写入响应体。堆栈信息会暴露类名、方法名、行号以及底层加密库的实现细节，属于敏感信息泄露，可被攻击者用于进一步探测系统结构。第 107 行在 BadPaddingException 分支中存在同样的问题。",
+      "suggestion": "不要在响应中输出异常堆栈。应使用日志框架（如 SLF4J/Log4j）在服务端记录异常，向客户端仅返回通用的错误提示信息，例如 \"An error occurred while processing your request.\"。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "medium",
+      "line": 58,
+      "quote": "            javax.crypto.Cipher c = org.owasp.benchmark.helpers.Utils.getCipher();",
+      "title": "加密算法与模式由外部辅助方法决定，存在弱算法/不安全模式风险",
+      "reason": "本文件通过 Utils.getCipher() 获取 Cipher 实例，算法、模式和填充方式均不在本文件中可见，无法确认其是否使用了 DES 等已被弃用的弱算法或 ECB 这类不安全的确定性模式（文件第 54-55 行的注释也指向 DES 文件流加密示例）。若辅助方法返回弱算法或不安全模式，则第 74 行的 c.doFinal(input) 将产生可被破解的密文。",
+      "suggestion": "在 Utils.getCipher() 中显式指定强算法与安全模式，例如 Cipher.getInstance(\"AES/GCM/NoPadding\")，并使用随机 IV；避免使用 DES/3DES 与 ECB 模式。建议在本类中直接显式声明算法参数以便审计。",
+      "cwe": "CWE-327"
+    },
+    {
+      "severity": "low",
+      "line": 82,
+      "quote": "            fw.write(\n                    \"secret_value=\"\n                            + org.owasp.esapi.ESAPI.encoder().encodeForBase64(result, true)\n                            + \"\\n\");",
+      "title": "加密结果以明文形式追加写入固定文件，缺少访问控制与完整性保护",
+      "reason": "第 76-86 行将加密结果以 Base64 编码后追加写入 TESTFILES_DIR 下的 passwordFile.txt，文件路径为固定常量，未做任何权限校验或访问控制；同时 FileWriter 未在 finally 中关闭，异常路径下可能造成文件句柄泄漏。虽然写入内容是密文，但固定文件名与追加写入方式使文件内容可被持续累积读取。",
+      "suggestion": "使用 try-with-resources 确保 FileWriter 正确关闭；对敏感文件的写入应限制目录权限并校验目标路径；考虑对写入内容增加完整性校验（如 HMAC），避免使用固定可预测的文件名。",
+      "cwe": "CWE-732"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 4025,
+  "generated_at": "2026-12-15T07:53:08.563875+00:00"
+}

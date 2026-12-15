@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "requested_model": "deepseek-chat",
+  "snapshot_date": "2026-12-15",
+  "elapsed_ms": 2415,
+  "attempts": [
+    {
+      "stage": "b2",
+      "attempt": 1,
+      "ok": true,
+      "error": null,
+      "response_model": "deepseek-flash",
+      "response": {
+        "id": "73aa1d00-f9b9-48b8-b045-66cc02ff0b43",
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "call_00_E6QL43FOYFQfX3wEEAFX8535",
+                  "function": {
+                    "arguments": "{\"summary\": \"该 Servlet 从请求参数名中提取可控字符串 param，并直接拼接进 SQL 语句的 PASSWORD 字面量部分，随后通过 PreparedStatement 执行。虽然使用了 PreparedStatement 且对 USERNAME 位置做了参数化（setString(1, \\\"foo\\\")），但 PASSWORD 部分仍是字符串拼接，攻击者可通过构造参数名注入 SQL，属于典型的 SQL 注入（CWE-89）。此外，异常处理分支在 hideSQLErrors 为 false 时把 SQLException 直接包装为 ServletException 抛出，可能向客户端泄露数据库错误细节。未发现其他可直接确认的问题。\", \"findings\": [{\"severity\": \"critical\", \"line\": 61, \"quote\": \"String sql = \\\"SELECT * from USERS where USERNAME=? and PASSWORD='\\\" + param + \\\"'\\\";\", \"title\": \"SQL 语句拼接用户可控输入导致 SQL 注入\", \"reason\": \"param 来源于 request.getParameterNames() 返回的参数名（第 46-59 行），完全由客户端控制；第 61 行将其直接拼接进 SQL 字符串的 PASSWORD 字面量中。虽然第 66-72 行使用了 PreparedStatement，但拼接发生在 prepareStatement 之前，占位符只覆盖了 USERNAME 位置，PASSWORD 部分仍是动态拼接的 SQL 文本，攻击者可通过构造含单引号等字符的参数名改变查询语义（如绕过密码校验或执行任意查询）。\", \"suggestion\": \"将 PASSWORD 也改为参数占位符，例如 \\\"SELECT * from USERS where USERNAME=? and PASSWORD=?\\\"，并通过 statement.setString(2, param) 绑定；不要用字符串拼接构造 SQL。同时建议对参数名做白名单校验，避免将请求参数名直接当作业务数据使用。\", \"cwe\": \"CWE-89\"}, {\"severity\": \"low\", \"line\": 78, \"quote\": \"} else throw new ServletException(e);\", \"title\": \"数据库异常信息可能泄露给客户端\", \"reason\": \"当 DatabaseHelper.hideSQLErrors 为 false 时，第 78 行将原始 SQLException 包装为 ServletException 抛出，容器默认错误页可能把底层数据库错误信息（表名、SQL 片段等）返回给客户端，为攻击者提供注入调试信息。\", \"suggestion\": \"统一在服务端记录异常详情（如使用日志组件），对客户端仅返回通用错误提示，避免将数据库异常原样抛出到响应中。\", \"cwe\": \"CWE-209\"}]}",
+                    "name": "B2Result"
+                  },
+                  "type": "function",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1797321088,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+          "completion_tokens": 597,
+          "prompt_tokens": 1965,
+          "total_tokens": 2562,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1453
+        }
+      },
+      "usage": {
+        "prompt_tokens": 1965,
+        "completion_tokens": 597,
+        "total_tokens": 2562
+      },
+      "elapsed_ms": 2414
+    }
+  ],
+  "generated_at": "2026-12-15T07:51:32.110613+00:00"
+}

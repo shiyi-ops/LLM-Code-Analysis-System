@@ -1,0 +1,35 @@
+{
+  "run_id": "20261215-155327",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00391.java",
+  "summary": "该 Servlet 从请求参数 BenchmarkTest00391 读取用户输入，并在第 46 行使用 ESAPI 的 encodeForHTML 进行 HTML 实体编码后再输出到响应体，属于正确的输出编码防护，未发现可确认的 XSS 漏洞。但第 48 行显式将 X-XSS-Protection 响应头设置为 0，主动禁用了浏览器的反射型 XSS 过滤器，削弱了纵深防御，属于低危的安全配置缺陷。整体未发现其他可直接确认的安全问题。",
+  "findings": [
+    {
+      "severity": "low",
+      "line": 48,
+      "quote": "response.setHeader(\"X-XSS-Protection\", \"0\");",
+      "title": "显式禁用浏览器 XSS 过滤器",
+      "reason": "代码将 X-XSS-Protection 响应头设置为 0，明确要求浏览器关闭内置的反射型 XSS 过滤/审计机制。虽然第 46 行已对参数做了 ESAPI encodeForHTML 编码，但主动关闭该防护头会移除一层纵深防御，一旦编码环节被绕过或后续代码改动引入未编码输出，攻击面将直接暴露。",
+      "suggestion": "移除该 setHeader 调用，或改为 response.setHeader(\"X-XSS-Protection\", \"1; mode=block\")；同时建议补充 Content-Security-Policy 响应头以增强客户端侧防护。",
+      "cwe": "CWE-16"
+    }
+  ],
+  "finding_count": 1,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 1912,
+  "generated_at": "2026-12-15T07:53:30.395698+00:00"
+}

@@ -1,0 +1,63 @@
+{
+  "run_id": "20261215-155510",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00906.java",
+  "summary": "该 Servlet（/cmdi-01/BenchmarkTest00906）从请求中读取参数 BenchmarkTest00906，经 Base64 编码再解码后得到 bar，随后在 Windows 分支把 bar 作为 echo 命令的独立参数、在非 Windows 分支把 bar 直接拼接到 \"ping -c1 \" 命令字符串中，最终通过 Runtime.exec(args) 执行。用户可控数据未经任何白名单校验或转义即进入操作系统命令，构成典型的 OS 命令注入（CWE-78），其中非 Windows 分支的字符串拼接形式风险最高。此外，异常信息虽经 ESAPI 编码后输出，但命令执行本身缺乏输入约束，整体判定为高危。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 71,
+      "quote": "args = new String[] {a1, a2, cmd + bar};",
+      "title": "用户输入拼接进 shell 命令导致 OS 命令注入",
+      "reason": "bar 来源于请求参数 BenchmarkTest00906（第 45 行 scr.getTheValue），仅经过 Base64 编码/解码的往返变换（第 49-53 行），该变换不改变内容语义，也不做任何白名单校验或转义。第 71 行将 bar 直接与 cmd 字符串拼接后交给 \"sh -c\" 执行，攻击者可通过 ;、|、&&、$() 等 shell 元字符注入任意命令，属于典型的 OS 命令注入。",
+      "suggestion": "不要将用户输入拼接进 shell 命令字符串。改为使用参数数组形式（如 new String[]{\"ping\", \"-c\", \"1\", bar}）并避免使用 \"sh -c\"；同时对 bar 做严格白名单校验（例如仅允许主机名/IP 字符集），或改用 Java 原生网络 API 替代外部命令调用。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "high",
+      "line": 66,
+      "quote": "args = new String[] {a1, a2, cmd, bar};",
+      "title": "Windows 分支将用户输入作为 cmd.exe 参数执行",
+      "reason": "Windows 分支通过 \"cmd.exe /c\" 执行 echo 命令，并把未校验的 bar 作为参数传入。cmd.exe 会解析参数中的 &、|、>、^ 等元字符，攻击者仍可借此执行任意命令；同时该分支与第 71 行分支一样，bar 完全来自不可信请求数据。",
+      "suggestion": "避免通过 cmd.exe /c 执行外部命令；若必须执行，应对 bar 做严格白名单校验并拒绝包含 shell 元字符的输入，或使用 ProcessBuilder 以参数列表方式调用可执行文件而不经过 shell 解释。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "medium",
+      "line": 77,
+      "quote": "Process p = r.exec(args);",
+      "title": "使用 Runtime.exec 执行外部命令且缺少输入约束",
+      "reason": "第 77 行直接以 Runtime.exec 执行由请求数据参与构造的命令数组，代码中没有任何对 bar 的长度、字符集或来源的校验，也没有对可执行程序路径做固定化处理，使得命令注入风险无法被阻断。",
+      "suggestion": "改用 ProcessBuilder 并显式指定可执行文件绝对路径与参数列表，禁止 shell 解释；在执行前对输入做白名单校验，并对命令执行结果与异常做统一处理。",
+      "cwe": "CWE-78"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3388,
+  "generated_at": "2026-12-15T07:55:14.412448+00:00"
+}

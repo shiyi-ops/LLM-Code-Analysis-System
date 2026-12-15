@@ -1,0 +1,46 @@
+{
+  "sample_id": "BenchmarkTest01883",
+  "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01883.java",
+  "is_vulnerable": true,
+  "mode": "B2",
+  "status": "completed",
+  "error": null,
+  "counts": {
+    "samples_completed": 1,
+    "samples_failed": 0,
+    "finding_total": 3,
+    "matched_findings": 1,
+    "defect_total": 1,
+    "line_hit": 0,
+    "line_applicable": 0,
+    "raw_total": 3,
+    "raw_failed": 0,
+    "grounded_total": 3,
+    "grounded_passed": 3,
+    "dismissed_total": 0,
+    "dismissed_errors": 0
+  },
+  "metrics": {
+    "precision": 0.3333333333333333,
+    "recall": 1.0,
+    "f1": 0.5,
+    "line_hit_rate": null,
+    "raw_hallucination_rate": 0.0,
+    "grounded_rate": 1.0,
+    "residual_hallucination_rate": 0.6666666666666667,
+    "dismissal_error_rate": null
+  },
+  "details": {
+    "mode": "B2",
+    "run_id": "20261215-155856",
+    "run_dir": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\b2_runs\\20261215-155856",
+    "prompt_version": "b2-v1",
+    "requested_model": "deepseek-chat",
+    "response_models": [
+      "deepseek-flash"
+    ],
+    "snapshot_date": "2026-12-15",
+    "hallucination_failed": 0,
+    "finding_count": 3
+  }
+}

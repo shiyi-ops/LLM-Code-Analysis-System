@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155246",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00294.java",
+  "summary": "该 Servlet（/cmdi-00/BenchmarkTest00294）从 HTTP 请求头 BenchmarkTest00294 读取参数，经 URLDecoder 解码后赋值给 bar，随后将 \"echo \" + bar 作为单个字符串加入 ProcessBuilder 参数列表，并以 sh -c / cmd.exe /c 方式执行，属于典型的 OS 命令注入。用户可控数据未经任何白名单校验或转义即进入 shell 命令行，攻击者可通过请求头注入任意命令（如 ;、&&、|、$() 等），导致服务器命令执行。此外，异常信息被包装为 ServletException 抛出，可能向客户端泄露内部执行细节。建议对输入做严格白名单校验，避免使用 shell 解释器，改用参数数组直接调用目标程序。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 70,
+      "quote": "argList.add(\"echo \" + bar);",
+      "title": "OS 命令注入：请求头数据直接拼接进 shell 命令行",
+      "reason": "第 44-48 行从请求头 BenchmarkTest00294 读取 param，第 51 行仅做 URL 解码，第 58 行将其赋给 bar，第 70 行把 \"echo \" + bar 作为单个字符串加入 argList，第 67-68 行（或 64-65 行）以 sh -c / cmd.exe /c 启动 shell 解释该字符串。由于 bar 完全由攻击者控制且未做任何白名单校验或转义，注入 ;、&&、|、$()、反引号等元字符即可执行任意系统命令，构成命令注入。",
+      "suggestion": "不要通过 shell 解释器执行拼接后的字符串：去掉 sh -c / cmd.exe /c，改为 ProcessBuilder 直接以参数数组调用目标程序（如 new ProcessBuilder(\"echo\", bar)），使参数不被 shell 解析；同时对 bar 做严格白名单校验（如仅允许字母数字），拒绝包含 shell 元字符的输入。",
+      "cwe": "CWE-78"
+    },
+    {
+      "severity": "medium",
+      "line": 80,
+      "quote": "throw new ServletException(e);",
+      "title": "异常信息直接抛出，可能泄露内部执行细节",
+      "reason": "第 77-81 行捕获 IOException 后把原始异常包装为 ServletException 抛出，容器可能将异常堆栈或消息返回给客户端，暴露命令执行路径、操作系统类型等内部信息，便于攻击者进一步利用。",
+      "suggestion": "记录日志后向客户端返回通用错误信息，避免将底层异常对象直接抛出或回显；如需保留诊断信息，仅在服务端日志中记录。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2681,
+  "generated_at": "2026-12-15T07:52:50.246877+00:00"
+}

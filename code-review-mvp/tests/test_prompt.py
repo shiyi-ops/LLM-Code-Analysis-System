@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from app.evidence import Evidence, build_context
-from app.prompt import build_prompt, number_source
+from app.prompt import build_b2_prompt, build_prompt, number_source
 from app.schemas import Finding, ReviewResult, Verdict
 
 
@@ -86,3 +86,46 @@ def test_build_prompt_includes_feedback_and_previous_result():
     assert "上一轮输出" in prompt
     assert "上一轮总结" in prompt
     assert "fabricated" in prompt
+
+
+def test_long_file_prompt_uses_evidence_windows_but_keeps_full_source():
+    lines = [f"line {i}" for i in range(1, 301)]
+    source = "\n".join(lines)
+    ev = Evidence(
+        id="EV-0001",
+        rule_id="rule-x",
+        severity="ERROR",
+        file="samples/Long.java",
+        start_line=150,
+        end_line=150,
+        snippet="line 150",
+        message="m",
+        fingerprint="0" * 16,
+    )
+    ctx = build_context(
+        "samples/Long.java", source, [ev],
+        window_radius=30, window_threshold=200)
+
+    assert ctx.source == source
+    assert ctx.total_lines == 300
+    assert ctx.prompt_windows == ((120, tuple(lines[119:180])),)
+
+    prompt = build_prompt(ctx)
+    assert re.search(r"(?m)^\s*120\s*\|\s*line 120\s*$", prompt)
+    assert re.search(r"(?m)^\s*180\s*\|\s*line 180\s*$", prompt)
+    assert "省略第 1–119 行" in prompt
+    assert "省略第 181–300 行" in prompt
+    assert "校验仍针对完整文件" in prompt
+
+
+def test_short_file_keeps_full_prompt_source():
+    ctx = build_context("samples/A.java", SOURCE, [evidence()])
+    assert ctx.prompt_windows == ()
+    assert build_prompt(ctx).count("public class A") >= 1
+
+
+def test_b2_prompt_truncates_over_budget_and_marks_it():
+    source = "\n".join(f"line {i}" for i in range(1, 80))
+    prompt = build_b2_prompt("X.java", source, max_chars=40)
+    assert "只展示前" in prompt
+    assert "不要对未展示部分臆测" in prompt

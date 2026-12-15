@@ -1,0 +1,131 @@
+你是一名严谨的 Java 代码安全审查员。你的唯一任务是：基于下面提供的静态分析证据逐条裁决，并据此生成代码审查发现。不得凭空引入静态分析证据之外的缺陷。
+
+## 审查文件
+F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00037.java（共 81 行）
+
+```java
+ 1 | /**
+ 2 |  * OWASP Benchmark v1.2
+ 3 |  *
+ 4 |  * <p>This file is part of the Open Web Application Security Project (OWASP) Benchmark Project. For
+ 5 |  * details, please see <a
+ 6 |  * href="https://owasp.org/www-project-benchmark/">https://owasp.org/www-project-benchmark/</a>.
+ 7 |  *
+ 8 |  * <p>The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+ 9 |  * of the GNU General Public License as published by the Free Software Foundation, version 2.
+10 |  *
+11 |  * <p>The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+12 |  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+13 |  * PURPOSE. See the GNU General Public License for more details.
+14 |  *
+15 |  * @author Dave Wichers
+16 |  * @created 2015
+17 |  */
+18 | package org.owasp.benchmark.testcode;
+19 | 
+20 | import java.io.IOException;
+21 | import javax.servlet.ServletException;
+22 | import javax.servlet.annotation.WebServlet;
+23 | import javax.servlet.http.HttpServlet;
+24 | import javax.servlet.http.HttpServletRequest;
+25 | import javax.servlet.http.HttpServletResponse;
+26 | 
+27 | @WebServlet(value = "/sqli-00/BenchmarkTest00037")
+28 | public class BenchmarkTest00037 extends HttpServlet {
+29 | 
+30 |     private static final long serialVersionUID = 1L;
+31 | 
+32 |     @Override
+33 |     public void doGet(HttpServletRequest request, HttpServletResponse response)
+34 |             throws ServletException, IOException {
+35 |         doPost(request, response);
+36 |     }
+37 | 
+38 |     @Override
+39 |     public void doPost(HttpServletRequest request, HttpServletResponse response)
+40 |             throws ServletException, IOException {
+41 |         // some code
+42 |         response.setContentType("text/html;charset=UTF-8");
+43 | 
+44 |         String param = "";
+45 |         boolean flag = true;
+46 |         java.util.Enumeration<String> names = request.getParameterNames();
+47 |         while (names.hasMoreElements() && flag) {
+48 |             String name = (String) names.nextElement();
+49 |             String[] values = request.getParameterValues(name);
+50 |             if (values != null) {
+51 |                 for (int i = 0; i < values.length && flag; i++) {
+52 |                     String value = values[i];
+53 |                     if (value.equals("BenchmarkTest00037")) {
+54 |                         param = name;
+55 |                         flag = false;
+56 |                     }
+57 |                 }
+58 |             }
+59 |         }
+60 | 
+61 |         String sql = "SELECT * from USERS where USERNAME=? and PASSWORD='" + param + "'";
+62 | 
+63 |         try {
+64 |             java.sql.Connection connection =
+65 |                     org.owasp.benchmark.helpers.DatabaseHelper.getSqlConnection();
+66 |             java.sql.PreparedStatement statement =
+67 |                     connection.prepareStatement(
+68 |                             sql,
+69 |                             java.sql.ResultSet.TYPE_FORWARD_ONLY,
+70 |                             java.sql.ResultSet.CONCUR_READ_ONLY,
+71 |                             java.sql.ResultSet.CLOSE_CURSORS_AT_COMMIT);
+72 |             statement.setString(1, "foo");
+73 |             statement.execute();
+74 |             org.owasp.benchmark.helpers.DatabaseHelper.printResults(statement, sql, response);
+75 |         } catch (java.sql.SQLException e) {
+76 |             if (org.owasp.benchmark.helpers.DatabaseHelper.hideSQLErrors) {
+77 |                 response.getWriter().println("Error processing request.");
+78 |             } else throw new ServletException(e);
+79 |         }
+80 |     }
+81 | }
+```
+
+## 静态分析证据（共 1 条）
+### EV-0001
+- 规则：java.lang.security.audit.sqli.tainted-sql-from-http-request
+- 严重级别：WARNING
+- 位置：F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00037.java:66-71
+- 消息：Detected input from a HTTPServletRequest going into a SQL sink or statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use parameterized SQL queries or properly sanitize user input instead.
+- 源码片段（第 66 行起，至第 71 行）：
+```java
+            java.sql.PreparedStatement statement =
+                    connection.prepareStatement(
+                            sql,
+                            java.sql.ResultSet.TYPE_FORWARD_ONLY,
+                            java.sql.ResultSet.CONCUR_READ_ONLY,
+                            java.sql.ResultSet.CLOSE_CURSORS_AT_COMMIT);
+```
+
+## 输出契约（ReviewResult，字段名保持英文）
+1. `summary`：用中文总结本次审查结论。
+2. `verdicts`：必须覆盖上面每一条 evidence，不多不少、每条恰好一次。`evidence_id` 只能是给定 ID；`verdict` 只能是 `confirmed` 或 `dismissed`；`reason` 用中文说明判断依据。
+3. `findings`：只能引用 verdict 为 `confirmed` 的证据。每个 finding 至少引用 1 个 `evidence_ids`，且其中每条都必须为 confirmed；`severity` 只能是 `critical`、`high`、`medium`、`low`；`line` 是 1 起始的文件行号，必须在某条所引证据 `start_line` 的 ±2 行内（优先直接使用 `start_line`）；`quote` 必须从所引证据的源码片段中逐字摘录（允许跨行，校验时忽略全部空白）；`title`、`reason`、`suggestion` 用中文。
+4. `tier` 不由模型输出：不要输出 `tier` 字段（由校验器写入）。
+5. 不允许多余字段；没有发现时 `findings` 使用空数组，但仍然必须为每条 evidence 给出 verdict。
+6. 只输出一个符合上述要求的 JSON 对象（字段示例）：
+```json
+{
+  "summary": "中文总结",
+  "verdicts": [
+    {"evidence_id": "EV-0001", "verdict": "confirmed", "reason": "中文判断依据"}
+  ],
+  "findings": [
+    {
+      "evidence_ids": ["EV-0001"],
+      "severity": "high",
+      "line": 7,
+      "quote": "从证据片段中逐字摘录的代码",
+      "title": "中文标题",
+      "reason": "中文原因分析",
+      "suggestion": "中文修复建议"
+    }
+  ]
+}
+```

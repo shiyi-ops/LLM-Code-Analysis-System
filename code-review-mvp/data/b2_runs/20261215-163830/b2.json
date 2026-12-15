@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-163830",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01812.java",
+  "summary": "该 Servlet 从请求中读取参数 BenchmarkTest01812，经内部类 Test 的 HashMap 中转后拼接到 SQL 语句中，并通过 JDBCtemplate.queryForObject 执行，构成典型的 SQL 注入（CWE-89）。虽然内部类最终返回的是 map 中的 \"keyA-20703\" 常量值（\"a_Value\"），使当前数据流在运行时被\"净化\"，但代码结构上仍将外部可控字符串直接拼接进 SQL，属于不安全写法，一旦中转逻辑变化即形成可利用注入点。此外，异常分支将完整 SQL 语句回显给客户端，泄露查询结构。建议改用参数化查询（占位符 + 参数绑定），并避免向响应输出 SQL 文本。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 50,
+      "quote": "                \"SELECT TOP 1 USERNAME from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造，存在 SQL 注入风险",
+      "reason": "第 45 行从请求中取得参数 param，第 47 行经 Test.doSomething 处理后得到 bar，第 49-50 行直接把 bar 拼接到 SQL 文本中，第 53-54 行以 queryForObject(sql, new Object[] {}, String.class) 执行，参数数组为空，说明没有任何占位符绑定。虽然当前 Test.doSomething 最终返回的是 map 中 \"keyA-20703\" 对应的常量 \"a_Value\"（第 82 行），使本次运行时的实际取值不可控，但拼接式 SQL 构造本身是不安全模式：只要中转逻辑（如第 81 行取回 param 的分支）被保留或修改，攻击者即可通过单引号等字符改变查询语义，绕过口令校验或读取任意数据。",
+      "suggestion": "使用参数化查询，将 SQL 改为 \"SELECT TOP 1 USERNAME from USERS where USERNAME='foo' and PASSWORD=?\"，并通过 JDBCtemplate.queryForObject(sql, new Object[] { bar }, String.class) 绑定参数；不要用字符串拼接把外部数据写入 SQL 文本。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 63,
+      "quote": "                                    + org.owasp.esapi.ESAPI.encoder().encodeForHTML(sql));",
+      "title": "异常分支将完整 SQL 语句回显给客户端",
+      "reason": "第 59-63 行在 EmptyResultDataAccessException 分支中把拼接后的 sql 变量（含用户输入片段）经 encodeForHTML 编码后写入响应。HTML 编码只能防止 XSS，无法阻止 SQL 结构信息泄露：攻击者可通过构造输入观察回显的语句，推断表名、列名与查询逻辑，为后续注入攻击提供便利。",
+      "suggestion": "不要在响应中输出 SQL 语句本身，改为返回固定的提示信息（如 \"No results returned.\"），并将详细 SQL 仅记录到服务端日志中。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3260,
+  "generated_at": "2026-12-15T08:38:42.743516+00:00"
+}

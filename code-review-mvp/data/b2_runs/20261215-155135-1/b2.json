@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155135-1",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00052.java",
+  "summary": "该 Servlet 将请求参数直接拼接进 SQL 调用语句（`{call ...}`）并交给 `prepareCall` 执行，构成典型的 SQL 注入（CWE-89）。参数来源为 `SeparateClassRequest.getTheValue(\"BenchmarkTest00052\")`，未经任何白名单校验、转义或参数化处理，攻击者可通过构造参数值改变存储过程调用结构，进而读取、篡改或破坏数据库数据。此外，第 60 行将拼接后的 SQL 语句回显到响应中，可能泄露内部 SQL 结构，属于信息泄露风险。建议改用参数化调用（`prepareCall(\"{call proc(?)}\")` 配合 `setXxx` 绑定参数），并对参数做严格白名单校验，同时避免将 SQL 文本输出给客户端。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 48,
+      "quote": "String sql = \"{call \" + param + \"}\";",
+      "title": "SQL 注入：请求参数直接拼接进存储过程调用语句",
+      "reason": "第 46 行从请求中取得参数 param，第 48 行直接以字符串拼接方式构造 `{call ...}` 调用语句，第 54-59 行将其交给 `connection.prepareCall(sql, ...)` 并执行 `executeQuery()`。由于 param 完全来自外部输入且未做任何校验、转义或参数化绑定，攻击者可通过注入引号、分号或额外 SQL 片段改变调用结构，实现任意 SQL 执行（如调用其他存储过程、注入子查询或注释掉后续语句），导致数据泄露、篡改甚至数据库被破坏。",
+      "suggestion": "使用参数化调用：`CallableStatement cs = connection.prepareCall(\"{call procName(?)}\")`，再通过 `cs.setString(1, param)` 绑定参数，禁止把外部输入拼进 SQL 文本；若存储过程名本身需动态选择，应使用固定白名单映射而非拼接。同时对 param 做长度与字符集白名单校验，并遵循最小权限原则配置数据库账号。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 60,
+      "quote": "org.owasp.benchmark.helpers.DatabaseHelper.printResults(rs, sql, response);",
+      "title": "SQL 语句文本回显到 HTTP 响应，泄露内部实现信息",
+      "reason": "第 60 行把包含用户输入拼接结果的 sql 变量与查询结果一并输出到 response。攻击者可借此观察拼接后的完整 SQL 结构，用于构造更精确的注入载荷（错误信息/语句回显辅助注入），同时向客户端暴露数据库表、存储过程等内部实现细节。",
+      "suggestion": "不要将 SQL 语句文本返回给客户端，仅输出业务数据；如需调试信息，应写入服务端日志并对日志访问做权限控制。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3154,
+  "generated_at": "2026-12-15T07:51:39.789329+00:00"
+}

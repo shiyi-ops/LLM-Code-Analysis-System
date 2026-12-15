@@ -1,0 +1,35 @@
+{
+  "run_id": "20261215-155645",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest01402.java",
+  "summary": "本次审查发现 1 处可确认的安全问题：第 69 行构造 LDAP 搜索过滤器时，将变量 bar 直接字符串拼接进 filter，而 bar 来源于请求参数名（第 45-58 行从 request.getParameterNames() 取值，经第 60 行 Test.doSomething 返回）。虽然第 128 行的三元表达式在常量条件下恒为真、实际返回常量 \"This_should_always_happen\"，但该数据流在源码层面仍构成不可信输入进入 LDAP 过滤器的路径，属于典型的 LDAP 注入（CWE-90）模式，且第 70 行已使用参数化占位符 {0} 说明本可安全处理。其余部分：第 82-97 行与第 105 行输出均经 ESAPI encodeForHTML 编码，未发现 XSS；第 107-114 行的异常处理与资源关闭逻辑未见明显缺陷。",
+  "findings": [
+    {
+      "severity": "high",
+      "line": 69,
+      "quote": "String filter = \"(&(objectclass=person))(|(uid=\" + bar + \")(street={0}))\";",
+      "title": "LDAP 搜索过滤器拼接不可信输入导致 LDAP 注入",
+      "reason": "第 69 行将变量 bar 直接以字符串拼接方式嵌入 LDAP 搜索过滤器 filter，随后在第 73 行通过 ctx.search(base, filter, filters, sc) 执行。bar 的来源是第 45-58 行从 request.getParameterNames()/getParameterValues() 读取的请求参数名（第 53 行 param = name），再经第 60 行 new Test().doSomething(request, param) 返回。虽然第 128 行的三元表达式 (7 * 18) + num > 200 在 num=106 时恒为真、实际返回常量 \"This_should_always_happen\"，但源码中仍存在从 HTTP 请求到 LDAP 过滤器的完整数据流，一旦该条件被修改或参数被替换，攻击者即可通过注入 LDAP 过滤器元字符（如 *、)(、| 等）改变查询语义，绕过认证或枚举目录数据。值得注意的是第 70 行已为 street 条件使用了参数化占位符 {0}，说明同一查询本可安全处理，而 uid 部分却采用了不安全的拼接方式。",
+      "suggestion": "不要将任何变量拼接进 LDAP 过滤器字符串。应像第 70 行那样使用参数化占位符，例如将过滤器改为 \"(&(objectclass=person))(|(uid={0})(street={1}))\" 并把 bar 与常量一并放入 Object[] filters 数组；或对 bar 使用 ESAPI 的 encodeForLDAP/encodeForDN 进行转义后再拼接。同时建议移除第 128 行这种恒真条件造成的死代码，使数据流清晰可审计。",
+      "cwe": "CWE-90"
+    }
+  ],
+  "finding_count": 1,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2953,
+  "generated_at": "2026-12-15T07:56:49.133821+00:00"
+}

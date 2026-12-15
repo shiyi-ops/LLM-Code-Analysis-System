@@ -1,0 +1,49 @@
+{
+  "run_id": "20261215-155954",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02099.java",
+  "summary": "该 Servlet 从 HTTP 请求头 BenchmarkTest02099 读取参数，经 URLDecoder 解码后传入 doSomething()，其中仅做了一次 Base64 编码再解码的往返变换（对内容无任何净化作用），随后直接拼接进 INSERT 语句并由 Statement.executeUpdate 执行，构成典型的 SQL 注入。此外，异常处理分支在 hideSQLErrors 为 false 时把 SQLException 包装为 ServletException 抛出，可能向客户端泄露数据库错误细节。建议使用 PreparedStatement 参数化查询，并对错误信息做统一处理。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 55,
+      "quote": "String sql = \"INSERT INTO users (username, password) VALUES ('foo','\" + bar + \"')\";",
+      "title": "SQL 注入：请求头参数直接拼接进 SQL 语句",
+      "reason": "bar 来源于 request.getHeaders(\"BenchmarkTest02099\") 的请求头值（第 44-48 行），经 URLDecoder.decode 解码（第 51 行）后由 doSomething() 返回。doSomething() 中仅执行 Base64 编码再解码的往返操作（第 74-79 行），该变换是可逆的、不改变内容语义，因此攻击者可通过构造包含单引号等字符的请求头值闭合字符串字面量，注入任意 SQL 片段。第 60 行 statement.executeUpdate(sql) 直接执行该拼接语句，属于不可信输入进入 SQL 解释器的典型 SQL 注入。",
+      "suggestion": "改用 java.sql.PreparedStatement，将 SQL 写成 \"INSERT INTO users (username, password) VALUES ('foo', ?)\"，通过 setString(1, bar) 绑定参数；同时可对输入做白名单校验。不要依赖 Base64 往返等可逆变换作为安全过滤。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 65,
+      "quote": "} else throw new ServletException(e);",
+      "title": "数据库异常信息可能泄露给客户端",
+      "reason": "当 DatabaseHelper.hideSQLErrors 为 false 时，捕获到的 java.sql.SQLException 被直接包装为 ServletException 抛出（第 62-65 行）。容器通常会把异常堆栈或错误消息返回给客户端，其中可能包含 SQL 语句结构、表名、列名等敏感信息，为攻击者进一步利用注入提供便利。",
+      "suggestion": "统一在服务端记录异常详情（如使用日志框架），对客户端仅返回通用错误提示；避免将底层 SQLException 直接抛出到响应中。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 2,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 0,
+  "raw_hallucination_rate": 0.0,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 2688,
+  "generated_at": "2026-12-15T07:59:58.423037+00:00"
+}

@@ -24,11 +24,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
+from . import config
 from .scanner import Finding, project_root
 
 ID_PREFIX = "EV-"
 FINGERPRINT_HEX = 16
 _FINGERPRINT_SEP = "\x1f"
+DEFAULT_WINDOW_RADIUS = 30
+DEFAULT_WINDOW_THRESHOLD_LINES = 200
 
 
 class EvidenceError(RuntimeError):
@@ -84,12 +87,18 @@ def fingerprint_of(rule_id: str, file: str, start_line: int, end_line: int,
 
 @dataclass(frozen=True)
 class Context:
-    """Full-file review context; the seam for future line-window slicing."""
+    """Review context.
+
+    ``source`` always keeps the complete file (for audits).  ``prompt_windows``
+    is the FR-04 prompt view: an optional tuple of ``(start_line, lines)``
+    slices around evidence; empty means the prompt shows the full source.
+    """
 
     file: str
     source: str
     total_lines: int
     evidences: tuple[Evidence, ...]
+    prompt_windows: tuple[tuple[int, tuple[str, ...]], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -105,6 +114,7 @@ class Evidence:
     snippet: str
     message: str
     fingerprint: str
+    cwe: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -117,6 +127,7 @@ class Evidence:
             "snippet": self.snippet,
             "message": self.message,
             "fingerprint": self.fingerprint,
+            "cwe": self.cwe,
         }
 
     @classmethod
@@ -132,6 +143,7 @@ class Evidence:
                 snippet=str(data["snippet"]),
                 message=str(data["message"]),
                 fingerprint=str(data["fingerprint"]),
+                cwe=(str(data["cwe"]) if data.get("cwe") not in (None, "") else None),
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise EvidenceError(f"malformed evidence: {exc}") from exc
@@ -177,21 +189,89 @@ def build_evidence(findings: Iterable[Finding], root: Path | None = None,
             snippet=snippet,
             message=finding.message,
             fingerprint=fp,
+            cwe=finding.cwe,
         ))
     return evidence
 
 
-def build_context(file: str, file_code: str, evidences: Iterable[Evidence]) -> Context:
-    """Build the full-file review context.
+def _int_config(name: str, default: int) -> int:
+    raw = config.get(name, str(default))
+    try:
+        return int(str(raw))
+    except (TypeError, ValueError):
+        return default
 
-    The M2 loop passes the whole file and line count; the single seam to add
-    ±30-line windowing and a token budget later is this function.
+
+def window_settings(
+    radius: int | None = None,
+    threshold: int | None = None,
+) -> tuple[int, int]:
+    """Return ``(radius, threshold)`` for FR-04 prompt windowing."""
+    if radius is None:
+        radius = _int_config("PROMPT_WINDOW_RADIUS", DEFAULT_WINDOW_RADIUS)
+    if threshold is None:
+        threshold = _int_config(
+            "PROMPT_WINDOW_THRESHOLD_LINES", DEFAULT_WINDOW_THRESHOLD_LINES)
+    return max(0, int(radius)), max(0, int(threshold))
+
+
+def _prompt_windows(
+    lines: Sequence[str],
+    evidences: Iterable[Evidence],
+    radius: int,
+) -> tuple[tuple[int, tuple[str, ...]], ...]:
+    total_lines = len(lines)
+    spans: list[tuple[int, int]] = []
+    for ev in evidences:
+        start = max(1, ev.start_line - radius)
+        end = min(total_lines, ev.end_line + radius)
+        if start <= end:
+            spans.append((start, end))
+    if not spans:
+        return ()
+    spans.sort()
+    merged: list[tuple[int, int]] = []
+    for start, end in spans:
+        if merged and start <= merged[-1][1] + 1:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    windows = tuple(
+        (start, tuple(lines[start - 1:end]))
+        for start, end in merged
+    )
+    if sum(len(part) for _, part in windows) >= total_lines:
+        return ()
+    return windows
+
+
+def build_context(
+    file: str,
+    file_code: str,
+    evidences: Iterable[Evidence],
+    *,
+    window_radius: int | None = None,
+    window_threshold: int | None = None,
+) -> Context:
+    """Build the review context.
+
+    Files longer than the threshold get a prompt view containing only the
+    evidence windows (±radius, merged); shorter files keep the full source.
+    ``Context.source`` and ``Context.total_lines`` always describe the complete
+    file so validation still runs against the real file length.
     """
+    lines = file_code.splitlines()
+    evidence_tuple = tuple(evidences)
+    radius, threshold = window_settings(window_radius, window_threshold)
+    windows: tuple[tuple[int, tuple[str, ...]], ...] = ()
+    if threshold > 0 and len(lines) > threshold and evidence_tuple:
+        windows = _prompt_windows(lines, evidence_tuple, radius)
     return Context(
         file=file,
         source=file_code,
-        total_lines=len(file_code.splitlines()),
-        evidences=tuple(evidences),
+        total_lines=len(lines),
+        evidences=evidence_tuple,
+        prompt_windows=windows,
     )
 
 
@@ -213,6 +293,8 @@ def to_json(evidence: Iterable[Evidence]) -> str:
 
 __all__ = [
     "Context",
+    "DEFAULT_WINDOW_RADIUS",
+    "DEFAULT_WINDOW_THRESHOLD_LINES",
     "Evidence",
     "EvidenceError",
     "build_context",
@@ -222,4 +304,5 @@ __all__ = [
     "group_by_file",
     "read_source",
     "to_json",
+    "window_settings",
 ]

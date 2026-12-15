@@ -1,0 +1,65 @@
+{
+  "run_id": "20261215-160214",
+  "status": "completed",
+  "file": "F:/desktop/Graduation Project/owasp-bench/src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02736.java",
+  "summary": "该 Servlet 从请求中读取参数 BenchmarkTest02736，经 doSomething/ThingFactory 处理后直接字符串拼接进 SQL 语句并交给 JDBCtemplate.queryForMap 执行，构成典型的 SQL 注入（CWE-89）。此外，异常分支将完整 SQL 语句回显到响应中，泄露查询结构；DataAccessException 分支在 hideSQLErrors 为 false 时把底层异常包装为 ServletException 抛出，可能向客户端暴露数据库错误细节。建议改用参数化查询（PreparedStatement 占位符）并避免回显 SQL 与底层异常信息。",
+  "findings": [
+    {
+      "severity": "critical",
+      "line": 50,
+      "quote": "        String sql =\n                \"SELECT TOP 1 userid from USERS where USERNAME='foo' and PASSWORD='\" + bar + \"'\";",
+      "title": "SQL 语句通过字符串拼接构造，存在 SQL 注入",
+      "reason": "第 45 行从请求参数 BenchmarkTest02736 取值，经第 47 行 doSomething（内部调用 ThingFactory.createThing() 返回的 thing.doSomething(param)）处理后得到 bar，第 50 行直接把 bar 拼接到 SQL 文本中，第 53 行通过 JDBCtemplate.queryForMap(sql) 执行。攻击者只需在参数中注入单引号及 SQL 片段（如 ' OR '1'='1）即可改变查询语义，绕过用户名/口令校验或读取任意数据。中间经过 ThingFactory/ThingInterface 的间接调用并不能消除污点，参数仍完全受外部控制。",
+      "suggestion": "使用参数化查询：将 SQL 改为 \"SELECT TOP 1 userid from USERS where USERNAME='foo' and PASSWORD=?\"，并通过 PreparedStatement 的 setString(1, bar) 或 Spring 的 JdbcTemplate.queryForMap(sql, bar) 传入参数值，禁止任何形式的字符串拼接；同时可对输入做长度与字符白名单校验作为纵深防御。",
+      "cwe": "CWE-89"
+    },
+    {
+      "severity": "medium",
+      "line": 62,
+      "quote": "                                    + org.owasp.esapi.ESAPI.encoder().encodeForHTML(sql));",
+      "title": "异常分支将完整 SQL 语句回显给客户端",
+      "reason": "在 EmptyResultDataAccessException 分支中，程序把拼接后的 sql 变量（含用户可控的 bar 内容）经 encodeForHTML 编码后写入响应。HTML 编码只能防止 XSS，无法阻止信息泄露：攻击者可通过构造输入观察回显的 SQL 文本，从而推断表名、列名与查询结构，为 SQL 注入利用提供便利。",
+      "suggestion": "不要在响应中回显 SQL 语句，改为返回固定的提示信息（如 \"No results returned.\"），必要时仅将 SQL 记录到服务端日志中并做脱敏处理。",
+      "cwe": "CWE-209"
+    },
+    {
+      "severity": "low",
+      "line": 66,
+      "quote": "            } else throw new ServletException(e);",
+      "title": "数据库异常被直接包装抛出，可能泄露底层错误细节",
+      "reason": "当 DatabaseHelper.hideSQLErrors 为 false 时，DataAccessException 被原样包装为 ServletException 抛出，容器默认错误页可能把数据库驱动返回的异常消息（含 SQL 片段、表结构等）呈现给客户端，形成信息泄露面。",
+      "suggestion": "统一在服务端记录异常详情（日志），对客户端只返回通用错误提示；若必须抛出异常，应抛出不含底层细节的自定义异常，并确保容器错误页不输出堆栈信息。",
+      "cwe": "CWE-209"
+    }
+  ],
+  "finding_count": 3,
+  "hallucination_checks": [
+    {
+      "index": 0,
+      "passed": false,
+      "failures": [
+        "R1: 第 50 行附近找不到 quote"
+      ]
+    },
+    {
+      "index": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "index": 2,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "hallucination_failed": 1,
+  "raw_hallucination_rate": 0.3333333333333333,
+  "requested_model": "deepseek-chat",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-15",
+  "prompt_version": "b2-v1",
+  "elapsed_ms": 3882,
+  "generated_at": "2026-12-15T08:02:19.251167+00:00"
+}
