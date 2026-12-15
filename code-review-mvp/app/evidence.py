@@ -83,6 +83,16 @@ def fingerprint_of(rule_id: str, file: str, start_line: int, end_line: int,
 
 
 @dataclass(frozen=True)
+class Context:
+    """Full-file review context; the seam for future line-window slicing."""
+
+    file: str
+    source: str
+    total_lines: int
+    evidences: tuple[Evidence, ...]
+
+
+@dataclass(frozen=True)
 class Evidence:
     """One normalised static-analysis warning, citable as ``EV-xxxx``."""
 
@@ -171,6 +181,20 @@ def build_evidence(findings: Iterable[Finding], root: Path | None = None,
     return evidence
 
 
+def build_context(file: str, file_code: str, evidences: Iterable[Evidence]) -> Context:
+    """Build the full-file review context.
+
+    The M2 loop passes the whole file and line count; the single seam to add
+    ±30-line windowing and a token budget later is this function.
+    """
+    return Context(
+        file=file,
+        source=file_code,
+        total_lines=len(file_code.splitlines()),
+        evidences=tuple(evidences),
+    )
+
+
 def group_by_file(evidence: Iterable[Evidence]) -> dict[str, list[Evidence]]:
     """Group evidence by file, preserving the deterministic order."""
     grouped: dict[str, list[Evidence]] = {}
@@ -188,8 +212,10 @@ def to_json(evidence: Iterable[Evidence]) -> str:
 
 
 __all__ = [
+    "Context",
     "Evidence",
     "EvidenceError",
+    "build_context",
     "build_evidence",
     "extract_snippet",
     "fingerprint_of",
