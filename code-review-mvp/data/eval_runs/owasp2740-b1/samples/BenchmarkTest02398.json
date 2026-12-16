@@ -1,0 +1,39 @@
+{
+  "sample_id": "BenchmarkTest02398",
+  "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02398.java",
+  "is_vulnerable": false,
+  "mode": "B1",
+  "status": "completed",
+  "error": null,
+  "counts": {
+    "samples_completed": 1,
+    "samples_failed": 0,
+    "finding_total": 0,
+    "matched_findings": 0,
+    "defect_total": 0,
+    "line_hit": 0,
+    "line_applicable": 0,
+    "raw_total": 0,
+    "raw_failed": 0,
+    "grounded_total": 0,
+    "grounded_passed": 0,
+    "dismissed_total": 0,
+    "dismissed_errors": 0
+  },
+  "metrics": {
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "line_hit_rate": null,
+    "raw_hallucination_rate": null,
+    "grounded_rate": null,
+    "residual_hallucination_rate": null,
+    "dismissal_error_rate": null
+  },
+  "details": {
+    "mode": "B1",
+    "finding_count": 0,
+    "rule_ids": [],
+    "note": "B1 无 LLM；raw/grounded 按全部告警通过（0 条时为 N/A）"
+  }
+}

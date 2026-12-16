@@ -1,0 +1,27 @@
+{
+  "config": {
+    "mode": "B1",
+    "sample_ids_hash": "82e261410b11a1c1",
+    "sample_count": 2740,
+    "source_root": "F:\\desktop\\Graduation Project\\owasp-bench",
+    "model": "",
+    "line_tolerance": 2,
+    "prompt_version": ""
+  },
+  "started_at": "2026-12-16T01:51:45.077658+00:00",
+  "updated_at": "2026-12-16T01:51:50.477425+00:00",
+  "ground_truth_count": 2740,
+  "completed_count": 2740,
+  "failed_count": 0,
+  "metadata": {
+    "rule_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+    "semgrep_version": "1.189.0",
+    "tier_b_model": "deepseek-chat",
+    "semgrep_mode": "batch",
+    "semgrep_raw_file": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\eval_runs\\owasp2740\\semgrep_raw.json",
+    "model": "",
+    "prompt_version": "",
+    "timestamp": "2026-12-16T01:51:50.339293+00:00"
+  },
+  "csv": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\eval_runs\\owasp2740-b1\\metrics.csv"
+}

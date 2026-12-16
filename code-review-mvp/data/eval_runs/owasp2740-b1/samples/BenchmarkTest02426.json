@@ -1,0 +1,41 @@
+{
+  "sample_id": "BenchmarkTest02426",
+  "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02426.java",
+  "is_vulnerable": true,
+  "mode": "B1",
+  "status": "completed",
+  "error": null,
+  "counts": {
+    "samples_completed": 1,
+    "samples_failed": 0,
+    "finding_total": 1,
+    "matched_findings": 1,
+    "defect_total": 1,
+    "line_hit": 0,
+    "line_applicable": 0,
+    "raw_total": 1,
+    "raw_failed": 0,
+    "grounded_total": 1,
+    "grounded_passed": 1,
+    "dismissed_total": 0,
+    "dismissed_errors": 0
+  },
+  "metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "line_hit_rate": null,
+    "raw_hallucination_rate": 0.0,
+    "grounded_rate": 1.0,
+    "residual_hallucination_rate": 0.0,
+    "dismissal_error_rate": null
+  },
+  "details": {
+    "mode": "B1",
+    "finding_count": 1,
+    "rule_ids": [
+      "java.lang.security.audit.crypto.weak-random"
+    ],
+    "note": "B1 无 LLM；raw/grounded 按全部告警通过（0 条时为 N/A）"
+  }
+}

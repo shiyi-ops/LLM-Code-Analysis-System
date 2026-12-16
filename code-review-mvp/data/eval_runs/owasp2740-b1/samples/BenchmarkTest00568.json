@@ -1,0 +1,42 @@
+{
+  "sample_id": "BenchmarkTest00568",
+  "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest00568.java",
+  "is_vulnerable": true,
+  "mode": "B1",
+  "status": "completed",
+  "error": null,
+  "counts": {
+    "samples_completed": 1,
+    "samples_failed": 0,
+    "finding_total": 2,
+    "matched_findings": 1,
+    "defect_total": 1,
+    "line_hit": 0,
+    "line_applicable": 0,
+    "raw_total": 2,
+    "raw_failed": 0,
+    "grounded_total": 2,
+    "grounded_passed": 2,
+    "dismissed_total": 0,
+    "dismissed_errors": 0
+  },
+  "metrics": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "line_hit_rate": null,
+    "raw_hallucination_rate": 0.0,
+    "grounded_rate": 1.0,
+    "residual_hallucination_rate": 0.5,
+    "dismissal_error_rate": null
+  },
+  "details": {
+    "mode": "B1",
+    "finding_count": 2,
+    "rule_ids": [
+      "java.lang.security.audit.tainted-cmd-from-http-request",
+      "java-system-out"
+    ],
+    "note": "B1 无 LLM；raw/grounded 按全部告警通过（0 条时为 N/A）"
+  }
+}
