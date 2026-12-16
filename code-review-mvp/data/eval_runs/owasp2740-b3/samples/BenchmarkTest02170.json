@@ -3,23 +3,52 @@
   "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02170.java",
   "is_vulnerable": true,
   "mode": "B3",
-  "status": "failed",
-  "error": "LLM 调用失败：InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for ReviewResult\n  Invalid JSON: expected `,` or `}` at line 1 column 1812 [type=json_invalid, input_value='{\"summary\": \"确认存...e64 往返处理。\"}]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid\n</exception>\n<completion>\n    ChatCompletion(id='ac3f8da6-9d60-4254-a6a9-e306d9efd13a', choices=[Choice(finish_reason='tool_calls', index=0, logprobs=None, message=ChatCompletionMessage(content='', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=[ChatCompletionMessageFunctionToolCall(id='call_00_zwcaEtUhukUDaY8p8I1Y7125', function=Function(arguments='{\"summary\": \"确认存在一处 SQL 注入风险：HTTP 请求参数经 Base64 编解码往返后未做任何净化，直接拼接进存储过程调用语句并交给 prepareCall 执行。Base64 编解码是可逆变换，不构成有效防护，攻击者可通过参数注入任意 SQL/存储过程调用内容。建议改用参数化调用（CallableStatement 占位符）或严格白名单校验。\", \"verdicts\": [{\"evidence_id\": \"EV-0001\", \"verdict\": \"confirmed\", \"reason\": \"第 43 行从 request.getParameter 获取用户输入，第 46 行经 doSomething 处理，而 doSomething 仅做 Base64 编码再解码的往返变换（第 74-77 行），属于可逆变换，未做任何白名单或转义净化；第 48 行将结果直接拼接为 \\\\\"{call \\\\\" + bar + \\\\\"}\\\\\"，第 53-58 行以该字符串调用 connection.prepareCall(sql, ...)，用户输入完整进入 SQL 语句文本，构成 SQL 注入。证据描述与代码事实一致。\"}], \"findings\": [{\"evidence_ids\": [\"EV-0001\"], \"severity\": \"high\", \"line\": 53, \"quote\": \"java.sql.CallableStatement statement =\\\\n                    connection.prepareCall(\\\\n                            sql,\", \"title\": \"HTTP 请求参数拼接进存储过程调用语句导致 SQL 注入\", \"reason\": \"第 43 行 request.getParameter(\\\\\"BenchmarkTest02170\\\\\") 取得的参数经 doSomething 中的 Base64 编码/解码往返（第 74-77 行）后原样返回，该变换可逆、不具备任何净化作用；第 48 行将其直接拼接为 \\\\\"{call \\\\\" + bar + \\\\\"}\\\\\"，并在第 53-58 行作为 SQL 文本传入 connection.prepareCall，攻击者可通过参数注入任意 SQL 片段或存储过程调用，导致 SQL 注入。\", \"suggestion\": \"不要拼接用户输入构造 SQL 文本。改为使用参数化调用，例如 connection.prepareCall(\\\\\"{call procName(?)}\") 并通过 statement.setString(1, bar) 绑定参数；若存储过程名必须动态指定，则应对其做严格白名单校验（仅允许预定义的合法过程名），并移除无意义的 Base64 往返处理。\"}]}', name='ReviewResult'), type='function', index=0)]))], created=1797390249, model='deepseek-flash', object='chat.completion', moderation=None, service_tier=None, system_fingerprint='73542ed2c8053d571c85d712aa4ac397', usage=CompletionUsage(completion_tokens=567, prompt_tokens=2326, total_tokens=2893, completion_tokens_details=CompletionTokensDetails(accepted_prediction_tokens=None, audio_tokens=0, reasoning_tokens=0, rejected_prediction_tokens=None), prompt_tokens_details=PromptTokensDetails(audio_tokens=0, cache_write_tokens=None, cached_tokens=640), prompt_cache_hit_tokens=640, prompt_cache_miss_tokens=1686))\n</completion>\n</generation>\n\n<generation number=\"2\">\n<exception>\n    4 validation errors for ReviewResult\nsummary\n  Field required [type=missing, input_value={'arguments': '{\"summary\"...64 往返处理。\"}]}'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nverdicts\n  Field required [type=missing, input_value={'arguments': '{\"summary\"...64 往返处理。\"}]}'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nfindings\n  Field required [type=missing, input_value={'arguments': '{\"summary\"...64 往返处理。\"}]}'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\narguments\n  Extra inputs are not permitted [type=extra_forbidden, input_value='{\"summary\": \"确认存...e64 往返处理。\"}]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\n</exception>\n<completion>\n    ChatCompletion(id='e2a20b36-d403-46a7-b3f0-5af7e6185d05', choices=[Choice(finish_reason='tool_calls', index=0, logprobs=None, message=ChatCompletionMessage(content='', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=[ChatCompletionMessageFunctionToolCall(id='call_00_HNBnXvyBpW4aZL2lqs3u3115', function=Function(arguments='{\"arguments\": \"{\\\\\"summary\\\\\": \\\\\"确认存在一处 SQL 注入风险：HTTP 请求参数经 Base64 编解码往返后未做任何净化，直接拼接进存储过程调用语句并交给 prepareCall 执行。Base64 编解码是可逆变换，不构成有效防护，攻击者可通过参数注入任意 SQL 或存储过程调用内容。建议改用参数化调用（CallableStatement 占位符）或严格白名单校验。\\\\\", \\\\\"verdicts\\\\\": [{\\\\\"evidence_id\\\\\": \\\\\"EV-0001\\\\\", \\\\\"verdict\\\\\": \\\\\"confirmed\\\\\", \\\\\"reason\\\\\": \\\\\"第 43 行从 request.getParameter 获取用户输入，第 46 行经 doSomething 处理，而 doSomething 仅做 Base64 编码再解码的往返变换（第 74-77 行），属于可逆变换，未做任何白名单或转义净化；第 48 行将结果直接拼接为 {call + bar + }，第 53-58 行以该字符串调用 connection.prepareCall(sql, ...)，用户输入完整进入 SQL 语句文本，构成 SQL 注入。证据描述与代码事实一致。\\\\\"}], \\\\\"findings\\\\\": [{\\\\\"evidence_ids\\\\\": [\\\\\"EV-0001\\\\\"], \\\\\"severity\\\\\": \\\\\"high\\\\\", \\\\\"line\\\\\": 53, \\\\\"quote\\\\\": \\\\\"java.sql.CallableStatement statement =\\\\\\\\n                    connection.prepareCall(\\\\\\\\n                            sql,\\\\\", \\\\\"title\\\\\": \\\\\"HTTP 请求参数拼接进存储过程调用语句导致 SQL 注入\\\\\", \\\\\"reason\\\\\": \\\\\"第 43 行 request.getParameter 取得的参数经 doSomething 中的 Base64 编码与解码往返（第 74-77 行）后原样返回，该变换可逆、不具备任何净化作用；第 48 行将其直接拼接为存储过程调用语句文本，并在第 53-58 行作为 SQL 文本传入 connection.prepareCall，攻击者可通过参数注入任意 SQL 片段或存储过程调用，导致 SQL 注入。\\\\\", \\\\\"suggestion\\\\\": \\\\\"不要拼接用户输入构造 SQL 文本。改为使用参数化调用，例如 connection.prepareCall 传入带占位符的调用语句，再通过 statement.setString(1, bar) 绑定参数；若存储过程名必须动态指定，则应对其做严格白名单校验（仅允许预定义的合法过程名），并移除无意义的 Base64 往返处理。\\\\\"}]}\"}', name='ReviewResult'), type='function', index=0)]))], created=1797390251, model='deepseek-flash', object='chat.completion', moderation=None, service_tier=None, system_fingerprint='73542ed2c8053d571c85d712aa4ac397', usage=CompletionUsage(completion_tokens=1104, prompt_tokens=5307, total_tokens=6411, completion_tokens_details=CompletionTokensDetails(accepted_prediction_tokens=None, audio_tokens=0, reasoning_tokens=0, rejected_prediction_tokens=None), prompt_tokens_details=PromptTokensDetails(audio_tokens=0, cache_write_tokens=None, cached_tokens=2944), prompt_cache_hit_tokens=2944, prompt_cache_miss_tokens=2363))\n</completion>\n</generation>\n\n</failed_attempts>\n\n<last_exception>\n    4 validation errors for ReviewResult\nsummary\n  Field required [type=missing, input_value={'arguments': '{\"summary\"...64 往返处理。\"}]}'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nverdicts\n  Field required [type=missing, input_value={'arguments': '{\"summary\"...64 往返处理。\"}]}'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nfindings\n  Field required [type=missing, input_value={'arguments': '{\"summary\"...64 往返处理。\"}]}'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\narguments\n  Extra inputs are not permitted [type=extra_forbidden, input_value='{\"summary\": \"确认存...e64 往返处理。\"}]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\n</last_exception>",
+  "status": "completed",
+  "error": null,
   "counts": {
-    "samples_completed": 0,
-    "samples_failed": 1,
-    "finding_total": 0,
-    "matched_findings": 0,
+    "samples_completed": 1,
+    "samples_failed": 0,
+    "finding_total": 1,
+    "matched_findings": 1,
     "defect_total": 1,
     "line_hit": 0,
     "line_applicable": 0,
-    "raw_total": 0,
+    "raw_total": 2,
     "raw_failed": 0,
-    "grounded_total": 0,
-    "grounded_passed": 0,
+    "grounded_total": 2,
+    "grounded_passed": 2,
     "dismissed_total": 0,
     "dismissed_errors": 0
   },
-  "metrics": {},
-  "details": {}
+  "metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "line_hit_rate": null,
+    "raw_hallucination_rate": 0.0,
+    "grounded_rate": 1.0,
+    "residual_hallucination_rate": 0.0,
+    "dismissal_error_rate": null
+  },
+  "details": {
+    "mode": "B3",
+    "ablation": null,
+    "run_id": "20261216-164824",
+    "run_dir": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\runs\\20261216-164824",
+    "prompt_version": "m2-v1",
+    "requested_model": "deepseek-chat",
+    "response_models": [
+      "deepseek-flash"
+    ],
+    "snapshot_date": "2026-12-15",
+    "semantic_retry_count": 0,
+    "complete": true,
+    "evidence_count": 1,
+    "verdict_count": 1,
+    "finding_count": 1,
+    "rewritten_finding_count": 0,
+    "raw_total": 2,
+    "raw_failed": 0,
+    "note": "只统计最终 A 级结论；Tier B 不参与精确率/幻觉率"
+  }
 }

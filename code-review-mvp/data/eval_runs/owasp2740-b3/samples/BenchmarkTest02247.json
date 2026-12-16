@@ -3,11 +3,11 @@
   "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02247.java",
   "is_vulnerable": false,
   "mode": "B3",
-  "status": "failed",
-  "error": "LLM 调用失败：InstructorRetryException: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 3ff86e92-ed78-4af0-a777-b4a43d02bceb)', 'type': 'insufficient_balance_error', 'param': None, 'code': 'insufficient_balance_error'}}",
+  "status": "completed",
+  "error": null,
   "counts": {
-    "samples_completed": 0,
-    "samples_failed": 1,
+    "samples_completed": 1,
+    "samples_failed": 0,
     "finding_total": 0,
     "matched_findings": 0,
     "defect_total": 0,
@@ -20,6 +20,35 @@
     "dismissed_total": 0,
     "dismissed_errors": 0
   },
-  "metrics": {},
-  "details": {}
+  "metrics": {
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "line_hit_rate": null,
+    "raw_hallucination_rate": null,
+    "grounded_rate": null,
+    "residual_hallucination_rate": null,
+    "dismissal_error_rate": null
+  },
+  "details": {
+    "mode": "B3",
+    "ablation": null,
+    "run_id": "20261216-165055",
+    "run_dir": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\runs\\20261216-165055",
+    "prompt_version": "m2-v1",
+    "requested_model": "deepseek-chat",
+    "response_models": [
+      "deepseek-flash"
+    ],
+    "snapshot_date": "2026-12-15",
+    "semantic_retry_count": 0,
+    "complete": true,
+    "evidence_count": 0,
+    "verdict_count": 0,
+    "finding_count": 0,
+    "rewritten_finding_count": 0,
+    "raw_total": 0,
+    "raw_failed": 0,
+    "note": "只统计最终 A 级结论；Tier B 不参与精确率/幻觉率"
+  }
 }
