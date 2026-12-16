@@ -9,6 +9,19 @@
     "prompt_version": "m2-v1"
   },
   "started_at": "2026-12-16T01:52:04.117428+00:00",
-  "updated_at": "2026-12-16T01:52:04.118499+00:00",
-  "ground_truth_count": 2740
+  "updated_at": "2026-12-16T03:14:17.440573+00:00",
+  "ground_truth_count": 2740,
+  "completed_count": 2174,
+  "failed_count": 566,
+  "metadata": {
+    "rule_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+    "semgrep_version": "1.189.0",
+    "tier_b_model": "deepseek-chat",
+    "semgrep_mode": "batch",
+    "semgrep_raw_file": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\eval_runs\\owasp2740\\semgrep_raw.json",
+    "model": "deepseek-chat",
+    "prompt_version": "m2-v1",
+    "timestamp": "2026-12-16T03:14:17.288421+00:00"
+  },
+  "csv": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\eval_runs\\owasp2740-b3\\metrics.csv"
 }

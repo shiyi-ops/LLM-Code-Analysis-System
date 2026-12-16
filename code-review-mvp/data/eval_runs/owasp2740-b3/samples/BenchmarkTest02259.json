@@ -1,0 +1,25 @@
+{
+  "sample_id": "BenchmarkTest02259",
+  "file": "src/main/java/org/owasp/benchmark/testcode/BenchmarkTest02259.java",
+  "is_vulnerable": false,
+  "mode": "B3",
+  "status": "failed",
+  "error": "LLM 调用失败：InstructorRetryException: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 4a2a2eaf-1e76-439a-806d-44c6b750906c)', 'type': 'insufficient_balance_error', 'param': None, 'code': 'insufficient_balance_error'}}",
+  "counts": {
+    "samples_completed": 0,
+    "samples_failed": 1,
+    "finding_total": 0,
+    "matched_findings": 0,
+    "defect_total": 0,
+    "line_hit": 0,
+    "line_applicable": 0,
+    "raw_total": 0,
+    "raw_failed": 0,
+    "grounded_total": 0,
+    "grounded_passed": 0,
+    "dismissed_total": 0,
+    "dismissed_errors": 0
+  },
+  "metrics": {},
+  "details": {}
+}
