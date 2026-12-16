@@ -1,0 +1,197 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.crypto.use-of-sha1",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01246.java",
+      "start": {
+        "line": 49,
+        "col": 13,
+        "offset": 1843
+      },
+      "end": {
+        "line": 49,
+        "col": 101,
+        "offset": 1931
+      },
+      "extra": {
+        "message": "Detected SHA1 hash algorithm which is considered insecure. SHA1 is not collision resistant and is therefore not suitable as a cryptographic signature. Instead, use PBKDF2 for password hashing or SHA256 or SHA512 for other hash function applications.",
+        "metadata": {
+          "functional-categories": [
+            "crypto::search::hash-algorithm::javax.crypto"
+          ],
+          "owasp": [
+            "A03:2017 - Sensitive Data Exposure",
+            "A02:2021 - Cryptographic Failures",
+            "A04:2025 - Cryptographic Failures"
+          ],
+          "cwe": [
+            "CWE-328: Use of Weak Hash"
+          ],
+          "source-rule-url": "https://find-sec-bugs.github.io/bugs.htm#WEAK_MESSAGE_DIGEST_SHA1",
+          "asvs": {
+            "control_id": "6.2.5 Insecure Algorithm",
+            "control_url": "https://github.com/OWASP/ASVS/blob/master/4.0/en/0x14-V6-Cryptography.md#v62-algorithms",
+            "section": "V6 Stored Cryptography Verification Requirements",
+            "version": "4"
+          },
+          "category": "security",
+          "technology": [
+            "java"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A02_2021-Cryptographic_Failures"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "likelihood": "MEDIUM",
+          "impact": "MEDIUM",
+          "confidence": "HIGH"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.java-system-out",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01246.java",
+      "start": {
+        "line": 89,
+        "col": 13,
+        "offset": 3857
+      },
+      "end": {
+        "line": 90,
+        "col": 132,
+        "offset": 4009
+      },
+      "extra": {
+        "message": "Direct System.out usage; use a logging framework instead",
+        "metadata": {
+          "cwe": [
+            "CWE-532: Insertion of Sensitive Information into Log File"
+          ],
+          "confidence": "HIGH",
+          "defect": "D6"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "rules.java-system-out",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01246.java",
+      "start": {
+        "line": 93,
+        "col": 13,
+        "offset": 4129
+      },
+      "end": {
+        "line": 94,
+        "col": 132,
+        "offset": 4281
+      },
+      "extra": {
+        "message": "Direct System.out usage; use a logging framework instead",
+        "metadata": {
+          "cwe": [
+            "CWE-532: Insertion of Sensitive Information into Log File"
+          ],
+          "confidence": "HIGH",
+          "defect": "D6"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01246.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.2135021686553955,
+    "profiling_times": {
+      "config_time": 6.220856428146362,
+      "core_time": 0.8767039775848389,
+      "ignores_time": 0.0010540485382080078,
+      "total_time": 7.12921142578125
+    },
+    "parsing_time": {
+      "total_time": 0.025866270065307617,
+      "per_file_time": {
+        "mean": 0.0008083209395408628,
+        "std_dev": 2.0254864980306934e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.10972380638122559,
+      "per_file_time": {
+        "mean": 0.05486190319061279,
+        "std_dev": 0.00300982842169617
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.05113625526428223,
+      "per_file_and_rule_time": {
+        "mean": 0.0015980079770088198,
+        "std_dev": 3.2812508052315627e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.016352176666259766,
+      "per_def_and_rule_time": {
+        "mean": 0.00024776025251908737,
+        "std_dev": 2.4832649881671775e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.27350427350427353,
+      "rules_matched_ratio": 0.27350427350427353
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 191374848
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

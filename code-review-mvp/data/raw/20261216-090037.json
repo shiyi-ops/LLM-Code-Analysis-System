@@ -1,0 +1,135 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.sqli.tainted-sql-from-http-request",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest02637.java",
+      "start": {
+        "line": 77,
+        "col": 13,
+        "offset": 3162
+      },
+      "end": {
+        "line": 78,
+        "col": 91,
+        "offset": 3292
+      },
+      "extra": {
+        "message": "Detected input from a HTTPServletRequest going into a SQL sink or statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use parameterized SQL queries or properly sanitize user input instead.",
+        "metadata": {
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "security",
+          "cwe": [
+            "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A01:2017 - Injection",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+            "https://owasp.org/www-community/attacks/SQL_Injection"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "sql",
+            "java",
+            "servlets",
+            "spring"
+          ]
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest02637.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.17613434791564941,
+    "profiling_times": {
+      "config_time": 6.132712364196777,
+      "core_time": 0.6855292320251465,
+      "ignores_time": 0.0010001659393310547,
+      "total_time": 6.842186212539673
+    },
+    "parsing_time": {
+      "total_time": 0.016974449157714844,
+      "per_file_time": {
+        "mean": 0.000998497009277344,
+        "std_dev": 1.5951940440572795e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.07638716697692871,
+      "per_file_time": {
+        "mean": 0.038193583488464355,
+        "std_dev": 0.001458749819690297
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.04040050506591797,
+      "per_file_and_rule_time": {
+        "mean": 0.002376500297995175,
+        "std_dev": 6.773454505661767e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.008520364761352539,
+      "per_def_and_rule_time": {
+        "mean": 0.00018934143914116754,
+        "std_dev": 1.364610902165612e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.1452991452991453,
+      "rules_matched_ratio": 0.1452991452991453
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 217199936
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

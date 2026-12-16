@@ -1,0 +1,83 @@
+{
+  "version": "1.189.0",
+  "results": [],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest02682.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.21541857719421387,
+    "profiling_times": {
+      "config_time": 6.67413067817688,
+      "core_time": 0.8746905326843262,
+      "ignores_time": 0.0010077953338623047,
+      "total_time": 7.578983783721924
+    },
+    "parsing_time": {
+      "total_time": 0.02539849281311035,
+      "per_file_time": {
+        "mean": 0.0021165410677591963,
+        "std_dev": 4.927720700662362e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.05150008201599121,
+      "per_file_time": {
+        "mean": 0.025750041007995605,
+        "std_dev": 0.000612579919462064
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.018584251403808594,
+      "per_file_and_rule_time": {
+        "mean": 0.0015486876169840496,
+        "std_dev": 3.233873213856794e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.0010077953338623047,
+      "per_def_and_rule_time": {
+        "mean": 3.359317779541016e-05,
+        "std_dev": 3.2726546237427094e-08
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.10256410256410256,
+      "rules_matched_ratio": 0.10256410256410256
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 196939776
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

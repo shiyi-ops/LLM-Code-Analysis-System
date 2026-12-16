@@ -1,0 +1,184 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.sqli.tainted-sql-from-http-request",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01390.java",
+      "start": {
+        "line": 56,
+        "col": 13,
+        "offset": 2213
+      },
+      "end": {
+        "line": 58,
+        "col": 46,
+        "offset": 2367
+      },
+      "extra": {
+        "message": "Detected input from a HTTPServletRequest going into a SQL sink or statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use parameterized SQL queries or properly sanitize user input instead.",
+        "metadata": {
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "security",
+          "cwe": [
+            "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A01:2017 - Injection",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+            "https://owasp.org/www-community/attacks/SQL_Injection"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "sql",
+            "java",
+            "servlets",
+            "spring"
+          ]
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.security.audit.xss.no-direct-response-writer",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01390.java",
+      "start": {
+        "line": 59,
+        "col": 13,
+        "offset": 2381
+      },
+      "end": {
+        "line": 59,
+        "col": 89,
+        "offset": 2457
+      },
+      "extra": {
+        "message": "Detected a request with potential user-input going into a OutputStream or Writer object. This bypasses any view or template environments, including HTML escaping, which may expose this application to cross-site scripting (XSS) vulnerabilities. Consider using a view technology such as JavaServer Faces (JSFs) which automatically escapes HTML views.",
+        "metadata": {
+          "likelihood": "HIGH",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM",
+          "category": "security",
+          "cwe": [
+            "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A07:2017 - Cross-Site Scripting (XSS)",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "references": [
+            "https://www3.ntu.edu.sg/home/ehchua/programming/java/JavaServerFaces.html"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "java",
+            "servlets"
+          ],
+          "interfile": true
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest01390.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.3097403049468994,
+    "profiling_times": {
+      "config_time": 6.485805511474609,
+      "core_time": 1.0476405620574951,
+      "ignores_time": 0.0005548000335693359,
+      "total_time": 7.558265924453735
+    },
+    "parsing_time": {
+      "total_time": 0.029338598251342773,
+      "per_file_time": {
+        "mean": 0.00225681525010329,
+        "std_dev": 6.111858087718532e-05
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.0669398307800293,
+      "per_file_time": {
+        "mean": 0.03346991539001465,
+        "std_dev": 0.0010863103671567842
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.022626399993896484,
+      "per_file_and_rule_time": {
+        "mean": 0.0017404923072228064,
+        "std_dev": 1.5881001449486458e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.006742715835571289,
+      "per_def_and_rule_time": {
+        "mean": 0.00014047324657440186,
+        "std_dev": 9.709712537701402e-08
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.1111111111111111,
+      "rules_matched_ratio": 0.1111111111111111
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 197647936
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

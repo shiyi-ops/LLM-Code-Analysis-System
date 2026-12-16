@@ -9,6 +9,17 @@
     "prompt_version": "m2-v1"
   },
   "started_at": "2026-12-15T08:33:48.717897+00:00",
-  "updated_at": "2026-12-15T08:33:48.717897+00:00",
-  "ground_truth_count": 300
+  "updated_at": "2026-12-16T01:38:03.647268+00:00",
+  "ground_truth_count": 300,
+  "completed_count": 300,
+  "failed_count": 0,
+  "metadata": {
+    "rule_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+    "semgrep_version": "1.189.0",
+    "tier_b_model": "deepseek-chat",
+    "model": "deepseek-chat",
+    "prompt_version": "m2-v1",
+    "timestamp": "2026-12-16T01:38:03.627131+00:00"
+  },
+  "csv": "F:\\desktop\\Graduation Project\\code-review-mvp\\data\\eval_runs\\owasp300-b3-nr\\metrics.csv"
 }

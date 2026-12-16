@@ -1,0 +1,141 @@
+{
+  "version": "1.189.0",
+  "results": [
+    {
+      "check_id": "rules.java-hardcoded-secret",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest02191.java",
+      "start": {
+        "line": 99,
+        "col": 22,
+        "offset": 4389
+      },
+      "end": {
+        "line": 101,
+        "col": 32,
+        "offset": 4529
+      },
+      "extra": {
+        "message": "Hard-coded password or secret; move it to an environment variable or a secret manager",
+        "metadata": {
+          "cwe": [
+            "CWE-798: Use of Hard-coded Credentials"
+          ],
+          "confidence": "HIGH",
+          "defect": "D1"
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "vendor.semgrep-rules.java.lang.correctness.hardcoded-conditional",
+      "path": "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest02191.java",
+      "start": {
+        "line": 161,
+        "col": 9,
+        "offset": 7536
+      },
+      "end": {
+        "line": 162,
+        "col": 26,
+        "offset": 7623
+      },
+      "extra": {
+        "message": "This if statement will always have the same behavior and is therefore unnecessary.",
+        "metadata": {
+          "category": "correctness",
+          "technology": [
+            "java"
+          ]
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "F:\\desktop\\Graduation Project\\owasp-bench\\src\\main\\java\\org\\owasp\\benchmark\\testcode\\BenchmarkTest02191.java"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.16315364837646484,
+    "profiling_times": {
+      "config_time": 3.0700838565826416,
+      "core_time": 0.569239616394043,
+      "ignores_time": 0.0,
+      "total_time": 3.660102367401123
+    },
+    "parsing_time": {
+      "total_time": 0.018055438995361328,
+      "per_file_time": {
+        "mean": 0.0005471345150109493,
+        "std_dev": 9.579397680520534e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.07761645317077637,
+      "per_file_time": {
+        "mean": 0.038808226585388184,
+        "std_dev": 0.0015060784507028302
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.03329277038574219,
+      "per_file_and_rule_time": {
+        "mean": 0.0010088718298709755,
+        "std_dev": 1.5467262084864283e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.01677393913269043,
+      "per_def_and_rule_time": {
+        "mean": 0.0003354787826538087,
+        "std_dev": 4.050765761576259e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9401709401709402,
+      "rules_selected_ratio": 0.28205128205128205,
+      "rules_matched_ratio": 0.28205128205128205
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 206858496
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}
