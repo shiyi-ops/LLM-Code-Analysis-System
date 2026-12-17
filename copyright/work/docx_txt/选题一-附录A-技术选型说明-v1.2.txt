@@ -1,0 +1,230 @@
+[Normal] 附录 A
+[Normal] 技术选型说明
+[Normal] 融合静态分析证据的大语言模型代码审查系统
+[TABLE]
+对应文档 | 《需求规格说明书与最小可行产品（MVP）方案》第 4.2 节
+文档版本 | v1.2
+编写日期 | 2026 年 12 月
+用途 | 记录技术选型的依据、放弃的备选方案与版本约束，供开发与答辩查证
+[Normal] 1  选型原则
+[Normal] 技术选型的核心约束不是“哪个技术最先进”，而是“在毕业设计的时间与人力预算内，把有限的工程量投入到论文真正的贡献点上”。据此确立三条原则：
+[TABLE]
+原则 | 含义 | 在本项目中的体现
+能用不自研 | 凡是成熟开源工具能解决的，一律调用，不自造轮子 | 静态扫描用 Semgrep，上下文裁剪用行窗口，结构化输出用 Instructor
+自研即贡献 | 只有自己写的代码才对应论文的创新点，必须写在该写的地方 | 自研部分集中在证据归一化（evidence.py）与四道校验（validator.py）
+单机可复现 | 答辩现场能一键跑通，比架构“看起来专业”更重要 | 单体 FastAPI + SQLite + Docker Compose，不引入需要运维的中间件
+[Normal] 补充一条隐含原则：所有外部依赖都必须有“降级路径”。模型 API 挂了要能切本地，Semgrep 装不上要能跑 Docker 镜像——这类预案比选型本身更能决定答辩成败。
+[Normal] 2  技术栈总表
+[TABLE]
+层次 | 技术选型 | 建议版本 | 在本项目中的作用
+语言运行时 | Python | 3.11 | 全项目主语言，LLM 生态与 Semgrep 均基于此
+静态分析 | Semgrep | ≥ 1.90 | 扫描 Java 源码，产出结构化告警作为证据来源
+代码解析 | 行窗口切分（javalang 备用） | — | 按证据行 ±30 行开窗，MVP 不引入 AST 解析器；函数级切分留待中期
+大模型 | DeepSeek-V3（deepseek-chat） | — | 生成审查结论与修复建议，主用模型
+备选模型 | Qwen2.5-Coder / Ollama 本地模型 | — | 对比实验与断网兜底
+结构化输出 | Instructor + Pydantic | ≥ 1.5 / ≥ 2.9 | 约束模型输出为固定 Schema，解析失败自动重试
+Web 服务 | FastAPI + Uvicorn | ≥ 0.115 / ≥ 0.32 | 提供审查接口与异步任务，自带 OpenAPI 文档
+页面框架 | Vue3 + Vite + TypeScript + Element Plus | ≥ 3.4 / 6.x | 独立前端工程，负责审查报告、历史与评测页面
+代码高亮 | Monaco Editor | 0.52（npm 本地打包） | 源码视图行内问题标记、证据弹窗；不做双栏 Diff
+提示词模板 | Jinja2 | ≥ 3.1 | 仅用于服务端提示词模板 review.j2 / tier_b.j2 / b2.j2
+前端构建 | Node.js + Vite | Node 22 / Vite ≥ 6 | 前端本地构建与开发服务器
+数据存储 | SQLite + SQLModel | 3.x / ≥ 0.0.22 | 保存审查任务、证据池、模型原始输出
+指标计算 | pandas | ≥ 2.2 | 汇总精确率、召回率、幻觉率并导出 CSV
+绘图 | matplotlib | ≥ 3.9 | 指标对比图与消融曲线，答辩 PPT 与论文直接复用
+测试 | pytest | ≥ 8.3 | 校验规则与解析逻辑的单元测试
+部署 | 单机本地运行（可选 Docker Compose） | — | Python venv + 本地 Semgrep 即可一键启动，compose 仅作可选
+[Normal] 3  分层选型说明
+[Normal] 3.1  静态分析层：为什么是 Semgrep
+[Normal] 静态分析器是本项目的“证据生产车间”，选型标准有三条：规则写得快、输出结构化、部署无依赖。四个候选方案的横向对比如下。
+[TABLE]
+工具 | 规则编写 | Java 支持 | 输出格式 | 部署成本 | 适配度
+Semgrep | YAML，分钟级 | 好（官方 p/java 规则集） | JSON / SARIF | 单二进制或 pip | ★★★★★
+CodeQL | QL 语言，学习曲线陡 | 极好（支持数据流） | SARIF | 需先构建数据库，GB 级 | ★★☆
+SpotBugs | 需写 Java 插件 | 好 | XML | 依赖 JVM | ★★
+PMD | XPath 规则 | 一般 | XML | 依赖 JVM | ★★
+[Normal] CodeQL 的检出能力最强，但其工作流要求先编译出数据库，单次分析动辄数分钟到数十分钟，且规则语言学习成本远超毕设预算；SpotBugs 与 PMD 输出 XML，解析成本高且很难写自定义规则。Semgrep 是唯一能在半天内跑通“自定义规则 + 结构化输出”闭环的工具，因此定为主选。
+[Normal] 3.1.1  三个必须注意的实现细节
+[Normal] ▪ 退出码语义：Semgrep 返回 0 表示无发现，返回 1 表示“有发现”，返回 ≥2 才是执行错误。把 1 当成失败是最常见的低级错误，会直接导致扫描结果被丢弃。
+[Normal] ▪ 输出格式：MVP 阶段用 --json，字段扁平、解析只需十行；SARIF 嵌套三层，留到接入多引擎时再上。
+[Normal] ▪ 规则集：直接用 --config p/java，再用 --config rules/demo.yaml 叠加自定义规则，两者可同时指定。
+[Normal] 3.2  代码解析层：javalang 与 tree-sitter 的分工
+[Normal] 代码解析在本项目中只承担一个职责：把文件切成“足够小的上下文”，避免把整份文件塞进提示词。MVP 直接按证据行 ±30 行开窗，不引入 AST 解析器；确需函数级切分时再按本节方案替换。两个候选的差异如下。
+[TABLE]
+维度 | javalang | tree-sitter
+安装 | pip 一行，纯 Python | 需编译 C 扩展，Windows 上易踩坑
+语法覆盖 | Java 8 语法 | 最新 Java 语法，且支持多语言
+主要能力 | AST 遍历、位置信息 | AST、增量解析、语法高亮、多语言
+本项目用途 | 取方法起止行、做简单切片 | 加分项：跨函数调用链分析
+结论 | MVP 主选用行窗口，暂不引入 | 需要函数级切分时先上 javalang，接口不变
+[Normal] 建议在 evidence.py 中把“切分上下文”抽象成一个函数 build_context(file, evidence)，内部实现可替换，这样从 javalang 迁到 tree-sitter 时不影响其他模块。
+[Normal] 3.3  模型层：三档可切换的接入方案
+[Normal] 模型是唯一无法在本地完全掌控的依赖，因此必须准备三档方案，用配置项切换。三家服务商均兼容 OpenAI 协议，差异仅在 base_url 与 model 名。
+[TABLE]
+档位 | 模型 | 接入地址 | 特点 | 使用场景
+主用 | deepseek-chat | api.deepseek.com | 价格低、中文强、响应快 | 日常开发与批量评测
+备选 | qwen2.5-coder-32b-instruct | DashScope 兼容模式 | 代码能力强，可做对比实验 | 消融实验的第二模型
+兜底 | qwen2.5-coder:7b | localhost:11434（Ollama） | 完全离线、免费 | 答辩现场断网时演示
+[Normal] PROVIDERS = {
+[Normal] "deepseek": dict(base_url="https://api.deepseek.com",
+[Normal] model="deepseek-chat"),
+[Normal] "qwen":     dict(base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+[Normal] model="qwen2.5-coder-32b-instruct"),
+[Normal] "ollama":   dict(base_url="http://localhost:11434/v1",
+[Normal] model="qwen2.5-coder:7b"),
+[Normal] }
+[Normal] 7B 模型在“按给定证据写解释”这种受限任务上表现足够，效果损失远小于“现场调不通 API”。演示前务必执行一次 ollama pull qwen2.5-coder:7b 并实测。
+[Normal] 3.3.1  结构化输出的三种做法
+[TABLE]
+做法 | 可靠性 | 代码量 | 结论
+原生 response_format=json_object | 中：只保证是合法 JSON，不保证字段齐全 | 很少 | 不单独使用
+Instructor + Pydantic | 高：Schema 校验 + 失败自动重试 | 很少 | 主选
+手写 json.loads + 正则修补 | 低：边界情况极多 | 很多 | 不推荐
+[Normal] 3.4  服务层：FastAPI 的三个理由
+[Normal] ▪ 异步原生：一次审查要等模型 10–20 秒，同步框架会卡住整个进程，FastAPI 的 async 路由天然适配。
+[Normal] ▪ 自带文档：/docs 页面可直接作为答辩演示的接口清单，省去手写 API 文档。
+[Normal] ▪ Pydantic 一体：请求体、响应体、模型输出共用同一套 Pydantic 模型，数据契约只有一处定义。
+[Normal] 异步任务不必上 Celery。单个文件的审查可在 BackgroundTasks 中执行，批量评测用 asyncio.Semaphore(2) 限流即可，整个项目少两个需要运维的进程。
+[Normal] 3.5  呈现层：Vue3 + Element Plus + Monaco
+[Normal] 审查报告的呈现需求是：源码视图、行内问题标记、证据溯源。三种实现路径的对比与最终选择如下。
+[TABLE]
+方案 | 工作量 | 效果 | 适用判断
+Vue3 + Vite + Element Plus + Monaco | 1–2 天 | 源码行内标注、发现卡片、证据弹窗、评测与历史页面齐全 | 最终采用
+Streamlit / Gradio | 2 小时 | 上传即出结果，但 Diff 排版粗糙 | 仅作内部调试台
+React + Vite + Monaco | 3–5 天 | 效果相近，但本项目团队熟悉 Vue，且已有 Vue 工程骨架 | 未采用
+[Normal] 前端采用独立 Vue3 + Vite + TypeScript 工程（LLM-Analysis-web），Monaco 由 npm 本地打包引入，后端仅输出 JSON API；前端完成源码展示、行内 marker/decorations、发现卡片与证据弹窗。原 Jinja2 + static/monaco 方案不再采用，Jinja2 仅用于提示词模板。
+[Normal] 3.6  数据层与工程化
+[TABLE]
+组件 | 选型 | 说明
+数据库 | SQLite（MVP）→ PostgreSQL（可选） | 单文件零运维；SQLModel 定义的表结构可平滑迁移
+指标计算 | pandas | 按文件分组聚合即可得到精确率、召回率、幻觉率
+图表 | matplotlib | 论文插图直接由同一份 CSV 生成，保证图表与数据一致
+日志 | loguru | 结构化输出，便于回答“这条结论为什么被判为幻觉”
+配置 | pydantic-settings + .env | API Key 只从环境变量读取，不进代码仓库
+测试 | pytest | 校验规则必须单测，这是唯一能用构造数据验证的逻辑
+[Normal] 4  三个关键决策
+[Normal] 4.1  扫描结果用 JSON 还是 SARIF
+[Normal] SARIF 是 OASIS 标准，长期看更规范；但对本项目而言，MVP 阶段用 JSON 能省掉大量解析代码，且不影响论文表述——论文只描述“归一化后的 Evidence 模型”，不宣称任何交换格式的兼容性；JSON 解析后直接映射到 Evidence。等需要同时接入 CodeQL、SpotBugs 时再引入真正的 SARIF 解析层。
+[TABLE]
+对比项 | Semgrep --json | Semgrep --sarif
+字段层级 | 扁平，results[] 直接可取 | runs[].results[].locations[].physicalLocation
+解析代码量 | 约 10 行 | 约 40 行且有嵌套异常
+标准符合性 | 私有格式，仅 Semgrep 可用 | 标准格式，多工具通用
+建议 | MVP 使用 | 接入第二款分析器时启用
+[Normal] 4.2  模型调用必须可切换
+[Normal] 把模型调用封装在一个 LLMClient 类中，对外只暴露 review(file_code, evidences) 方法，内部根据配置选择服务商。这样做的收益有三点：断网可降级、可用不同模型做消融实验、更换服务商不影响上层代码。
+[Normal] 4.3  证据编号的生成策略
+[Normal] 证据编号（EV-xxx）必须在单次审查内唯一且稳定，否则 C1 校验无法进行。推荐按“文件名 + 起始行 + 规则 ID”排序后顺序编号，而不是按 Semgrep 返回顺序——后者在不同版本间不稳定，会导致同一份代码两次运行的证据编号不一致，破坏可复现性。样本工程与 OWASP 用例的通用做法是用 fingerprint 稳定识别同一条告警：fingerprint = sha256(规则 ID + 文件 + 起止行 + 片段去空白)，写入 Evidence 供跨次运行检索与去重。
+[Normal] 5  明确不采用的方案
+[Normal] 这一节比“选了什么”更重要。以下六种方案在毕设中极为常见，但都会显著增加成本而几乎不增加分数。
+[TABLE]
+方案 | 看似的好处 | 实际代价 | 结论
+LangChain / LlamaIndex | 少写胶水代码，显得“懂框架” | 抽象层遮住提示词与重试逻辑，出错难定位，论文里难以讲清每一步 | 不用
+向量数据库（Chroma 等） | 可以说“支持 RAG” | MVP 没有检索需求，多一个服务进程，答辩时反而被追问“检索什么” | 延后到演进章节
+Celery + Redis | 异步架构“专业” | 多两个进程要运维，调试链路变长；单文件审查用 BackgroundTasks 已足够 | 不引入
+LoRA 微调 | 显得技术含量高 | 数据、算力、时间三样都不够；且创新点是“约束输出”而非“提升模型能力”，方向不符 | 不做
+Kubernetes / 微服务拆分 | 架构图好看 | 运维成本远超收益，答辩时无法自圆其说 | 单体应用
+自研静态分析器 | 完全自主可控 | 不可能在毕设周期内达到可用水平，且与创新点无关 | 不做
+[Normal] 6  依赖清单
+[Normal] 以下为 MVP 阶段的最小依赖集合，可直接写入 requirements.txt。版本号统一用 ~=（兼容版本）写法，等价于“锁主版本、放开小版本”，避免小版本升级导致的接口变动；唯一例外是 semgrep——其 Windows 构建在不同版本间行为差异大，必须用 == 精确锁定，并在报告中记录版本号以保证可复现。
+[Normal] # ---- 静态分析与解析 ----
+[Normal] semgrep==1.189.0  # 精确锁定：Windows 构建差异大，1.112 解析即失败
+[Normal] javalang~=0.13  # 可选：函数级切分时启用
+[Normal] # ---- 模型调用 ----
+[Normal] openai~=1.50
+[Normal] instructor~=1.5
+[Normal] tenacity>=9.0
+[Normal] # ---- Web 服务 ----
+[Normal] fastapi~=0.115
+[Normal] uvicorn[standard]>=0.32
+[Normal] jinja2>=3.1
+[Normal] python-multipart>=0.0.9
+[Normal] # ---- 数据与配置 ----
+[Normal] sqlmodel>=0.0.22
+[Normal] pydantic~=2.9
+[Normal] pydantic-settings>=2.6
+[Normal] pandas~=2.2
+[Normal] matplotlib~=3.9
+[Normal] # ---- 工程化 ----
+[Normal] loguru>=0.7
+[Normal] pytest>=8.3
+[Normal] httpx>=0.27
+[Normal] # ---- 前端（LLM-Analysis-web/package.json） ----
+[Normal] # vue ^3.x / vite ^6 / element-plus / monaco-editor / vue-router / axios
+[Normal] 6.1  安装与降级预案
+[Normal] Semgrep 依赖较重，在部分网络环境下 pip 安装会失败，需准备两条降级路径：
+[Normal] 在本机（Windows 11 + Python 3.11.9）实测：1.112 在解析阶段报 “Unix.setitimer not implemented”且扫描结果为 0 条，1.189.0 可正常解析并输出 --json；因此 requirements.txt 中锁定 1.189.0。
+[Normal] # 路径一：国内镜像源
+[Normal] pip install semgrep -i https://pypi.tuna.tsinghua.edu.cn/simple
+[Normal] # 路径二：官方镜像（完全不装本地，扫描时挂载目录）
+[Normal] docker run --rm -v "${PWD}:/src" returntocorp/semgrep \
+[Normal] semgrep --config p/java --json /src
+[Normal] 建议在 scanner.py 中把“调用命令”抽象为一个函数，本地模式执行 semgrep 命令，Docker 模式执行 docker run，对上层完全透明。
+[Normal] 7  目录结构与技术组件对照
+[Normal] 工程目录按“一层一文件”组织，每个模块只依赖下一层，便于单独测试与替换。
+[Normal] code-review-mvp/
+[Normal] ├── app/
+[Normal] │   ├── scanner.py          # Semgrep 调用与原始输出落盘
+[Normal] │   ├── evidence.py         # Evidence 模型、窗口与归一化
+[Normal] │   ├── prompt.py           # 提示词组装与版本管理
+[Normal] │   ├── llm.py              # 模型调用、Schema 约束、重试
+[Normal] │   ├── validator.py        # C1–C4 四道校验
+[Normal] │   ├── tier_b.py           # Tier B 独立调用
+[Normal] │   ├── b2.py               # B2 基线与三条非证据规则
+[Normal] │   ├── metrics.py          # 八项指标与三元组匹配
+[Normal] │   ├── evaluate.py         # B1/B2/B3 批量评测
+[Normal] │   ├── review.py           # 审查编排与运行产物
+[Normal] │   ├── prompts/            # review.j2 / tier_b.j2 / b2.j2
+[Normal] │   └── config.py           # 配置加载
+[Normal] ├── rules/
+[Normal] │   └── demo.yaml           # 自定义规则
+[Normal] ├── vendor/semgrep-rules/   # 规则集 vendored，记录 commit
+[Normal] ├── samples/
+[Normal] │   ├── BuggyService.java
+[Normal] │   └── ground_truth/
+[Normal] │       └── BuggyService.json
+[Normal] ├── tests/                  # 73 项 pytest
+[Normal] ├── scripts/                # 标注生成与文档/环境辅助
+[Normal] ├── requirements.txt
+[Normal] └── README.md
+[TABLE]
+路径 | 技术组件 | 核心职责 | 关联需求
+LLM-Analysis-server/app/main.py | FastAPI | 路由注册、请求校验、异步任务调度 | FR-01 / FR-07
+app/scanner.py | Semgrep + subprocess | 执行扫描、解析 JSON、记录原始输出 | FR-02
+app/evidence.py | dataclass | 证据归一化、EV 编号分配、上下文窗口切分 | FR-03 / FR-04
+app/prompt.py | Jinja2 模板 | 提示词组装、版本哈希、token 预算控制 | FR-04
+app/llm.py | OpenAI SDK + Instructor | 模型调用、Schema 约束与重试 | FR-05 / FR-11
+app/validator.py | 纯 Python | C1–C4 校验、Tier 判定、失败回填 | FR-06
+app/{tier_b,b2,metrics,evaluate}.py | 纯 Python | Tier B、B2、八项指标与 B1/B2/B3 批量评测 | FR-08 / A1–A7
+LLM-Analysis-web/src/{components,views,api} | Vue3 + Element Plus + Monaco | 前端源码展示、行内标注、证据弹窗、评测页面 | FR-07 / FR-08
+rules/demo.yaml | Semgrep 规则 | 自定义规则（如 System.out 检测） | FR-09
+vendor/semgrep-rules/ | Semgrep 规则集 | 官方规则 vendored 并记录 commit，保证可复现 | NFR-03 / FR-09
+samples/ | — | 自建基准样本与人工标准答案 | 验收 A1
+tests/ | pytest | 校验规则与解析逻辑的单元测试 | NFR-05
+config/ | pydantic-settings | 模型、规则集、路径等可配置项 | NFR-05
+data/（core + server） | 文件 + SQLite | 任务、评测批次、样本、原始输出与运行产物 | FR-10 / FR-12
+[Normal] 8  学习优先级
+[Normal] 以下按“投入产出比”排序。前五项必须熟练，后三项可以现查现用。
+[TABLE]
+技术点 | 需要掌握到什么程度 | 预估时间 | 自检方式
+Semgrep 规则语法 | 会写 pattern、pattern-either、metavariable-regex | 0.5 天 | 自定义规则能命中样本第 31 行
+Pydantic v2 | 模型定义、字段校验、嵌套模型 | 0.5 天 | Evidence 与 ReviewResult 能双向序列化
+Instructor | response_model 参数与重试机制 | 2 小时 | 故意给错字段，能自动触发重试
+FastAPI | 三个装饰器 + BackgroundTasks + 依赖注入 | 0.5 天 | 提交后立即返回 task_id 并可轮询
+Monaco marker API | setModelMarkers 与 decorations | 0.5 天 | 能在指定行画出红色波浪线
+pandas | groupby、mean、to_csv | 2 小时 | 能输出指标 CSV
+Jinja2 | 变量、循环、模板继承 | 2 小时 | 报告页能渲染 findings 列表
+Docker Compose | 单服务编排、卷挂载 | 2 小时 | docker compose up 后服务可访问
+[Normal] 9  版本与兼容性约束
+[TABLE]
+组件 | 建议版本 | 约束原因
+Python | 3.11 | 3.12 可用；避免 3.13，部分依赖尚无预编译包
+Semgrep | ≥ 1.90 且 < 2.0 | 规则集随版本更新，跨大版本可能改变规则 ID
+Pydantic | 2.x | v1 与 v2 的 API 不兼容，Instructor 要求 v2
+openai SDK | ≥ 1.50 | 1.x 才提供 client 对象与 response_format 支持
+Instructor | ≥ 1.5 | 与 Pydantic 2 配套的稳定版本
+Monaco | 0.52 | 本地资源引入，无需构建工具，断网可用
+Docker | Compose v2 | v1 的 docker-compose 命令已停止维护
+Node.js | 22 | 前端构建（Vite 6）
+Vue3 / Element Plus | 3.x / 2.x | 前端页面与组件库
+Monaco Editor | 0.52 | npm 本地打包引入，断网可用
+[Normal] 本附录随需求文档同步维护。任何技术选型的变更，须同时更新第 2 章的总表与第 7 章的映射表，并在文档头部递增版本号。

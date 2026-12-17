@@ -14,6 +14,7 @@ import type {
   TierBObservation,
 } from '@/types/review'
 import { formatDateTime, formatDuration, severityMeta, statusMeta } from '@/utils/format'
+import { localizeRuleMessage } from '@/utils/ruleMessages'
 
 const route = useRoute()
 const router = useRouter()
@@ -364,12 +365,11 @@ onBeforeUnmount(stopPolling)
                     <pre class="snippet">{{ row.snippet }}</pre>
                   </template>
                 </el-table-column>
-                <el-table-column
-                  prop="message"
-                  label="说明"
-                  min-width="220"
-                  show-overflow-tooltip
-                />
+                <el-table-column label="说明" min-width="220" show-overflow-tooltip>
+                  <template #default="{ row }">
+                    {{ localizeRuleMessage(row.rule_id, row.message) }}
+                  </template>
+                </el-table-column>
               </el-table>
             </el-tab-pane>
 
@@ -580,7 +580,7 @@ onBeforeUnmount(stopPolling)
         <el-descriptions-item label="证据片段">
           <pre class="snippet">{{ activeEvidence.snippet }}</pre>
         </el-descriptions-item>
-        <el-descriptions-item label="规则说明">{{ activeEvidence.message }}</el-descriptions-item>
+        <el-descriptions-item label="规则说明">{{ localizeRuleMessage(activeEvidence.rule_id, activeEvidence.message) }}</el-descriptions-item>
         <el-descriptions-item label="指纹">
           <code>{{ activeEvidence.fingerprint }}</code>
         </el-descriptions-item>

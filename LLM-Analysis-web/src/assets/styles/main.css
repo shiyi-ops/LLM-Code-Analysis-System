@@ -55,7 +55,8 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  max-width: 1220px;
+  width: 100%;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 14px 24px;
 }
@@ -137,9 +138,10 @@ code {
 }
 
 .page-container {
-  max-width: 1220px;
+  width: 100%;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px 28px;
 }
 
 .panel-card {
@@ -179,7 +181,7 @@ code {
 }
 
 .hero-card p {
-  max-width: 620px;
+  max-width: 760px;
   margin: 0;
   color: var(--muted);
   line-height: 1.8;

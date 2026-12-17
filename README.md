@@ -7,6 +7,7 @@ LLM Code Analysis System Graduation Project
 - [`LLM-Analysis-server/`](LLM-Analysis-server/)：后端服务框架（FastAPI + SQLite/SQLModel，封装审查核心）
 - [`LLM-Analysis-web/`](LLM-Analysis-web/)：前端框架（Vue 3 + Vite + TypeScript + Element Plus + Monaco）
 - [`doc/`](doc/)：需求规格说明书与答辩材料
+- [`doc/使用手册.md`](doc/使用手册.md)：从启动、网页操作、接口到命令行与排错的完整使用手册
 
 ## 本地启动
 
