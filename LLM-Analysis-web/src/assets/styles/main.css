@@ -556,8 +556,81 @@ code {
 .artifact-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   padding: 4px 2px;
+}
+
+.artifact-layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.artifact-list {
+  flex: 0 0 180px;
+}
+
+.artifact-item {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.artifact-item:hover,
+.artifact-item.active {
+  border-color: #b9c7f2;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.artifact-preview {
+  flex: 1;
+  min-width: 0;
+}
+
+.artifact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.artifact-content {
+  max-height: 560px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.artifact-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 180px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .artifact-layout {
+    flex-direction: column;
+  }
+
+  .artifact-list {
+    flex: none;
+    width: 100%;
+  }
 }
 
 /* Monaco decorations (classes are attached to editor lines) */

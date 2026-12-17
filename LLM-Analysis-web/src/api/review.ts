@@ -62,3 +62,11 @@ export function artifactUrl(taskId: string, name: string): string {
   const base = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
   return `${base}/review/${taskId}/artifacts/${encodeURIComponent(name)}`
 }
+
+export async function getReviewArtifact(taskId: string, name: string): Promise<string> {
+  const { data } = await http.get<string>(
+    `/review/${taskId}/artifacts/${encodeURIComponent(name)}`,
+    { responseType: 'text' },
+  )
+  return typeof data === 'string' ? data : JSON.stringify(data)
+}

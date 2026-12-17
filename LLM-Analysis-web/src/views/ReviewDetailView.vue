@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, Loading, Location, Refresh } from '@element-plus/icons-vue'
 
-import { artifactUrl, getReview, getReviewSource } from '@/api/review'
+import { artifactUrl, getReview, getReviewArtifact, getReviewSource } from '@/api/review'
 import SourceViewer from '@/components/SourceViewer.vue'
 import type {
   Evidence,
@@ -30,6 +30,10 @@ const selectedLine = ref<number | null>(null)
 const viewerRef = ref<InstanceType<typeof SourceViewer> | null>(null)
 const evidenceDialogVisible = ref(false)
 const activeEvidenceId = ref<string | null>(null)
+const selectedArtifact = ref<string | null>(null)
+const artifactContent = ref('')
+const artifactLoading = ref(false)
+const artifactError = ref('')
 let timer: number | undefined
 
 const status = computed(() => detail.value?.status ?? 'pending')
@@ -51,6 +55,15 @@ const tierBObservations = computed<TierBObservation[]>(
 const activeEvidence = computed<Evidence | null>(
   () => evidence.value.find((item) => item.id === activeEvidenceId.value) ?? null,
 )
+const formattedArtifact = computed(() => {
+  const raw = artifactContent.value
+  if (!selectedArtifact.value?.endsWith('.json')) return raw
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2)
+  } catch {
+    return raw
+  }
+})
 
 function stopPolling(): void {
   if (timer !== undefined) {
@@ -108,6 +121,31 @@ function openEvidence(evidenceId: string): void {
   evidenceDialogVisible.value = true
 }
 
+async function selectArtifact(name: string): Promise<void> {
+  if (selectedArtifact.value === name && !artifactError.value) return
+  selectedArtifact.value = name
+  artifactLoading.value = true
+  artifactError.value = ''
+  artifactContent.value = ''
+  try {
+    artifactContent.value = await getReviewArtifact(taskId.value, name)
+  } catch (error) {
+    artifactError.value = error instanceof Error ? error.message : '产物读取失败'
+  } finally {
+    artifactLoading.value = false
+  }
+}
+
+async function copyArtifact(): Promise<void> {
+  if (!artifactContent.value) return
+  try {
+    await navigator.clipboard.writeText(formattedArtifact.value)
+    ElMessage.success('已复制产物内容')
+  } catch {
+    ElMessage.error('复制失败，请手动选择文本复制')
+  }
+}
+
 function back(): void {
   void router.push({ name: 'history' })
 }
@@ -130,6 +168,9 @@ watch(
     sourceError.value = ''
     selectedLine.value = null
     activeTab.value = 'findings'
+    selectedArtifact.value = null
+    artifactContent.value = ''
+    artifactError.value = ''
     void fetchDetail().then(() => {
       if (shouldPoll.value) startPolling()
     })
@@ -453,16 +494,57 @@ onBeforeUnmount(stopPolling)
 
             <el-tab-pane label="原始产物" name="artifacts">
               <el-empty v-if="!detail.artifacts.length" description="暂无产物" />
-              <div v-else class="artifact-list">
-                <el-link
-                  v-for="name in detail.artifacts"
-                  :key="name"
-                  :href="artifactUrl(detail.id, name)"
-                  target="_blank"
-                  type="primary"
-                >
-                  {{ name }}
-                </el-link>
+              <div v-else class="artifact-layout">
+                <aside class="artifact-list">
+                  <button
+                    v-for="name in detail.artifacts"
+                    :key="name"
+                    type="button"
+                    class="artifact-item"
+                    :class="{ active: selectedArtifact === name }"
+                    @click="selectArtifact(name)"
+                  >
+                    {{ name }}
+                  </button>
+                </aside>
+                <section class="artifact-preview">
+                  <template v-if="selectedArtifact">
+                    <header class="artifact-toolbar">
+                      <strong>{{ selectedArtifact }}</strong>
+                      <div>
+                        <el-button
+                          size="small"
+                          :disabled="!artifactContent"
+                          @click="copyArtifact"
+                        >
+                          复制内容
+                        </el-button>
+                        <el-button
+                          size="small"
+                          tag="a"
+                          :href="artifactUrl(detail.id, selectedArtifact)"
+                          target="_blank"
+                        >
+                          下载
+                        </el-button>
+                      </div>
+                    </header>
+                    <div v-if="artifactLoading" class="artifact-placeholder">
+                      <el-icon class="spin"><Loading /></el-icon>
+                      <span>正在读取产物…</span>
+                    </div>
+                    <el-alert
+                      v-else-if="artifactError"
+                      type="error"
+                      :title="artifactError"
+                      :closable="false"
+                    />
+                    <pre v-else class="json-block artifact-content">{{ formattedArtifact }}</pre>
+                  </template>
+                  <div v-else class="artifact-placeholder">
+                    点击左侧文件即可在此直接查看内容，无需下载
+                  </div>
+                </section>
               </div>
             </el-tab-pane>
           </el-tabs>
