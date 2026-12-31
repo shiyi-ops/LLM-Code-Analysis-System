@@ -11,7 +11,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVER_ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     max_upload_mb: int = 5
     max_diff_mb: int = 10
     batch_max_files: int = 100
+    # Optional repository allowlist for diff requests. Empty means "local MVP:
+    # unrestricted"; set LLM_ANALYSIS_REPO_ROOT_ALLOWLIST='["D:/repos"]' in any
+    # shared deployment so repo_root/base/head can only reach these trees.
+    repo_root_allowlist: list[Path] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _complete_paths(self) -> "Settings":
@@ -69,6 +73,9 @@ class Settings(BaseSettings):
             self.diff_dir = self.diff_dir.expanduser().resolve()
         if self.database_url is None:
             self.database_url = f"sqlite:///{(self.data_dir / 'app.db').as_posix()}"
+        self.repo_root_allowlist = [
+            Path(item).expanduser().resolve() for item in self.repo_root_allowlist
+        ]
         return self
 
     def ensure_dirs(self) -> None:

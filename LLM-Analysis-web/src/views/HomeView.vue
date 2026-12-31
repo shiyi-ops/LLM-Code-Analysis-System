@@ -321,8 +321,8 @@ async function replay(): Promise<void> {
           />
           <p class="hint">
             diff 模式只审查新增行；删除、二进制、非 Java 与无新增行的文件会显示为
-            skipped。留空 path 时批量创建同一批次任务并返回 entries；填写 path 时按单文件
-            模式审查并额外生成 diff.json。
+            skipped。留空 path 时批量创建同一批次任务并返回 entries；填写 path 时只审查指定
+            文件。所有 diff 任务都会生成 diff.json 与补丁原文。
           </p>
         </div>
 

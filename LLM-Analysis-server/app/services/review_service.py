@@ -265,6 +265,11 @@ def _resolve_diff_repo_root(repo_root: str | Path | None) -> Path:
             candidate = settings.core_root / candidate
         root = candidate
     root = root.resolve()
+    allowlist = settings.repo_root_allowlist
+    if allowlist and not any(
+        root == allowed or allowed in root.parents for allowed in allowlist
+    ):
+        raise PermissionError(f"repo_root 不在允许的仓库目录白名单中：{root}")
     if not root.exists():
         raise FileNotFoundError(f"仓库根目录不存在：{root}")
     if not root.is_dir():

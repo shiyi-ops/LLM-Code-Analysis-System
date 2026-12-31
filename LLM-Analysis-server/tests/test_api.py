@@ -915,3 +915,41 @@ def test_replay_diff_run_preserves_mode_and_artifacts(
     artifact = client.get(f"/api/review/{body['id']}/artifacts/diff.json")
     assert artifact.status_code == 200
     assert artifact.json()["added_lines"] == [2]
+
+
+def test_diff_repo_root_allowlist(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from app.core.config import settings
+
+    allowed_root = tmp_path / "allowed"
+    repo = _make_diff_repo(allowed_root)          # allowed_root/repo
+    outside_repo = _make_diff_repo(tmp_path / "outside")  # outside/repo
+
+    monkeypatch.setattr(
+        settings, "repo_root_allowlist", [allowed_root.resolve()]
+    )
+
+    def fake_run(task_id: str) -> None:
+        review_service.update_task_fields(task_id, status="completed")
+
+    def fake_tier_b(task_id: str) -> None:
+        return None
+
+    monkeypatch.setattr(review_service, "run_review_task", fake_run)
+    monkeypatch.setattr(review_service, "run_tier_b_task", fake_tier_b)
+
+    allowed = client.post(
+        "/api/review",
+        json={"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(repo)},
+    )
+    assert allowed.status_code == 202, allowed.text
+
+    denied = client.post(
+        "/api/review",
+        json={"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(outside_repo)},
+    )
+    assert denied.status_code == 403
+    assert "白名单" in denied.json()["detail"]
