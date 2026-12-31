@@ -87,6 +87,7 @@ cd static && npm pack monaco-editor@0.52.2 && tar -xzf monaco-editor-0.52.2.tgz 
 | `PYTHONUTF8` | 是 | `1` | 规则 YAML 或输出含非 ASCII 时防止 GBK 解码失败 |
 | `RULE_COMMIT` | 否 | vendor git HEAD | 写入运行留痕/CSV 的规则集 commit |
 | `DISABLED_RULE_IDS` | 否 | 空 | 全局禁用的规则 ID（逗号分隔；请求级参数取并集） |
+| `DIFF_CONTEXT_LINES` | 否 | `0` | diff 审查时证据行号与新增行的容差（0 表示只保留命中新增行的证据；CLI `--diff-context` 优先） |
 | `PROMPT_WINDOW_RADIUS` | 否 | `30` | 超长文件提示词按证据行开窗的半径 |
 | `PROMPT_WINDOW_THRESHOLD_LINES` | 否 | `200` | 超过该行数才启用提示词开窗 |
 | `TIER_B_MAX_CHARS` | 否 | `24000` | Tier B 全文提示词字符预算（超出时显式截断） |
@@ -132,6 +133,7 @@ F:/gp-sg/venv/Scripts/semgrep.exe \
 - **B2 基线**：无证据专用 Schema + 三条非证据幻觉规则（`app/b2.py`）；
 - **评测引擎**：八项指标、B1/B2/B3 单样本评估、批量运行与断点续跑、`metrics.csv`（`app/metrics.py`、`app/evaluate.py`）。
 - **§5.4 消融**：`app.review --ablation no_verdicts|no_c3c4|no_retry` 分别对应去掉 verdict 契约、去掉 C3/C4、去掉语义重试；批量评测用 `--mode B3-NV|B3-NC34|B3-NR`，去证据组复用 B2（详见下文）。
+- **增量 diff 审查**：`app.diff_review` 解析 `git diff` 补丁（纯删除/二进制/非 Java/重命名无改动自动跳过），只保留与新增行重叠（±`--diff-context` / `DIFF_CONTEXT_LINES`，默认 0）的证据；单文件模式额外写出 `diff.json` 并在 `meta.json` 增加 `diff` 字段，批量模式逐文件审查并写 `data/runs/diff-batches/<batch_id>.json` 清单。
 
 服务端与前端工程分别见 `LLM-Analysis-server`、`LLM-Analysis-web`。
 
@@ -145,6 +147,12 @@ F:/gp-sg/venv/Scripts/semgrep.exe \
 # 附带 Tier B 与规则开关
 .venv/Scripts/python.exe -m app.review samples/BuggyService.java --model deepseek-flash \
   --tier-b --disabled-rules java.lang.security.audit.xss
+
+# 增量 diff 审查：单文件（目标 + --diff）/ 批量（补丁文本或 git 基线）
+.venv/Scripts/python.exe -m app.review samples/BuggyService.java \
+  --diff changes.patch --repo-root . --diff-context 1
+.venv/Scripts/python.exe -m app.review --diff changes.patch --repo-root .
+.venv/Scripts/python.exe -m app.review --base HEAD~1 --head HEAD --repo-root .
 
 # B1 / B2 / B3 批量评测
 .venv/Scripts/python.exe -m app.evaluate --mode B3 \

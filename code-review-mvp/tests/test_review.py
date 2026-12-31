@@ -112,6 +112,8 @@ def test_review_file_runs_pipeline_and_writes_artifacts(tmp_path):
     assert meta_payload["requested_model"] == "deepseek-flash"
     assert meta_payload["snapshot_date"] == "2026-12-15"
     assert meta_payload["evidence_ids"] == ["EV-0001"]
+    assert meta_payload["diff"] is None
+    assert not (run.run_dir / "diff.json").exists()
 
 
 def test_semantic_retry_once_on_missing_verdict(tmp_path):

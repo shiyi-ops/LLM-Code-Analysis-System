@@ -1,0 +1,48 @@
+diff --git a/src/main/java/demo/Added.java b/src/main/java/demo/Added.java
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/main/java/demo/Added.java
+@@ -0,0 +1,2 @@
++class Added {
++}
+diff --git a/src/main/java/demo/Service.java b/src/main/java/demo/Service.java
+index 1111111..2222222 100644
+--- a/src/main/java/demo/Service.java
++++ b/src/main/java/demo/Service.java
+@@ -10,0 +11,2 @@
++    String password = "admin";
++    use(password);
+diff --git a/src/main/java/demo/Old.java b/src/main/java/demo/Old.java
+deleted file mode 100644
+index 2222222..0000000
+--- a/src/main/java/demo/Old.java
++++ /dev/null
+@@ -1,2 +0,0 @@
+-class Old {
+-}
+diff --git a/src/main/java/demo/Rename.java b/src/main/java/demo/Renamed.java
+similarity index 90%
+rename from src/main/java/demo/Rename.java
+rename to src/main/java/demo/Renamed.java
+index 2222222..3333333 100644
+--- a/src/main/java/demo/Rename.java
++++ b/src/main/java/demo/Renamed.java
+@@ -1,2 +1,2 @@
+ class Renamed {
+-    int a = 1;
++    int a = 2;
+diff --git a/assets/logo.png b/assets/logo.png
+index 4444444..5555555 100644
+Binary files a/assets/logo.png and b/assets/logo.png differ
+diff --git a/src/main/java/demo/NoChange.java b/src/main/java/demo/NoChange2.java
+similarity index 100%
+rename from src/main/java/demo/NoChange.java
+rename to src/main/java/demo/NoChange2.java
+diff --git a/scripts/tool.py b/scripts/tool.py
+index 6666666..7777777 100644
+--- a/scripts/tool.py
++++ b/scripts/tool.py
+@@ -1 +1 @@
+-print("a")
++print("b")
