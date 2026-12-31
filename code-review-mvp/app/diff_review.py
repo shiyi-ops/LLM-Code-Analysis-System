@@ -79,6 +79,7 @@ class ParsedDiff:
     files: tuple[DiffFile, ...]
     base_sha: str | None = None
     head_sha: str | None = None
+    raw_text: str = ""
 
 
 def diff_context_default() -> int:
@@ -470,6 +471,7 @@ def git_diff(
         files=parsed.files,
         base_sha=merge_base,
         head_sha=head_sha,
+        raw_text=output,
     )
 
 

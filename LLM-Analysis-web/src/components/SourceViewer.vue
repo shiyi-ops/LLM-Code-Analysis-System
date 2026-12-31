@@ -10,11 +10,13 @@ const props = withDefaults(
     language?: string
     findings?: Finding[]
     selectedLine?: number | null
+    addedLines?: number[]
   }>(),
   {
     language: 'java',
     findings: () => [],
     selectedLine: null,
+    addedLines: () => [],
   },
 )
 
@@ -29,6 +31,26 @@ function applyDecorations(): void {
   const maxLine = model.getLineCount()
   const list: Monaco.editor.IModelDeltaDecoration[] = []
   const seen = new Set<number>()
+
+  const addedSeen = new Set<number>()
+  for (const line of props.addedLines) {
+    if (
+      !Number.isInteger(line) ||
+      line < 1 ||
+      line > maxLine ||
+      addedSeen.has(line)
+    ) {
+      continue
+    }
+    addedSeen.add(line)
+    list.push({
+      range: new monaco.Range(line, 1, line, 1),
+      options: {
+        isWholeLine: true,
+        className: 'diff-added-line',
+      },
+    })
+  }
 
   for (const finding of props.findings) {
     if (
@@ -91,6 +113,7 @@ function syncModel(): void {
 watch(() => props.source, syncModel)
 watch(() => props.language, syncModel)
 watch(() => props.findings, applyDecorations, { deep: true })
+watch(() => props.addedLines, applyDecorations, { deep: true })
 watch(
   () => props.selectedLine,
   (line) => {

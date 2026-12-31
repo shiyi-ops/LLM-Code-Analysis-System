@@ -613,9 +613,42 @@ def test_diff_review_by_git_base_and_head(
         assert task.review_mode == "diff"
         assert task.diff_base == "HEAD~1"
         assert task.diff_head == "HEAD"
-        assert task.diff_patch_path is None
+        assert task.diff_patch_path is not None
+        patch_text = Path(task.diff_patch_path).read_text(encoding="utf-8")
+        assert "+    void run() {}" in patch_text
         assert isinstance(task.diff_json, dict)
         assert task.diff_json["path"] == "src/Demo.java"
+
+
+def test_review_patch_endpoint(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    root = _make_diff_repo(tmp_path)
+
+    def fake_run(task_id: str) -> None:
+        review_service.update_task_fields(task_id, status="completed")
+
+    monkeypatch.setattr(review_service, "run_review_task", fake_run)
+    response = client.post(
+        "/api/review",
+        json={"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(root)},
+    )
+    assert response.status_code == 202
+    task_id = response.json()["task_id"]
+
+    patch_response = client.get(f"/api/review/{task_id}/patch")
+    assert patch_response.status_code == 200
+    assert patch_response.text == DIFF_SINGLE_PATCH
+    assert patch_response.headers["content-type"].startswith("text/plain")
+
+    java_file = root / "src" / "Demo.java"
+    full_response = client.post("/api/review", json={"path": str(java_file)})
+    assert full_response.status_code == 202
+    full_id = full_response.json()["task_id"]
+    assert client.get(f"/api/review/{full_id}/patch").status_code == 400
+    assert client.get("/api/review/not-a-task/patch").status_code == 404
 
 
 def test_diff_review_rejects_validation_errors(

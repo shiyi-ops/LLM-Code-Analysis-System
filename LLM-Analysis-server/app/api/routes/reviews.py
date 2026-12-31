@@ -302,6 +302,20 @@ def get_review_source(task_id: str, session: SessionDep) -> PlainTextResponse:
     return PlainTextResponse(source, media_type="text/plain; charset=utf-8")
 
 
+@router.get("/{task_id}/patch", response_class=PlainTextResponse)
+def get_review_patch(task_id: str, session: SessionDep) -> PlainTextResponse:
+    task = session.get(ReviewTask, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="审查任务不存在")
+    try:
+        patch = review_service.read_patch(task)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return PlainTextResponse(patch, media_type="text/plain; charset=utf-8")
+
+
 @router.get("/{task_id}/artifacts/{name}")
 def get_review_artifact(task_id: str, name: str, session: SessionDep) -> FileResponse:
     task = session.get(ReviewTask, task_id)

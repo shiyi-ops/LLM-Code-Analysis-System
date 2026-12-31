@@ -262,7 +262,11 @@ def test_create_diff_tasks_git_base_head(tmp_path: Path) -> None:
     assert task.review_mode == "diff"
     assert task.diff_base == "HEAD~1"
     assert task.diff_head == "HEAD"
-    assert task.diff_patch_path is None
+    assert task.diff_patch_path is not None
+    patch_text = Path(task.diff_patch_path).read_text(encoding="utf-8")
+    assert "diff --git a/src/Demo.java b/src/Demo.java" in patch_text
+    assert "+    void run() {}" in patch_text
+    assert review_service.read_patch(task).startswith("diff --git ")
     assert task.diff_json is not None
     assert task.diff_json["added_lines"] == [3]
     assert task.batch_id and len(task.batch_id) == 32
@@ -505,3 +509,56 @@ def test_run_tier_b_task_for_diff_task_records_result(
     assert detail.review_mode == "diff"
     assert detail.tier_b is not None
     assert detail.tier_b["observations"][0]["cwe"] == "CWE-369"
+
+
+def test_read_patch_saved_git_fallback_and_errors(
+    tmp_path: Path,
+) -> None:
+    root, _ = _make_java_repo(tmp_path)
+    tasks, _ = review_service.create_diff_tasks(
+        diff_text=PATCH_DEMO, repo_root=root
+    )
+    assert review_service.read_patch(tasks[0]) == PATCH_DEMO
+
+    plain_task = SimpleNamespace(review_mode="file", diff_patch_path=None)
+    with pytest.raises(ValueError, match="不是 diff"):
+        review_service.read_patch(plain_task)  # type: ignore[arg-type]
+
+    missing_task = SimpleNamespace(
+        review_mode="diff", diff_patch_path=None, repo_root=None,
+        diff_base=None, diff_head=None,
+    )
+    with pytest.raises(FileNotFoundError, match="补丁原文已不存在"):
+        review_service.read_patch(missing_task)  # type: ignore[arg-type]
+
+    if shutil.which("git") is None:
+        return
+    repo = tmp_path / "gitrepo"
+    _init_git_repo(repo)
+    java = repo / "src" / "Demo.java"
+    java.parent.mkdir()
+    java.write_text("class Demo {\n}\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "base")
+    java.write_text("class Demo {\n    void run() {}\n}\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "head")
+    git_tasks, _ = review_service.create_diff_tasks(
+        repo_root=repo, base="HEAD~1", head="HEAD"
+    )
+    saved_patch = Path(git_tasks[0].diff_patch_path or "").read_text(
+        encoding="utf-8"
+    )
+    assert review_service.read_patch(git_tasks[0]) == saved_patch
+
+    legacy_task = SimpleNamespace(
+        review_mode="diff", diff_patch_path=None, repo_root=str(repo),
+        diff_base="HEAD~1", diff_head="HEAD",
+    )
+    regenerated = review_service.read_patch(legacy_task)  # type: ignore[arg-type]
+    assert "diff --git a/src/Demo.java b/src/Demo.java" in regenerated
+    assert "+    void run() {}" in regenerated
+
+    legacy_task.repo_root = str(tmp_path / "missing-repo")
+    with pytest.raises(FileNotFoundError, match="无法重新生成"):
+        review_service.read_patch(legacy_task)  # type: ignore[arg-type]

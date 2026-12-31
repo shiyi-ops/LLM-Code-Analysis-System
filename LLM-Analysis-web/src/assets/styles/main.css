@@ -685,6 +685,10 @@ code {
 }
 
 /* Monaco decorations (classes are attached to editor lines) */
+.diff-added-line {
+  background: rgba(103, 194, 58, 0.14);
+}
+
 .finding-line {
   background: rgba(245, 108, 108, 0.16);
 }
@@ -704,6 +708,128 @@ code {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 10px;
+}
+
+/* Diff visualization */
+.diff-view {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.diff-view__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f7f9fc;
+  border-bottom: 1px solid var(--line);
+  font-family: inherit;
+}
+
+.diff-view__stats {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.diff-hunk + .diff-hunk {
+  border-top: 1px solid var(--line);
+}
+
+.diff-hunk__header {
+  padding: 6px 12px;
+  color: #5b6b85;
+  background: #eef3fb;
+  border-bottom: 1px solid #e3eaf5;
+}
+
+.diff-line {
+  display: grid;
+  grid-template-columns: 48px 48px 20px minmax(0, 1fr);
+  border-bottom: 1px solid #f1f3f7;
+}
+
+.diff-line:last-child {
+  border-bottom: none;
+}
+
+.diff-line--add {
+  background: rgba(103, 194, 58, 0.12);
+}
+
+.diff-line--del {
+  background: rgba(245, 108, 108, 0.12);
+}
+
+.diff-line__no {
+  padding: 4px 8px;
+  color: #9aa4b2;
+  text-align: right;
+  user-select: none;
+  border-right: 1px solid #f1f3f7;
+}
+
+.diff-line__sign {
+  padding: 4px 0;
+  text-align: center;
+  user-select: none;
+  font-weight: 700;
+}
+
+.diff-line--add .diff-line__sign {
+  color: #3f8f2c;
+}
+
+.diff-line--del .diff-line__sign {
+  color: #c45656;
+}
+
+.diff-line__main {
+  min-width: 0;
+  padding: 4px 10px 4px 0;
+}
+
+.diff-line__content {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: inherit;
+  line-height: 1.6;
+}
+
+.diff-line__findings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-family: inherit;
+}
+
+.diff-finding {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid #f0c9a8;
+  border-radius: 6px;
+  background: #fff8f0;
+  color: #8a4b16;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.diff-finding:hover {
+  border-color: var(--brand);
+  background: #fff2e4;
+}
+
+.diff-finding__line {
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .tier-b-card {

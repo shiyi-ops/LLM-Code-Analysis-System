@@ -75,6 +75,11 @@ export async function getReviewSource(taskId: string): Promise<string> {
   return data
 }
 
+export async function getReviewPatch(taskId: string): Promise<string> {
+  const { data } = await http.get<string>(`/review/${taskId}/patch`, { responseType: 'text' })
+  return data
+}
+
 export async function listReviews(params: {
   limit?: number
   offset?: number

@@ -4,7 +4,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, Loading, Location, Refresh } from '@element-plus/icons-vue'
 
-import { artifactUrl, getReview, getReviewArtifact, getReviewSource } from '@/api/review'
+import {
+  artifactUrl,
+  getReview,
+  getReviewArtifact,
+  getReviewPatch,
+  getReviewSource,
+} from '@/api/review'
 import SourceViewer from '@/components/SourceViewer.vue'
 import type {
   Evidence,
@@ -13,6 +19,7 @@ import type {
   ReviewTaskDetail,
   TierBObservation,
 } from '@/types/review'
+import { findDiffFile, parseUnifiedDiff, type DiffLine } from '@/utils/diff'
 import { formatDateTime, formatDuration, severityMeta, statusMeta } from '@/utils/format'
 import { localizeRuleMessage } from '@/utils/ruleMessages'
 
@@ -34,6 +41,10 @@ const selectedArtifact = ref<string | null>(null)
 const artifactContent = ref('')
 const artifactLoading = ref(false)
 const artifactError = ref('')
+const patch = ref('')
+const patchLoaded = ref(false)
+const patchLoading = ref(false)
+const patchError = ref('')
 let timer: number | undefined
 
 const status = computed(() => detail.value?.status ?? 'pending')
@@ -53,6 +64,39 @@ const diffMeta = computed(() => meta.value?.diff ?? null)
 const hasDiffArtifact = computed(
   () => detail.value?.artifacts.includes('diff.json') ?? false,
 )
+const patchFiles = computed(() => (patch.value ? parseUnifiedDiff(patch.value) : []))
+const diffFileView = computed(() =>
+  findDiffFile(patchFiles.value, diffMeta.value?.path ?? detail.value?.filename ?? null),
+)
+const findingsByLine = computed(() => {
+  const map = new Map<number, Finding[]>()
+  for (const finding of findings.value) {
+    if (!Number.isInteger(finding.line) || finding.line < 1) continue
+    const bucket = map.get(finding.line)
+    if (bucket) bucket.push(finding)
+    else map.set(finding.line, [finding])
+  }
+  return map
+})
+const addedLineNumbers = computed<number[]>(() => {
+  const fromPatch = new Set<number>()
+  if (diffFileView.value) {
+    for (const hunk of diffFileView.value.hunks) {
+      for (const line of hunk.lines) {
+        if (line.kind === 'add' && line.newLine != null) fromPatch.add(line.newLine)
+      }
+    }
+  }
+  if (fromPatch.size) return [...fromPatch].sort((a, b) => a - b)
+  const lines: number[] = []
+  for (const [start, end] of diffMeta.value?.added_ranges ?? []) {
+    if (!Number.isFinite(start) || !Number.isFinite(end)) continue
+    for (let line = Math.max(1, Math.floor(start)); line <= end && lines.length < 5000; line += 1) {
+      lines.push(line)
+    }
+  }
+  return lines
+})
 const disabledRuleIds = computed<string[]>(() => detail.value?.disabled_rule_ids ?? [])
 const tierBObservations = computed<TierBObservation[]>(
   () => detail.value?.tier_b?.observations ?? [],
@@ -86,6 +130,40 @@ function startPolling(): void {
   }, 2000)
 }
 
+function diffStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    added: '新增文件',
+    modified: '修改',
+    renamed: '重命名',
+    deleted: '删除',
+    copied: '复制',
+    binary: '二进制',
+  }
+  return labels[status] ?? status
+}
+
+function findingsAt(line: DiffLine): Finding[] {
+  if (line.newLine == null) return []
+  return findingsByLine.value.get(line.newLine) ?? []
+}
+
+async function loadPatch(): Promise<void> {
+  if (patchLoaded.value || patchLoading.value) return
+  patchLoading.value = true
+  patchError.value = ''
+  try {
+    patch.value = await getReviewPatch(taskId.value)
+    patchLoaded.value = true
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '补丁读取失败'
+    patchError.value = /status code 404/.test(message)
+      ? '补丁原文不可用：任务未保存补丁，且无法从仓库重新生成'
+      : message
+  } finally {
+    patchLoading.value = false
+  }
+}
+
 async function loadSource(): Promise<void> {
   try {
     source.value = await getReviewSource(taskId.value)
@@ -103,6 +181,9 @@ async function fetchDetail(silent = false): Promise<void> {
     detail.value = data
     if (data.status === 'completed' && !sourceLoaded.value) {
       await loadSource()
+    }
+    if (data.status === 'completed' && isDiff.value && !patchLoaded.value) {
+      void loadPatch()
     }
     if (!shouldPoll.value) stopPolling()
   } catch (error) {
@@ -182,6 +263,10 @@ watch(
     selectedArtifact.value = null
     artifactContent.value = ''
     artifactError.value = ''
+    patch.value = ''
+    patchLoaded.value = false
+    patchLoading.value = false
+    patchError.value = ''
     void fetchDetail().then(() => {
       if (shouldPoll.value) startPolling()
     })
@@ -420,6 +505,91 @@ onBeforeUnmount(stopPolling)
               </div>
             </el-tab-pane>
 
+            <el-tab-pane v-if="isDiff" label="Diff 变更" name="diffview">
+              <div v-if="patchLoading" class="artifact-placeholder">
+                <el-icon class="spin"><Loading /></el-icon>
+                <span>正在读取补丁原文…</span>
+              </div>
+              <el-alert
+                v-else-if="patchError"
+                type="error"
+                :title="patchError"
+                :closable="false"
+              />
+              <el-alert
+                v-else-if="!diffFileView"
+                type="info"
+                title="补丁中没有当前文件的差异内容"
+                :closable="false"
+              />
+              <div v-else class="diff-view">
+                <div class="diff-view__header">
+                  <strong>{{ diffMeta?.path || diffFileView.path }}</strong>
+                  <el-tag size="small" effect="plain">
+                    {{ diffStatusLabel(diffMeta?.status || 'modified') }}
+                  </el-tag>
+                  <span v-if="diffMeta" class="diff-view__stats">
+                    新增 {{ diffMeta.added_line_count }} 行 · 上下文容差
+                    {{ diffMeta.context_lines }} 行
+                  </span>
+                </div>
+                <div
+                  v-for="(hunk, hunkIndex) in diffFileView.hunks"
+                  :key="hunkIndex"
+                  class="diff-hunk"
+                >
+                  <div class="diff-hunk__header">{{ hunk.header }}</div>
+                  <div
+                    v-for="(line, lineIndex) in hunk.lines"
+                    :key="lineIndex"
+                    class="diff-line"
+                    :class="`diff-line--${line.kind}`"
+                  >
+                    <span class="diff-line__no">{{ line.oldLine ?? '' }}</span>
+                    <span class="diff-line__no">{{ line.newLine ?? '' }}</span>
+                    <span class="diff-line__sign">
+                      {{ line.kind === 'add' ? '+' : line.kind === 'del' ? '-' : ' ' }}
+                    </span>
+                    <div class="diff-line__main">
+                      <pre class="diff-line__content">{{ line.content || ' ' }}</pre>
+                      <div v-if="findingsAt(line).length" class="diff-line__findings">
+                        <template
+                          v-for="(finding, findingIndex) in findingsAt(line)"
+                          :key="findingIndex"
+                        >
+                          <button
+                            type="button"
+                            class="diff-finding"
+                            @click="locateLine(finding.line)"
+                          >
+                            <el-tag
+                              :type="severityMeta(finding.severity).type"
+                              size="small"
+                              effect="dark"
+                            >
+                              {{ severityMeta(finding.severity).label }}
+                            </el-tag>
+                            <span>{{ finding.title }}</span>
+                            <span class="diff-finding__line">L{{ finding.line }}</span>
+                          </button>
+                          <el-link
+                            v-for="evidenceId in finding.evidence_ids"
+                            :key="evidenceId"
+                            type="primary"
+                            :underline="false"
+                            class="evidence-link"
+                            @click="openEvidence(evidenceId)"
+                          >
+                            {{ evidenceId }}
+                          </el-link>
+                        </template>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </el-tab-pane>
+
             <el-tab-pane label="源码定位" name="source">
               <div v-if="sourceError" class="source-error">
                 <el-alert type="error" :title="sourceError" :closable="false" />
@@ -431,6 +601,7 @@ onBeforeUnmount(stopPolling)
                   language="java"
                   :findings="findings"
                   :selected-line="selectedLine"
+                  :added-lines="isDiff ? addedLineNumbers : []"
                 />
                 <aside class="source-side">
                   <h4>发现位置</h4>

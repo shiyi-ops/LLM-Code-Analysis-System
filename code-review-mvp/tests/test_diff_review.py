@@ -1174,6 +1174,8 @@ def test_git_diff_integration(tmp_path):
     assert files["B.java"].added_lines == frozenset({2})
     assert parsed.base_sha and len(parsed.base_sha) == 40
     assert parsed.head_sha and len(parsed.head_sha) == 40
+    assert "diff --git a/A.java b/A.java" in parsed.raw_text
+    assert "+    int x = 1;" in parsed.raw_text
 
 
 def test_git_diff_rejects_non_repository(tmp_path):

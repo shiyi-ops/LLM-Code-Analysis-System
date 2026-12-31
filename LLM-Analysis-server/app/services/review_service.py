@@ -359,6 +359,10 @@ def create_diff_tasks(
         parsed = parse_core_diff(diff_text)
     else:
         parsed = run_core_git_diff(root, base=base, head=head)
+    patch_text = (
+        diff_text if diff_text is not None
+        else str(getattr(parsed, "raw_text", "") or "")
+    )
 
     root_text = str(root)
     base_value = base if diff_text is None else None
@@ -417,8 +421,8 @@ def create_diff_tasks(
         if not target_path.is_file():
             raise FileNotFoundError(f"目标文件不存在：{target_path}")
         patch_path = (
-            _write_diff_patch(uuid4().hex, diff_text)
-            if diff_text is not None else None
+            _write_diff_patch(uuid4().hex, patch_text)
+            if patch_text else None
         )
         task = make_task(diff_file, target_path, None, patch_path)
         _save_tasks([task])
@@ -471,8 +475,8 @@ def create_diff_tasks(
 
     batch_id = uuid4().hex
     patch_path = (
-        _write_diff_patch(batch_id, diff_text)
-        if diff_text is not None else None
+        _write_diff_patch(batch_id, patch_text)
+        if patch_text else None
     )
     tasks = [
         make_task(diff_file, target_path, batch_id, patch_path)
@@ -747,6 +751,27 @@ def read_source(task: ReviewTask) -> str:
     if not path.is_file():
         raise FileNotFoundError(f"源文件已不存在：{path}")
     return path.read_text(encoding="utf-8", errors="replace")
+
+
+def read_patch(task: ReviewTask) -> str:
+    """Return the raw unified diff text of a diff-mode task."""
+    if (task.review_mode or "file") != "diff":
+        raise ValueError("该任务不是 diff 审查模式")
+    if task.diff_patch_path:
+        path = Path(task.diff_patch_path)
+        if path.is_file():
+            return path.read_text(encoding="utf-8", errors="replace")
+    if task.repo_root and task.diff_base and task.diff_head:
+        try:
+            parsed = run_core_git_diff(
+                Path(task.repo_root), base=task.diff_base, head=task.diff_head
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise FileNotFoundError(f"补丁原文已不存在，且无法重新生成：{exc}") from exc
+        raw_text = str(getattr(parsed, "raw_text", "") or "")
+        if raw_text.strip():
+            return raw_text
+    raise FileNotFoundError("补丁原文已不存在")
 
 
 def list_artifacts(task: ReviewTask) -> list[str]:
