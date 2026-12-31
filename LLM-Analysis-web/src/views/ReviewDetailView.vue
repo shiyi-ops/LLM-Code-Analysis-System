@@ -363,8 +363,7 @@ onBeforeUnmount(stopPolling)
             该 diff 任务尚未生成 meta.diff 摘要（任务可能仍在执行或失败）。
           </p>
           <p v-if="!hasDiffArtifact" class="hint" style="margin-top: 8px">
-            diff.json 仅在单文件 diff 模式（提交时填写 path）生成；批量 diff 模式不生成
-            diff.json，可查看本页 meta.diff 与各任务的原始产物。
+            当前任务尚未生成 diff.json 产物（任务可能仍在执行或失败）。
           </p>
         </el-card>
 
