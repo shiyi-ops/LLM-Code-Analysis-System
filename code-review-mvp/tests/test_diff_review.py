@@ -1181,3 +1181,23 @@ def test_git_diff_rejects_non_repository(tmp_path):
         pytest.skip("git not installed")
     with pytest.raises(DiffError, match="not a git repository"):
         git_diff(tmp_path, base="HEAD~1", head="HEAD")
+
+
+def test_review_file_diff_remaps_finding_path_for_nested_repo_root(tmp_path):
+    repo, target = make_repo(tmp_path / "proj", rel="Demo.java")
+    llm = FakeLLM([confirmed_result()])
+    diff = DiffFile(path="Demo.java", added_lines=frozenset({3}))
+    # Semgrep reports paths relative to its cwd/project root, which may be an
+    # ancestor of repo_root; evidence must still resolve against repo_root.
+    finding = repo_finding("proj/Demo.java", 3)
+    run = review_file(
+        target,
+        llm=llm,
+        scan_fn=lambda path: [finding],
+        runs_root=tmp_path / "runs",
+        repo_root=repo,
+        diff=diff,
+    )
+    assert run.evidence_count == 1
+    assert run.file == "Demo.java"
+    assert llm.calls[0]["context"].evidences[0].file == "Demo.java"

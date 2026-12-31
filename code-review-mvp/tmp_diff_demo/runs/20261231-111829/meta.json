@@ -1,0 +1,50 @@
+{
+  "run_id": "20261231-111829",
+  "file": "DiffDemo.java",
+  "source_path": "F:\\desktop\\Graduation Project\\code-review-mvp\\tmp_diff_demo\\DiffDemo.java",
+  "total_lines": 3,
+  "evidence_count": 1,
+  "evidence_ids": [
+    "EV-0001"
+  ],
+  "prompt_version": "m2-v1",
+  "ablation": null,
+  "verdicts_enabled": true,
+  "c3c4_enabled": true,
+  "semantic_retry_enabled": true,
+  "requested_model": "deepseek-flash",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "snapshot_date": "2026-12-31",
+  "generated_at": "2026-12-31T03:18:34.357706+00:00",
+  "semgrep_version": "1.189.0",
+  "rule_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+  "raw_output_path": "tmp_diff_demo\\raw\\20261231-111829.json",
+  "disabled_rule_ids": [],
+  "diff": {
+    "path": "DiffDemo.java",
+    "status": "modified",
+    "added_line_count": 1,
+    "added_ranges": [
+      [
+        2,
+        2
+      ]
+    ],
+    "context_lines": 1,
+    "raw_finding_count": 1,
+    "kept_finding_count": 1,
+    "dropped_finding_count": 0
+  },
+  "prompt_source": {
+    "windowed": false,
+    "kept_lines": 3,
+    "omitted_lines": 0
+  },
+  "token_usage": {
+    "prompt_tokens": 1339,
+    "completion_tokens": 598,
+    "total_tokens": 1937
+  }
+}

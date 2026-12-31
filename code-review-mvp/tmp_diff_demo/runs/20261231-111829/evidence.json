@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EV-0001",
+    "rule_id": "java-hardcoded-secret",
+    "severity": "ERROR",
+    "file": "DiffDemo.java",
+    "start_line": 2,
+    "end_line": 2,
+    "snippet": "    private String password = \"secret123\";",
+    "message": "Hard-coded password or secret; move it to an environment variable or a secret manager",
+    "fingerprint": "7c412ef439bde91f",
+    "cwe": "CWE-798"
+  }
+]

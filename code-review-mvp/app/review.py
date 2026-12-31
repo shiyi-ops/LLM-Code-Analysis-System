@@ -16,7 +16,7 @@ import argparse
 import json
 import sys
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -278,6 +278,11 @@ def review_file(
         )
         findings, dropped_findings = filter_findings(
             findings, diff, diff_ctx)
+    if findings:
+        findings = [
+            item if item.path == file_name else replace(item, path=file_name)
+            for item in findings
+        ]
     evidences = build_evidence(
         findings, root=root, sources={file_name: source_lines})
     context = build_context(file_name, file_code, evidences)

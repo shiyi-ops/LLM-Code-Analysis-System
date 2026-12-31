@@ -1,0 +1,22 @@
+{
+  "file": "DiffDemo.java",
+  "old_path": "DiffDemo.java",
+  "status": "modified",
+  "added_lines": [
+    2
+  ],
+  "removed_lines": [],
+  "hunks": [
+    {
+      "old_start": 1,
+      "old_count": 2,
+      "new_start": 1,
+      "new_count": 3
+    }
+  ],
+  "context_lines": 1,
+  "raw_finding_count": 1,
+  "kept_finding_count": 1,
+  "dropped_finding_count": 0,
+  "dropped_findings": []
+}
