@@ -20,6 +20,7 @@ data/*.db-wal
 data/*.db-shm
 data/cache/
 data/runs/
+tmp_diff_demo/
 
 # ---- Scanner artifacts -----------------------------------------------------
 *.sarif
