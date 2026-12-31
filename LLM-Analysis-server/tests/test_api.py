@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import tempfile
 import json
 from pathlib import Path
@@ -380,3 +381,370 @@ def test_replay_loads_cached_artifacts_without_running_pipeline(
     assert client.post("/api/review/replay", json={"run_id": "broken"}).status_code == 404
     assert client.post("/api/review/replay", json={}).status_code == 400
     assert client.post("/api/review/replay", json={"run_id": "no-such"}).status_code == 404
+
+
+DIFF_BATCH_PATCH = """diff --git a/src/Demo.java b/src/Demo.java
+--- a/src/Demo.java
++++ b/src/Demo.java
+@@ -1,2 +1,3 @@
+ class Demo {
++    void run() {}
+ }
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+ readme
++more
+diff --git a/src/Other.java b/src/Other.java
+--- a/src/Other.java
++++ b/src/Other.java
+@@ -1 +1,2 @@
+ class Other {}
++// changed
+"""
+
+DIFF_SINGLE_PATCH = """diff --git a/src/Demo.java b/src/Demo.java
+--- a/src/Demo.java
++++ b/src/Demo.java
+@@ -1,2 +1,3 @@
+ class Demo {
++    void run() {}
+ }
+"""
+
+
+def _make_diff_repo(tmp_path: Path) -> Path:
+    repo = tmp_path / "repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / "src" / "Demo.java").write_text("class Demo {\n}\n", encoding="utf-8")
+    (repo / "src" / "Other.java").write_text("class Other {}\n", encoding="utf-8")
+    (repo / "README.md").write_text("readme\n", encoding="utf-8")
+    return repo
+
+
+def test_diff_review_by_text_creates_batch_and_entries(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from sqlmodel import Session
+
+    from app.models.review import ReviewTask
+
+    repo = _make_diff_repo(tmp_path)
+    started: list[str] = []
+
+    def fake_run(task_id: str) -> None:
+        started.append(task_id)
+        review_service.update_task_fields(task_id, status="completed")
+
+    monkeypatch.setattr(review_service, "run_review_task", fake_run)
+
+    response = client.post(
+        "/api/review",
+        json={
+            "diff_text": DIFF_BATCH_PATCH,
+            "repo_root": str(repo),
+            "diff_context_lines": 2,
+            "disabled_rule_ids": ["R2", "R1", "R1"],
+        },
+    )
+    assert response.status_code == 202
+    body = response.json()
+    assert body["total"] == 2
+    assert body["filename"] == "Demo.java"
+    assert body["batch_id"]
+    assert len(body["task_ids"]) == 2
+    assert sorted(started) == sorted(body["task_ids"])
+    entries = body["entries"]
+    assert [entry["path"] for entry in entries] == [
+        "src/Demo.java", "README.md", "src/Other.java"]
+    assert [entry["status"] for entry in entries] == [
+        "reviewed", "skipped", "reviewed"]
+    assert entries[1]["reason"] == "not_java"
+    assert entries[0]["task_id"] == body["task_ids"][0]
+    assert entries[2]["task_id"] == body["task_ids"][1]
+    assert entries[1]["task_id"] is None
+
+    detail = client.get(f"/api/review/{body['task_ids'][0]}").json()
+    assert detail["status"] == "completed"
+    assert detail["filename"] == "Demo.java"
+    assert detail["review_mode"] == "diff"
+    assert detail["repo_root"] == str(repo.resolve())
+    assert detail["disabled_rule_ids"] == ["R1", "R2"]
+
+    with Session(engine) as session:
+        task = session.get(ReviewTask, body["task_ids"][0])
+        assert task is not None
+        assert task.source_path == str((repo / "src" / "Demo.java").resolve())
+        assert task.diff_context_lines == 2
+        assert task.diff_base is None
+        assert task.diff_head is None
+        assert task.diff_patch_path is not None
+        assert Path(task.diff_patch_path).read_text(encoding="utf-8") == DIFF_BATCH_PATCH
+        assert task.diff_json["path"] == "src/Demo.java"
+
+
+def test_diff_review_multipart_upload_with_single_target(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from sqlmodel import Session
+
+    from app.models.review import ReviewTask
+
+    repo = _make_diff_repo(tmp_path)
+    started: list[str] = []
+
+    def fake_run(task_id: str) -> None:
+        started.append(task_id)
+        review_service.update_task_fields(task_id, status="completed")
+
+    monkeypatch.setattr(review_service, "run_review_task", fake_run)
+
+    response = client.post(
+        "/api/review",
+        data={
+            "repo_root": str(repo),
+            "path": "src/Demo.java",
+            "diff_context_lines": "2",
+            "disabled_rule_ids": "R2,R1",
+        },
+        files={
+            "diff": ("change.patch", DIFF_SINGLE_PATCH.encode("utf-8"), "text/x-diff"),
+        },
+    )
+    assert response.status_code == 202
+    body = response.json()
+    assert body["total"] == 1
+    assert body["batch_id"] is None
+    assert body["filename"] == "Demo.java"
+    assert body["entries"] == [{
+        "path": "src/Demo.java",
+        "status": "reviewed",
+        "reason": None,
+        "task_id": body["task_id"],
+        "error": None,
+    }]
+    assert started == [body["task_id"]]
+    detail = client.get(f"/api/review/{body['task_id']}").json()
+    assert detail["review_mode"] == "diff"
+    assert detail["repo_root"] == str(repo.resolve())
+    assert detail["disabled_rule_ids"] == ["R1", "R2"]
+
+    with Session(engine) as session:
+        task = session.get(ReviewTask, body["task_id"])
+        assert task is not None
+        assert task.diff_context_lines == 2
+        assert task.diff_patch_path is not None
+        assert Path(task.diff_patch_path).name.endswith(".patch")
+        assert Path(task.diff_patch_path).read_text(encoding="utf-8") == DIFF_SINGLE_PATCH
+        assert task.source_path == str((repo / "src" / "Demo.java").resolve())
+
+    # The JSON path form also accepts an absolute single-file target.
+    absolute = client.post(
+        "/api/review",
+        json={
+            "diff_text": DIFF_SINGLE_PATCH,
+            "repo_root": str(repo),
+            "path": str(repo / "src" / "Demo.java"),
+        },
+    )
+    assert absolute.status_code == 202
+    assert absolute.json()["batch_id"] is None
+    assert absolute.json()["entries"][0]["status"] == "reviewed"
+
+
+def test_diff_review_by_git_base_and_head(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from sqlmodel import Session
+
+    from app.models.review import ReviewTask
+
+    repo = tmp_path / "gitrepo"
+    (repo / "src").mkdir(parents=True)
+    source = repo / "src" / "Demo.java"
+    source.write_text("class Demo {\n}\n", encoding="utf-8")
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-C", str(repo), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    subprocess.run(["git", "init", str(repo)], check=True, capture_output=True, text=True)
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "Test")
+    git("add", ".")
+    git("commit", "-m", "init")
+    source.write_text("class Demo {\n    void run() {}\n}\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-m", "change")
+
+    def fake_run(task_id: str) -> None:
+        review_service.update_task_fields(task_id, status="completed")
+
+    monkeypatch.setattr(review_service, "run_review_task", fake_run)
+
+    response = client.post(
+        "/api/review",
+        json={"repo_root": str(repo), "base": "HEAD~1", "head": "HEAD"},
+    )
+    assert response.status_code == 202
+    body = response.json()
+    assert body["total"] == 1
+    assert body["entries"] == [{
+        "path": "src/Demo.java",
+        "status": "reviewed",
+        "reason": None,
+        "task_id": body["task_id"],
+        "error": None,
+    }]
+    with Session(engine) as session:
+        task = session.get(ReviewTask, body["task_id"])
+        assert task is not None
+        assert task.review_mode == "diff"
+        assert task.diff_base == "HEAD~1"
+        assert task.diff_head == "HEAD"
+        assert task.diff_patch_path is None
+        assert isinstance(task.diff_json, dict)
+        assert task.diff_json["path"] == "src/Demo.java"
+
+
+def test_diff_review_rejects_validation_errors(
+    client: TestClient,
+    tmp_path: Path,
+) -> None:
+    repo = _make_diff_repo(tmp_path)
+    bad_hunk = (
+        "diff --git a/src/Demo.java b/src/Demo.java\n"
+        "--- a/src/Demo.java\n"
+        "+++ b/src/Demo.java\n"
+        "@@ -1 +1 @@\n"
+        "badline\n"
+    )
+    cases: list[tuple[dict[str, object], int]] = [
+        ({}, 400),
+        ({"diff_text": "   "}, 400),
+        ({"diff_text": 123}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "base": "HEAD~1"}, 400),
+        ({"base": "HEAD~1"}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "base": "HEAD~1", "head": "HEAD"}, 400),
+        ({"repo_root": str(repo)}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(tmp_path / "missing")}, 404),
+        ({"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(repo), "diff_context_lines": -1}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(repo), "diff_context_lines": True}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(repo), "diff_context_lines": 1.5}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(repo), "diff_context_lines": "x"}, 400),
+        ({"diff_text": bad_hunk, "repo_root": str(repo)}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "repo_root": 123}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(repo), "path": "src"}, 400),
+        ({"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(repo), "path": "src/Other.java"}, 400),
+        ({"diff_text": "no diff headers here", "repo_root": str(repo)}, 400),
+    ]
+    for payload, expected in cases:
+        response = client.post("/api/review", json=payload)
+        assert response.status_code == expected, (payload, response.text)
+
+    # Non-diff file upload + diff source is rejected in v1.
+    conflict = client.post(
+        "/api/review",
+        data={"repo_root": str(repo)},
+        files={
+            "file": ("Demo.java", b"class Demo {}\n", "text/x-java-source"),
+            "diff": ("change.patch", DIFF_SINGLE_PATCH.encode("utf-8"), "text/x-diff"),
+        },
+    )
+    assert conflict.status_code == 400
+    assert "暂不支持" in conflict.json()["detail"]
+
+    # Single-file mode also rejects skipped / missing targets.
+    readme_target = client.post(
+        "/api/review",
+        json={"diff_text": DIFF_BATCH_PATCH, "repo_root": str(repo), "path": "README.md"},
+    )
+    assert readme_target.status_code == 400
+    assert "没有可审查" in readme_target.json()["detail"]
+
+    missing_patch = (
+        "diff --git a/src/New.java b/src/New.java\n"
+        "--- /dev/null\n"
+        "+++ b/src/New.java\n"
+        "@@ -0,0 +1 @@\n"
+        "+class New {}\n"
+    )
+    missing_file = client.post(
+        "/api/review",
+        json={
+            "diff_text": missing_patch,
+            "repo_root": str(repo),
+            "path": "src/New.java",
+        },
+    )
+    assert missing_file.status_code == 404
+
+    # No reviewable Java files in a batch diff.
+    no_java = client.post(
+        "/api/review",
+        json={
+            "diff_text": (
+                "diff --git a/README.md b/README.md\n"
+                "--- a/README.md\n"
+                "+++ b/README.md\n"
+                "@@ -1 +1,2 @@\n"
+                " readme\n"
+                "+more\n"
+            ),
+            "repo_root": str(repo),
+        },
+    )
+    assert no_java.status_code == 400
+    assert "没有可审查" in no_java.json()["detail"]
+
+
+def test_diff_review_rejects_oversized_and_invalid_uploads(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from app.core.config import settings
+
+    repo = _make_diff_repo(tmp_path)
+    data = {"repo_root": str(repo)}
+
+    monkeypatch.setattr(settings, "max_diff_mb", 0)
+    too_big = client.post(
+        "/api/review",
+        json={"diff_text": DIFF_SINGLE_PATCH, "repo_root": str(repo)},
+    )
+    assert too_big.status_code == 413
+    upload_too_big = client.post(
+        "/api/review",
+        data=data,
+        files={"diff": ("a.patch", DIFF_SINGLE_PATCH.encode("utf-8"), "text/x-diff")},
+    )
+    assert upload_too_big.status_code == 413
+    monkeypatch.setattr(settings, "max_diff_mb", 10)
+
+    bad_utf8 = client.post(
+        "/api/review",
+        data=data,
+        files={"diff": ("a.patch", b"\xff\xfe", "text/x-diff")},
+    )
+    assert bad_utf8.status_code == 400
+    assert "UTF-8" in bad_utf8.json()["detail"]
+
+    empty_upload = client.post(
+        "/api/review",
+        data=data,
+        files={"diff": ("a.patch", b"", "text/x-diff")},
+    )
+    assert empty_upload.status_code == 400
+    assert "diff 文件内容为空" in empty_upload.json()["detail"]

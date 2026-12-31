@@ -8,6 +8,7 @@ import re
 import threading
 import time
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from loguru import logger
@@ -23,7 +24,14 @@ from app.schemas.review import (
     ReviewTaskDetail,
     ValidationReportOut,
 )
-from app.services.core_bridge import run_core_review, run_core_tier_b
+from app.services.core_bridge import (
+    diff_file_from_dict,
+    diff_file_to_dict,
+    parse_core_diff,
+    run_core_git_diff,
+    run_core_review,
+    run_core_tier_b,
+)
 
 ARTIFACT_NAMES = {
     "evidence.json",
@@ -32,6 +40,7 @@ ARTIFACT_NAMES = {
     "llm_response.json",
     "meta.json",
     "result.json",
+    "diff.json",
     "semgrep_raw.json",
     "tier_b.json",
     "tier_b_prompt.txt",
@@ -237,6 +246,246 @@ def create_upload_task(
     return task
 
 
+def _save_tasks(tasks: list[ReviewTask]) -> None:
+    if not tasks:
+        return
+    with Session(engine) as session:
+        session.add_all(tasks)
+        session.commit()
+        for task in tasks:
+            session.refresh(task)
+
+
+def _resolve_diff_repo_root(repo_root: str | Path | None) -> Path:
+    if repo_root is None:
+        root = settings.core_root
+    else:
+        candidate = Path(repo_root).expanduser()
+        if not candidate.is_absolute():
+            candidate = settings.core_root / candidate
+        root = candidate
+    root = root.resolve()
+    if not root.exists():
+        raise FileNotFoundError(f"仓库根目录不存在：{root}")
+    if not root.is_dir():
+        raise ValueError(f"repo_root 不是目录：{root}")
+    return root
+
+
+def _normalize_diff_context(value: int | None) -> int | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise ValueError("diff_context_lines 必须是非负整数")
+    if isinstance(value, float) and not value.is_integer():
+        raise ValueError("diff_context_lines 必须是非负整数")
+    try:
+        context = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("diff_context_lines 必须是非负整数") from exc
+    if context < 0:
+        raise ValueError("diff_context_lines 必须是非负整数")
+    return context
+
+
+def _diff_target_key(target: str, root: Path) -> str:
+    """Derive the parsed-diff lookup key the same way the core CLI does."""
+    raw = Path(target).expanduser()
+    if raw.is_absolute():
+        try:
+            return raw.resolve().relative_to(root).as_posix()
+        except ValueError:
+            return raw.as_posix()
+    key = raw.as_posix()
+    while key.startswith("./"):
+        key = key[2:]
+    return key
+
+
+def _write_diff_patch(patch_id: str, diff_text: str) -> Path:
+    diff_dir = Path(settings.diff_dir or (settings.data_dir / "diffs"))
+    diff_dir.mkdir(parents=True, exist_ok=True)
+    patch_path = diff_dir / f"{patch_id}.patch"
+    patch_path.write_text(diff_text, encoding="utf-8")
+    return patch_path
+
+
+def _diff_entry(
+    rel_path: str,
+    status: str,
+    *,
+    reason: str | None = None,
+    task_id: str | None = None,
+    error: str | None = None,
+) -> dict[str, object]:
+    return {
+        "path": rel_path,
+        "status": status,
+        "reason": reason,
+        "task_id": task_id,
+        "error": error,
+    }
+
+
+def create_diff_tasks(
+    *,
+    diff_text: str | None = None,
+    repo_root: str | Path | None = None,
+    base: str | None = None,
+    head: str | None = None,
+    target: str | None = None,
+    diff_context_lines: int | None = None,
+    disabled_rule_ids: list[str] | None = None,
+) -> tuple[list[ReviewTask], list[dict[str, object]]]:
+    """Create review tasks for the reviewable ``.java`` files in a diff.
+
+    Either ``diff_text`` (a unified patch) or both ``base`` and ``head`` (git
+    revisions in ``repo_root``) must be provided.  ``target`` switches to the
+    single-file diff mode used by the core CLI.  Returns ``(tasks, entries)``
+    where ``entries`` is an ordered per-file summary for the API response.
+    """
+    if diff_text is not None and (base is not None or head is not None):
+        raise ValueError("diff_text 与 base/head 只能提供一种")
+    if diff_text is None and not (base and head):
+        raise ValueError("需要提供 diff 文本，或同时提供 base 和 head")
+    if diff_text is not None and not isinstance(diff_text, str):
+        raise ValueError("diff_text 必须是字符串")
+
+    root = _resolve_diff_repo_root(repo_root)
+    context = _normalize_diff_context(diff_context_lines)
+    disabled = normalize_disabled_rule_ids(disabled_rule_ids) or None
+
+    if diff_text is not None:
+        parsed = parse_core_diff(diff_text)
+    else:
+        parsed = run_core_git_diff(root, base=base, head=head)
+
+    root_text = str(root)
+    base_value = base if diff_text is None else None
+    head_value = head if diff_text is None else None
+
+    def make_task(
+        diff_file: Any,
+        source_path: Path,
+        task_batch_id: str | None,
+        patch_path: Path | None,
+    ) -> ReviewTask:
+        return ReviewTask(
+            filename=Path(diff_file.path).name,
+            source_kind="path",
+            source_path=str(source_path),
+            batch_id=task_batch_id,
+            disabled_rule_ids=disabled,
+            review_mode="diff",
+            repo_root=root_text,
+            diff_context_lines=context,
+            diff_patch_path=str(patch_path) if patch_path is not None else None,
+            diff_base=base_value,
+            diff_head=head_value,
+            diff_json=diff_file_to_dict(diff_file),
+        )
+
+    if target is not None:
+        target_text = str(target).strip()
+        if not target_text:
+            raise ValueError("diff 模式下的 path 不能为空")
+        raw_target = Path(target_text).expanduser()
+        target_path = (
+            raw_target if raw_target.is_absolute() else root / raw_target
+        ).resolve()
+        if target_path.is_dir():
+            raise ValueError("diff 模式下 path 仅支持单个 .java 文件")
+        key = _diff_target_key(target_text, root)
+        diff_file = next(
+            (
+                item for item in parsed.files
+                if item.path == key or (item.old_path or "") == key
+            ),
+            None,
+        )
+        if diff_file is None:
+            raise ValueError(f"file not found in diff: {key}")
+        if diff_file.status in ("deleted", "binary"):
+            return [], [_diff_entry(
+                diff_file.path, "skipped", reason=diff_file.status)]
+        if Path(diff_file.path).suffix.lower() != ".java":
+            return [], [_diff_entry(
+                diff_file.path, "skipped", reason="not_java")]
+        if not diff_file.has_added_lines:
+            return [], [_diff_entry(
+                diff_file.path, "skipped", reason="no_added_lines")]
+        if not target_path.is_file():
+            raise FileNotFoundError(f"目标文件不存在：{target_path}")
+        patch_path = (
+            _write_diff_patch(uuid4().hex, diff_text)
+            if diff_text is not None else None
+        )
+        task = make_task(diff_file, target_path, None, patch_path)
+        _save_tasks([task])
+        return [task], [
+            _diff_entry(diff_file.path, "reviewed", task_id=task.id)
+        ]
+
+    entries: list[dict[str, object]] = []
+    candidates: list[tuple[Any, Path]] = []
+    for diff_file in parsed.files:
+        rel = diff_file.path
+        if diff_file.status == "deleted":
+            entries.append(_diff_entry(rel, "skipped", reason="deleted"))
+            continue
+        if diff_file.is_binary:
+            entries.append(_diff_entry(rel, "skipped", reason="binary"))
+            continue
+        if Path(rel).suffix.lower() != ".java":
+            entries.append(_diff_entry(rel, "skipped", reason="not_java"))
+            continue
+        if not diff_file.has_added_lines:
+            entries.append(_diff_entry(rel, "skipped", reason="no_added_lines"))
+            continue
+        try:
+            target_path = (root / rel).resolve()
+            target_path.relative_to(root)
+        except ValueError:
+            entries.append(_diff_entry(
+                rel, "failed", reason="invalid_path",
+                error=f"path escapes repository root: {rel}",
+            ))
+            continue
+        except OSError as exc:
+            entries.append(_diff_entry(
+                rel, "failed", reason="invalid_path",
+                error=f"cannot resolve path {rel}: {exc}",
+            ))
+            continue
+        if not target_path.is_file():
+            entries.append(_diff_entry(
+                rel, "failed", reason="missing_file",
+                error=f"target file does not exist: {rel}",
+            ))
+            continue
+        entries.append(_diff_entry(rel, "reviewed"))
+        candidates.append((diff_file, target_path))
+
+    if not candidates:
+        return [], entries
+
+    batch_id = uuid4().hex
+    patch_path = (
+        _write_diff_patch(batch_id, diff_text)
+        if diff_text is not None else None
+    )
+    tasks = [
+        make_task(diff_file, target_path, batch_id, patch_path)
+        for diff_file, target_path in candidates
+    ]
+    _save_tasks(tasks)
+    task_iter = iter(tasks)
+    for entry in entries:
+        if entry["status"] == "reviewed":
+            entry["task_id"] = next(task_iter).id
+    return tasks, entries
+
+
 def _replay_run_dir(run_id: str | None, run_dir: str | None) -> Path:
     """Resolve a cached run directory (no scan / model call, A8 replay)."""
     if bool(run_id) == bool(run_dir):
@@ -299,6 +548,13 @@ def create_replay_task(
     finding_count = len(findings) if isinstance(findings, list) else 0
     source_path = str(meta.get("source_path") or "")
     filename = Path(str(meta.get("file") or source_path or cache_dir.name)).name
+    diff_meta = meta.get("diff")
+    review_mode = "diff" if isinstance(diff_meta, dict) else "file"
+    replay_context_lines: int | None = None
+    if isinstance(diff_meta, dict):
+        raw_context = diff_meta.get("context_lines")
+        if isinstance(raw_context, int) and not isinstance(raw_context, bool):
+            replay_context_lines = max(0, raw_context)
 
     tier_b_status: str | None = None
     tier_b_payload: dict | None = None
@@ -324,6 +580,8 @@ def create_replay_task(
         source_path=source_path,
         replay=True,
         status="completed",
+        review_mode=review_mode,
+        diff_context_lines=replay_context_lines,
         model=payload.get("requested_model"),
         run_id=str(meta.get("run_id") or cache_dir.name),
         run_dir=str(cache_dir),
@@ -361,13 +619,28 @@ def run_review_task(task_id: str) -> None:
             logger.warning("审查任务不存在：{}", task_id)
             return
         target = task.source_path
+        disabled_rule_ids = task.disabled_rule_ids
+        review_mode = task.review_mode or "file"
+        diff_context_lines = task.diff_context_lines
+        diff_payload = task.diff_json if review_mode == "diff" else None
+        repo_root = task.repo_root if review_mode == "diff" else None
 
     with _review_semaphore:
         update_task_fields(task_id, status="running", started_at=utcnow(), error=None)
         started = time.perf_counter()
         try:
+            diff_file = None
+            if review_mode == "diff":
+                if not isinstance(diff_payload, dict):
+                    raise ValueError("diff 任务缺少 diff_json，无法按 diff 模式运行")
+                diff_file = diff_file_from_dict(diff_payload)
             run_result = run_core_review(
-                target, disabled_rule_ids=task.disabled_rule_ids)
+                target,
+                disabled_rule_ids=disabled_rule_ids,
+                diff=diff_file,
+                diff_context_lines=diff_context_lines,
+                repo_root=repo_root,
+            )
             run_dir = Path(run_result.run_dir)
             payload = _read_json(run_dir / "result.json")
             payload = payload if isinstance(payload, dict) else {}
