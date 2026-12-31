@@ -152,6 +152,18 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column prop="filename" label="文件名" min-width="200" show-overflow-tooltip />
+        <el-table-column label="模式" width="90">
+          <template #default="{ row }">
+            <el-tag
+              :type="row.review_mode === 'diff' ? 'warning' : 'info'"
+              size="small"
+              effect="plain"
+              round
+            >
+              {{ row.review_mode === 'diff' ? 'diff' : '整文件' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="状态" width="110">
           <template #default="{ row }">
             <el-tag :type="statusMeta(row.status).type" size="small" effect="light" round>

@@ -48,6 +48,11 @@ const findings = computed<Finding[]>(() => detail.value?.result?.findings ?? [])
 const evidence = computed<Evidence[]>(() => detail.value?.evidence ?? [])
 const validation = computed(() => detail.value?.validation ?? null)
 const meta = computed<ReviewMeta | null>(() => detail.value?.meta ?? null)
+const isDiff = computed(() => detail.value?.review_mode === 'diff')
+const diffMeta = computed(() => meta.value?.diff ?? null)
+const hasDiffArtifact = computed(
+  () => detail.value?.artifacts.includes('diff.json') ?? false,
+)
 const disabledRuleIds = computed<string[]>(() => detail.value?.disabled_rule_ids ?? [])
 const tierBObservations = computed<TierBObservation[]>(
   () => detail.value?.tier_b?.observations ?? [],
@@ -119,6 +124,12 @@ function locateLine(line: number): void {
 function openEvidence(evidenceId: string): void {
   activeEvidenceId.value = evidenceId
   evidenceDialogVisible.value = true
+}
+
+function viewDiffArtifact(): void {
+  if (!hasDiffArtifact.value) return
+  activeTab.value = 'artifacts'
+  void selectArtifact('diff.json')
 }
 
 async function selectArtifact(name: string): Promise<void> {
@@ -206,6 +217,7 @@ onBeforeUnmount(stopPolling)
               <el-tag v-if="detail.replay" type="warning" effect="plain" round>
                 replay · 缓存回放
               </el-tag>
+              <el-tag v-if="isDiff" type="info" effect="plain" round>增量 diff</el-tag>
             </div>
             <div class="meta-row">
               <span>任务 ID：<code>{{ detail.id }}</code></span>
@@ -221,6 +233,9 @@ onBeforeUnmount(stopPolling)
               </span>
               <span>提交时间：{{ formatDateTime(detail.created_at) }}</span>
               <span v-if="detail.model">模型：{{ detail.model }}</span>
+              <span v-if="detail.repo_root">
+                仓库：<code>{{ detail.repo_root }}</code>
+              </span>
               <span v-if="detail.duration_ms != null">
                 耗时：{{ formatDuration(detail.duration_ms) }}
               </span>
@@ -291,6 +306,66 @@ onBeforeUnmount(stopPolling)
               改写行号 {{ validation.rewritten_finding_indices.length }} 条
             </el-tag>
           </div>
+        </el-card>
+
+        <el-card v-if="isDiff" shadow="never" class="panel-card diff-detail-card">
+          <template #header>
+            <div class="card-title diff-result-title">
+              <span>增量 Diff 信息</span>
+              <el-button
+                v-if="hasDiffArtifact"
+                size="small"
+                type="primary"
+                plain
+                @click="viewDiffArtifact"
+              >
+                查看 diff.json 产物
+              </el-button>
+            </div>
+          </template>
+          <el-descriptions v-if="diffMeta" :column="3" border size="small">
+            <el-descriptions-item label="Diff 目标文件">
+              <code>{{ diffMeta.path }}</code>
+            </el-descriptions-item>
+            <el-descriptions-item label="变更状态">
+              {{ diffMeta.status }}
+            </el-descriptions-item>
+            <el-descriptions-item label="新增行数">
+              {{ diffMeta.added_line_count }}
+            </el-descriptions-item>
+            <el-descriptions-item label="新增行号范围" :span="2">
+              <template v-if="diffMeta.added_ranges.length">
+                <el-tag
+                  v-for="(range, index) in diffMeta.added_ranges"
+                  :key="index"
+                  size="small"
+                  effect="plain"
+                  style="margin-right: 6px"
+                >
+                  {{ range[0] }}-{{ range[1] }}
+                </el-tag>
+              </template>
+              <span v-else>—</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="上下文容差">
+              {{ diffMeta.context_lines }}
+            </el-descriptions-item>
+            <el-descriptions-item label="发现过滤" :span="3">
+              原始 {{ diffMeta.raw_finding_count }} 条 → 保留
+              {{ diffMeta.kept_finding_count }} 条 → 剔除
+              {{ diffMeta.dropped_finding_count }} 条
+            </el-descriptions-item>
+            <el-descriptions-item v-if="detail.repo_root" label="仓库根目录" :span="3">
+              <code>{{ detail.repo_root }}</code>
+            </el-descriptions-item>
+          </el-descriptions>
+          <p v-else class="hint">
+            该 diff 任务尚未生成 meta.diff 摘要（任务可能仍在执行或失败）。
+          </p>
+          <p v-if="!hasDiffArtifact" class="hint" style="margin-top: 8px">
+            diff.json 仅在单文件 diff 模式（提交时填写 path）生成；批量 diff 模式不生成
+            diff.json，可查看本页 meta.diff 与各任务的原始产物。
+          </p>
         </el-card>
 
         <el-card shadow="never" class="panel-card tabs-card">

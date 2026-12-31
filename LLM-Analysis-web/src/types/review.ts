@@ -1,5 +1,14 @@
 export type ReviewStatus = 'pending' | 'running' | 'completed' | 'failed'
 export type TierBStatus = 'pending' | 'running' | 'completed' | 'failed'
+export type ReviewMode = 'file' | 'diff'
+
+export interface DiffEntry {
+  path: string
+  status: 'reviewed' | 'skipped' | 'failed' | string
+  reason: string | null
+  task_id: string | null
+  error: string | null
+}
 
 export interface ReviewCreated {
   task_id: string
@@ -8,6 +17,7 @@ export interface ReviewCreated {
   batch_id: string | null
   task_ids: string[]
   total: number
+  entries: DiffEntry[]
 }
 
 export interface ReviewTaskSummary {
@@ -16,6 +26,8 @@ export interface ReviewTaskSummary {
   source_kind: string
   batch_id: string | null
   replay: boolean
+  review_mode: ReviewMode
+  repo_root: string | null
   status: ReviewStatus
   model: string | null
   run_id: string | null
@@ -133,6 +145,46 @@ export interface PromptSource {
   omitted_lines: number
 }
 
+export interface DiffMeta {
+  path: string
+  status: string
+  added_line_count: number
+  added_ranges: number[][]
+  context_lines: number
+  raw_finding_count: number
+  kept_finding_count: number
+  dropped_finding_count: number
+}
+
+export interface DiffHunk {
+  old_start: number
+  old_count?: number
+  new_start: number
+  new_count?: number
+  lines?: string[]
+}
+
+export interface DroppedFindingSummary {
+  rule_id: string
+  file: string
+  start_line: number
+  end_line: number
+}
+
+export interface DiffArtifact {
+  file: string
+  old_path?: string | null
+  status: string
+  added_lines: number[]
+  removed_lines: number[]
+  hunks: DiffHunk[]
+  context_lines: number
+  raw_finding_count: number
+  kept_finding_count: number
+  dropped_finding_count: number
+  dropped_findings?: DroppedFindingSummary[]
+}
+
 export interface ReviewMeta {
   run_id?: string
   file?: string
@@ -150,6 +202,7 @@ export interface ReviewMeta {
   disabled_rule_ids?: string[]
   prompt_source?: PromptSource
   token_usage?: TokenUsage | null
+  diff?: DiffMeta | null
 }
 
 export interface ReviewTaskDetail extends ReviewTaskSummary {

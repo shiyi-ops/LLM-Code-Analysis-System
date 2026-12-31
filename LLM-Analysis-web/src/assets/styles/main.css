@@ -243,6 +243,57 @@ code {
   font-size: 12px;
 }
 
+.diff-area .hint {
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.diff-area .el-textarea {
+  margin-bottom: 4px;
+}
+
+.diff-area .el-upload-dragger {
+  padding: 28px 16px;
+  border-radius: 12px;
+  background: #fafbff;
+}
+
+.diff-git-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.diff-git-row .el-input {
+  flex: 1;
+}
+
+.diff-common-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.diff-result-card {
+  margin-top: 18px;
+}
+
+.diff-result-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.diff-result-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .submit-btn {
   width: 100%;
   margin-top: 22px;
@@ -712,6 +763,14 @@ code {
 
   .home-grid,
   .source-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .diff-git-row {
+    flex-direction: column;
+  }
+
+  .diff-common-grid {
     grid-template-columns: 1fr;
   }
 
