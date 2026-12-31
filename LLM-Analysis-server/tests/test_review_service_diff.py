@@ -445,3 +445,63 @@ def test_create_replay_task_backfills_diff_mode(tmp_path: Path) -> None:
     file_task = review_service.create_replay_task(run_dir=str(cache_file))
     assert file_task.review_mode == "file"
     assert file_task.diff_context_lines is None
+
+
+def test_run_tier_b_task_for_diff_task_records_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, _ = _make_java_repo(tmp_path)
+    tasks, _ = review_service.create_diff_tasks(
+        diff_text=PATCH_DEMO, repo_root=root
+    )
+    task = tasks[0]
+
+    run_dir = tmp_path / "run-diff-tier-b"
+    run_dir.mkdir()
+    (run_dir / "tier_b.json").write_text(
+        json.dumps(
+            {
+                "status": "completed",
+                "observations": [
+                    {
+                        "severity": "medium",
+                        "cwe": "CWE-369",
+                        "title": "t",
+                        "reason": "r",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    review_service.update_task_fields(
+        task.id, status="completed", run_dir=str(run_dir)
+    )
+
+    captured: dict[str, str] = {}
+
+    class FakeResult:
+        requested_model = "deepseek-flash"
+
+        def __init__(self) -> None:
+            self.run_dir = run_dir
+
+    def fake_tier_b(path: str) -> FakeResult:
+        captured["run_dir"] = path
+        return FakeResult()
+
+    monkeypatch.setattr(review_service, "run_core_tier_b", fake_tier_b)
+    review_service.run_tier_b_task(task.id)
+
+    assert captured["run_dir"] == str(run_dir)
+    completed = review_service.update_task_fields(task.id)
+    assert completed is not None
+    assert completed.review_mode == "diff"
+    assert completed.tier_b_status == "completed"
+    assert completed.tier_b_model == "deepseek-flash"
+    assert completed.tier_b_json is not None
+    assert completed.tier_b_json["observations"][0]["cwe"] == "CWE-369"
+    detail = review_service.build_detail(completed)
+    assert detail.review_mode == "diff"
+    assert detail.tier_b is not None
+    assert detail.tier_b["observations"][0]["cwe"] == "CWE-369"

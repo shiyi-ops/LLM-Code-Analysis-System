@@ -748,3 +748,137 @@ def test_diff_review_rejects_oversized_and_invalid_uploads(
     )
     assert empty_upload.status_code == 400
     assert "diff 文件内容为空" in empty_upload.json()["detail"]
+
+
+def test_diff_review_schedules_tier_a_and_tier_b(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    repo = _make_diff_repo(tmp_path)
+    tier_a: list[str] = []
+    tier_b: list[str] = []
+
+    def fake_run(task_id: str) -> None:
+        tier_a.append(task_id)
+        review_service.update_task_fields(
+            task_id, status="completed", run_id="fake-diff"
+        )
+
+    def fake_tier_b(task_id: str) -> None:
+        tier_b.append(task_id)
+
+    monkeypatch.setattr(review_service, "run_review_task", fake_run)
+    monkeypatch.setattr(review_service, "run_tier_b_task", fake_tier_b)
+
+    response = client.post(
+        "/api/review",
+        json={"diff_text": DIFF_BATCH_PATCH, "repo_root": str(repo)},
+    )
+    assert response.status_code == 202
+    body = response.json()
+    task_ids = [
+        entry["task_id"]
+        for entry in body["entries"]
+        if entry["status"] == "reviewed"
+    ]
+    assert len(task_ids) == 2
+    assert tier_a == task_ids
+    assert tier_b == task_ids
+
+
+def test_replay_diff_run_preserves_mode_and_artifacts(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "Demo.java"
+    source.write_text("class Demo {\\n}\\n", encoding="utf-8")
+    run_dir = tmp_path / "diff-run"
+    run_dir.mkdir()
+    evidence = [{
+        "id": "EV-0001",
+        "rule_id": "demo-rule",
+        "severity": "HIGH",
+        "cwe": "CWE-89",
+        "file": "src/Demo.java",
+        "start_line": 2,
+        "end_line": 2,
+        "snippet": "void run() {}",
+        "message": "demo",
+        "fingerprint": "abc",
+    }]
+    result_payload = {
+        "run_id": "diff-run",
+        "file": "src/Demo.java",
+        "requested_model": "deepseek-flash",
+        "review_result": {
+            "summary": "cached diff",
+            "verdicts": [
+                {"evidence_id": "EV-0001", "verdict": "confirmed", "reason": "ok"}
+            ],
+            "findings": [{
+                "evidence_ids": ["EV-0001"],
+                "severity": "HIGH",
+                "line": 2,
+                "quote": "void run() {}",
+                "title": "demo",
+                "reason": "r",
+                "suggestion": "s",
+            }],
+        },
+        "validation_report": {"complete": True, "needs_retry": False},
+    }
+    meta = {
+        "run_id": "diff-run",
+        "file": "src/Demo.java",
+        "source_path": str(source),
+        "requested_model": "deepseek-flash",
+        "diff": {
+            "path": "src/Demo.java",
+            "status": "modified",
+            "added_line_count": 1,
+            "added_ranges": [[2, 2]],
+            "context_lines": 1,
+            "raw_finding_count": 1,
+            "kept_finding_count": 1,
+            "dropped_finding_count": 0,
+        },
+    }
+    diff_payload = {
+        "path": "src/Demo.java",
+        "old_path": None,
+        "status": "modified",
+        "added_lines": [2],
+        "removed_lines": [],
+        "is_binary": False,
+        "context_lines": 1,
+        "hunks": [{
+            "old_start": 1,
+            "new_start": 1,
+            "lines": [" class Demo {", "+    void run() {}", " }"],
+        }],
+    }
+    (run_dir / "evidence.json").write_text(json.dumps(evidence), encoding="utf-8")
+    (run_dir / "result.json").write_text(json.dumps(result_payload), encoding="utf-8")
+    (run_dir / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    (run_dir / "diff.json").write_text(json.dumps(diff_payload), encoding="utf-8")
+
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("缓存回放不应调用扫描或模型流水线")
+
+    monkeypatch.setattr(review_service, "run_core_review", forbidden)
+    monkeypatch.setattr(review_service, "run_core_tier_b", forbidden)
+
+    response = client.post("/api/review/replay", json={"run_dir": str(run_dir)})
+    assert response.status_code == 201
+    body = response.json()
+    assert body["review_mode"] == "diff"
+    assert body["replay"] is True
+    assert body["meta"]["diff"]["path"] == "src/Demo.java"
+    assert body["meta"]["diff"]["context_lines"] == 1
+    assert body["evidence"][0]["id"] == "EV-0001"
+    assert "diff.json" in body["artifacts"]
+    artifact = client.get(f"/api/review/{body['id']}/artifacts/diff.json")
+    assert artifact.status_code == 200
+    assert artifact.json()["added_lines"] == [2]
