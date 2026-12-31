@@ -30,6 +30,7 @@ class CoreBridgeError(RuntimeError):
 @dataclass(frozen=True)
 class CoreModules:
     review: ModuleType
+    diff_review: ModuleType
     schemas: ModuleType
     evidence: ModuleType
     tier_b: ModuleType
@@ -67,6 +68,7 @@ def _load_core() -> CoreModules:
 
     try:
         review = importlib.import_module(f"{CORE_ALIAS}.review")
+        diff_review = importlib.import_module(f"{CORE_ALIAS}.diff_review")
         schemas = importlib.import_module(f"{CORE_ALIAS}.schemas")
         evidence = importlib.import_module(f"{CORE_ALIAS}.evidence")
         tier_b = importlib.import_module(f"{CORE_ALIAS}.tier_b")
@@ -77,6 +79,7 @@ def _load_core() -> CoreModules:
 
     return CoreModules(
         review=review,
+        diff_review=diff_review,
         schemas=schemas,
         evidence=evidence,
         tier_b=tier_b,
@@ -94,13 +97,116 @@ def run_core_review(
     target: str | Path,
     *,
     disabled_rule_ids: list[str] | None = None,
+    diff: Any | None = None,
+    diff_context_lines: int | None = None,
+    repo_root: str | Path | None = None,
 ) -> Any:
-    """Run the M2 pipeline from code-review-mvp on one Java file."""
+    """Run the M2 pipeline from code-review-mvp on one Java file.
+
+    ``diff``/``diff_context_lines``/``repo_root`` are forwarded to
+    ``review_file`` so a task can run in diff-filtered mode.  When ``diff`` is
+    ``None`` the core keeps its original full-file behaviour.
+    """
     core = load_core()
     return core.review.review_file(
         target,
         runs_root=str(settings.runs_dir),
         disabled_rule_ids=disabled_rule_ids or None,
+        diff=diff,
+        diff_context_lines=diff_context_lines,
+        repo_root=repo_root,
+    )
+
+
+def parse_core_diff(diff_text: str) -> Any:
+    """Parse a unified diff with the core parser, enforcing its size cap."""
+    if not isinstance(diff_text, str):
+        raise ValueError("diff_text 必须是字符串")
+    core = load_core()
+    if len(diff_text.encode("utf-8")) > core.diff_review.DIFF_MAX_BYTES:
+        raise core.diff_review.DiffError(
+            f"diff is larger than {core.diff_review.DIFF_MAX_BYTES} bytes"
+        )
+    return core.diff_review.parse_unified_diff(diff_text)
+
+
+def run_core_git_diff(
+    repo_root: str | Path,
+    *,
+    base: str,
+    head: str,
+) -> Any:
+    """Compute a parsed ``base...head`` diff for ``repo_root`` via git."""
+    core = load_core()
+    return core.diff_review.git_diff(
+        Path(repo_root).resolve(),
+        base=base,
+        head=head,
+    )
+
+
+def diff_file_to_dict(diff_file: Any) -> dict[str, Any]:
+    """Serialize a core ``DiffFile`` into a JSON-friendly dict."""
+    return {
+        "path": diff_file.path,
+        "old_path": diff_file.old_path,
+        "status": diff_file.status,
+        "is_binary": bool(diff_file.is_binary),
+        "added_lines": sorted(int(line) for line in diff_file.added_lines),
+        "removed_lines": sorted(int(line) for line in diff_file.removed_lines),
+        "had_changes": bool(diff_file.had_changes),
+        "hunks": [
+            {
+                "old_start": hunk.old_start,
+                "old_count": hunk.old_count,
+                "new_start": hunk.new_start,
+                "new_count": hunk.new_count,
+            }
+            for hunk in diff_file.hunks
+        ],
+    }
+
+
+def diff_file_from_dict(data: dict[str, Any]) -> Any:
+    """Rebuild a core ``DiffFile`` from the output of ``diff_file_to_dict``."""
+    if not isinstance(data, dict):
+        raise ValueError("diff 数据必须是对象")
+    path = data.get("path")
+    if not isinstance(path, str) or not path:
+        raise ValueError("diff 数据缺少 path")
+    core = load_core()
+    valid_status = {"added", "modified", "renamed", "deleted", "copied", "binary"}
+    status = str(data.get("status") or "modified")
+    if status not in valid_status:
+        raise ValueError(f"diff status 不合法：{status}")
+    old_path = data.get("old_path")
+    if old_path is not None and not isinstance(old_path, str):
+        raise ValueError("diff old_path 必须是字符串")
+    try:
+        added_lines = frozenset(int(line) for line in data.get("added_lines") or [])
+        removed_lines = frozenset(
+            int(line) for line in data.get("removed_lines") or []
+        )
+        hunks = tuple(
+            core.diff_review.Hunk(
+                old_start=int(item["old_start"]),
+                old_count=int(item["old_count"]),
+                new_start=int(item["new_start"]),
+                new_count=int(item["new_count"]),
+            )
+            for item in data.get("hunks") or []
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"diff 数据格式不正确：{exc}") from exc
+    return core.diff_review.DiffFile(
+        path=path,
+        old_path=old_path,
+        status=status,  # type: ignore[arg-type]
+        is_binary=bool(data.get("is_binary", False)),
+        added_lines=added_lines,
+        removed_lines=removed_lines,
+        hunks=hunks,
+        had_changes=bool(data.get("had_changes", True)),
     )
 
 

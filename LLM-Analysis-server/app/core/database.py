@@ -61,6 +61,13 @@ def _migrate_sqlite_columns() -> None:
             "tier_b_duration_ms": "INTEGER",
             "tier_b_started_at": "DATETIME",
             "tier_b_finished_at": "DATETIME",
+            "review_mode": "VARCHAR DEFAULT 'file'",
+            "repo_root": "VARCHAR",
+            "diff_context_lines": "INTEGER",
+            "diff_patch_path": "VARCHAR",
+            "diff_base": "VARCHAR",
+            "diff_head": "VARCHAR",
+            "diff_json": "JSON",
         },
         "eval_runs": {
             "mode": "VARCHAR DEFAULT 'B3'",

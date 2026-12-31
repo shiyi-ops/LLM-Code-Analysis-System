@@ -8,6 +8,16 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
+class DiffEntryOut(BaseModel):
+    """One file entry of a diff submission (reviewed / skipped / failed)."""
+
+    path: str
+    status: str  # reviewed | skipped | failed
+    reason: str | None = None
+    task_id: str | None = None
+    error: str | None = None
+
+
 class ReviewCreated(BaseModel):
     task_id: str
     status: str
@@ -15,6 +25,7 @@ class ReviewCreated(BaseModel):
     batch_id: str | None = None
     task_ids: list[str] = Field(default_factory=list)
     total: int = 1
+    entries: list[DiffEntryOut] = Field(default_factory=list)
 
 
 class ReviewTaskSummary(BaseModel):
@@ -25,6 +36,8 @@ class ReviewTaskSummary(BaseModel):
     source_kind: str
     batch_id: str | None = None
     replay: bool = False
+    review_mode: str = "file"
+    repo_root: str | None = None
     status: str
     model: str | None = None
     run_id: str | None = None

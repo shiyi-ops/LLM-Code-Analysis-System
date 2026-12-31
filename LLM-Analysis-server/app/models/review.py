@@ -24,6 +24,15 @@ class ReviewTask(SQLModel, table=True):
     disabled_rule_ids: list[str] | None = Field(default=None, sa_column=Column(JSON))
     replay: bool = Field(default=False, index=True)
 
+    # Diff-filtered review mode (review_mode == "file" keeps the old behaviour).
+    review_mode: str = Field(default="file", index=True)  # file | diff
+    repo_root: str | None = None
+    diff_context_lines: int | None = None
+    diff_patch_path: str | None = None
+    diff_base: str | None = None
+    diff_head: str | None = None
+    diff_json: dict | None = Field(default=None, sa_column=Column(JSON))
+
     status: str = Field(default="pending", index=True)  # pending | running | completed | failed
     model: str | None = None
     run_id: str | None = Field(default=None, index=True)

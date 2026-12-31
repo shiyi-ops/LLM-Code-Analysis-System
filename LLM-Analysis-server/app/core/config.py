@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     database_url: str | None = None
     runs_dir: Path | None = None
     upload_dir: Path | None = None
+    diff_dir: Path | None = None
 
     cors_origins: list[str] = [
         "http://localhost:5173",
@@ -47,6 +48,7 @@ class Settings(BaseSettings):
     ]
     max_concurrent_reviews: int = 2
     max_upload_mb: int = 5
+    max_diff_mb: int = 10
     batch_max_files: int = 100
 
     @model_validator(mode="after")
@@ -61,12 +63,21 @@ class Settings(BaseSettings):
             self.upload_dir = self.data_dir / "uploads"
         else:
             self.upload_dir = self.upload_dir.expanduser().resolve()
+        if self.diff_dir is None:
+            self.diff_dir = self.data_dir / "diffs"
+        else:
+            self.diff_dir = self.diff_dir.expanduser().resolve()
         if self.database_url is None:
             self.database_url = f"sqlite:///{(self.data_dir / 'app.db').as_posix()}"
         return self
 
     def ensure_dirs(self) -> None:
-        for directory in (self.data_dir, self.runs_dir, self.upload_dir):
+        for directory in (
+            self.data_dir,
+            self.runs_dir,
+            self.upload_dir,
+            self.diff_dir,
+        ):
             assert directory is not None
             directory.mkdir(parents=True, exist_ok=True)
 
